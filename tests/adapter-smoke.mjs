@@ -19,6 +19,7 @@ function check(name, cond) {
 const initial = await api.getState({});
 check("getState inicial sem perfis", initial.profiles.length === 0 && initial.activeProfileId === null);
 check("settings default textSpeed normal", initial.settings.textSpeed === "normal");
+check("settings default immersiveScenes false (v9.1)", initial.settings.immersiveScenes === false);
 
 const created = await api.createProfile({ displayName: "  Elias  ", difficulty: "abismo" });
 check("createProfile retorna id 1", created.ok === true && created.profileId === 1);
@@ -83,6 +84,13 @@ const p = after.profiles[0];
 check("getState monta perfil completo", p.displayName === "Elias" && p.difficulty === "historia" && p.ngPlus === 1);
 check("label do slot 0 é null e slot 2 com trim", p.saves[0].label === null && p.saves[1].label === "antes do farol");
 check("settings persistidas", after.settings.muted === true && after.settings.volumeMaster === 55);
+check("settings antigas sem immersiveScenes ganham default", after.settings.immersiveScenes === false);
+await api.saveSettings({ settings: { ...after.settings, immersiveScenes: true } });
+const imm = await api.getState({});
+check("immersiveScenes persiste ligado", imm.settings.immersiveScenes === true);
+await api.saveSettings({ settings: { ...imm.settings, immersiveScenes: false } });
+const immOff = await api.getState({});
+check("immersiveScenes persiste desligado", immOff.settings.immersiveScenes === false);
 
 await api.deleteSave({ profileId: 1, slot: 2 });
 await api.renameProfile({ profileId: 1, displayName: "Elias R." });

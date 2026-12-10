@@ -47,7 +47,7 @@ import {
 export const EXPORT_GAME = {
   game: "A Maré que Sussurra",
   creator: "r_leichter",
-  gameVersion: "9.0",
+  gameVersion: "9.1",
   repository: "RichardLeichter/O-Farol.",
 } as const;
 

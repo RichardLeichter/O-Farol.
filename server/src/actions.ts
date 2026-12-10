@@ -27,6 +27,10 @@ const settingsSchema = z.object({
   volumeMaster: z.number().int().min(0).max(100).default(80),
   volumeAmbient: z.number().int().min(0).max(100).default(70),
   volumeEffects: z.number().int().min(0).max(100).default(50),
+  // v9.1 — Modo Imersivo: abrir as cenas em tela cheia (layout próprio do
+  // jogo, com Fullscreen API quando disponível). Default false: saves e
+  // configurações antigos continuam válidos.
+  immersiveScenes: z.boolean().default(false),
 });
 
 // ---------------------------------------------------------------------------
@@ -156,6 +160,7 @@ const defaultSettings: Settings = {
   volumeMaster: 80,
   volumeAmbient: 70,
   volumeEffects: 50,
+  immersiveScenes: false,
 };
 
 const reputationSchema = z.object({
@@ -1136,7 +1141,7 @@ export const Actions = {
       return {
         game: "A Maré que Sussurra",
         creator: "r_leichter",
-        gameVersion: "9.0",
+        gameVersion: "9.1",
         overview:
           "Estado do jogo no servidor: um registro único de aparelho (configurações + perfil ativo), até 8 perfis de jogador, saves por perfil em 7 slots (0 = autosave/Continuar, 1–6 = manuais nomeados) e progresso permanente por perfil (codex, finais, conquistas, álbum, cenas lidas/visitadas, datas dos finais). Todo o conteúdo do jogo (história, catálogos, imagens e sons) é estático e não faz parte deste estado. Reimplementar as 12 ações abaixo com a mesma semântica sobre localStorage reproduz o comportamento sem mudar a interface.",
         storageModel: [

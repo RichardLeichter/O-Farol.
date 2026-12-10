@@ -32,6 +32,10 @@ const settingsSchema = z.object({
   volumeMaster: z.number().int().min(0).max(100).default(80),
   volumeAmbient: z.number().int().min(0).max(100).default(70),
   volumeEffects: z.number().int().min(0).max(100).default(50),
+  // v9.1 — Modo Imersivo: abrir as cenas em tela cheia (layout próprio do
+  // jogo, com Fullscreen API quando disponível). Default false: saves e
+  // configurações antigos continuam válidos.
+  immersiveScenes: z.boolean().default(false),
 });
 
 type Settings = z.infer<typeof settingsSchema>;
@@ -50,6 +54,7 @@ const defaultSettings: Settings = {
   volumeMaster: 80,
   volumeAmbient: 70,
   volumeEffects: 50,
+  immersiveScenes: false,
 };
 
 const difficultySchema = z.enum(["historia", "mare", "abismo"]);

@@ -1,7 +1,7 @@
 {
   "game": "A Maré que Sussurra",
   "creator": "r_leichter",
-  "gameVersion": "9.0",
+  "gameVersion": "9.1",
   "textPartMaxBytes": 200000,
   "assetPartMaxBytes": 262144,
   "dependencies": {
@@ -98,8 +98,8 @@
     },
     {
       "path": "client/src/App.tsx",
-      "bytes": 289102,
-      "sha256": "7f8ff1ef082141f0aa51d19220d960e7994003129670ffd86ee4513006feff85",
+      "bytes": 301814,
+      "sha256": "ef4a0f4ececf4dfade7cc55cbf5217fbe55c7725ec241af8a49d06f4e8ea6e5c",
       "type": "tsx",
       "scope": "client",
       "parts": 2
@@ -146,8 +146,8 @@
     },
     {
       "path": "server/src/actions.ts",
-      "bytes": 56659,
-      "sha256": "f6949c6c342b16ff7991e0ecc977a88b97e89448f4ba1e50012555eb33b8aa17",
+      "bytes": 56933,
+      "sha256": "9292250d1da74d1705b0c28a42e76db34b5a3ad40d95fe36312fcf47cb83e7e7",
       "type": "ts",
       "scope": "server-reference",
       "parts": 1
@@ -163,7 +163,7 @@
     {
       "path": "server/src/exportContent.ts",
       "bytes": 37819,
-      "sha256": "dff40e8dca10b2ee2752121ba30b0698cb3dc218382b2114d3154078c8e839b5",
+      "sha256": "c90fbbaf4615dfaa65334364382864f17b2bf5f9aabd0c4d4991a2c3d35d5f6b",
       "type": "ts",
       "scope": "server-reference",
       "parts": 1
@@ -171,7 +171,7 @@
     {
       "path": "server/src/privileged.ts",
       "bytes": 13059,
-      "sha256": "4ff5d45538f7eff03cde4d75e9fc8410e67a7ecf8c165ba86a4dbd02425caec3",
+      "sha256": "aa88132890b1215bdd0ddfb9c684a49f8cf71c8ab43268dc70dd3734180746f6",
       "type": "ts",
       "scope": "server-reference",
       "parts": 1
@@ -750,7 +750,7 @@
     "textFiles": 18,
     "assets": 63,
     "webpImages": 44,
-    "totalBytes": 36413257
+    "totalBytes": 36426243
   },
   "note": "Manifesto fiel do cliente: 'files' são os arquivos de texto/configuração servidos por exportClientFile (partes de até 200000 bytes UTF-8, 1-based); 'assets' são os arquivos binários de client/src/assets servidos por exportAssetPart (partes de até 262144 bytes binários em base64, 1-based). sha256 é o hash do arquivo completo; remontar as partes em ordem reproduz cada arquivo byte a byte. As fontes Cinzel e Crimson Pro vêm dos pacotes npm @fontsource listados em dependencies e importados no topo de client/src/App.tsx (ver fontImports). Os sons não têm arquivos: são sintetizados por WebAudio no próprio App.tsx (hook useSoundscape)."
 }

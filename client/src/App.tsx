@@ -20,6 +20,8 @@ import {
   KeyRound,
   Lock,
   Map as MapIcon,
+  Maximize2,
+  Minimize2,
   Moon,
   Pause,
   Pencil,
@@ -134,7 +136,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "9.0";
+const GAME_VERSION = "9.1";
 
 const SCENES: Record<SceneKey, { src: string; alt: string }> = {
   hero: {
@@ -318,6 +320,14 @@ function unlockedChapterFor(
   return Math.min(7, unlocked) as ChapterNumber;
 }
 
+// Fallback defensivo: dificuldade desconhecida nunca derruba a tela.
+function diffParams(difficulty: Difficulty): DifficultyParams {
+  return DIFF_PARAMS[difficulty] ?? DIFF_PARAMS.mare;
+}
+function difficultyInfo(difficulty: Difficulty): { label: string; description: string } {
+  return DIFFICULTY_INFO[difficulty] ?? DIFFICULTY_INFO.mare;
+}
+
 const DEFAULT_SETTINGS: Settings = {
   textSpeed: "normal",
   fontSize: "media",
@@ -332,6 +342,7 @@ const DEFAULT_SETTINGS: Settings = {
   volumeMaster: 80,
   volumeAmbient: 70,
   volumeEffects: 50,
+  immersiveScenes: false,
 };
 
 // --- Dificuldade (v8.0) ----------------------------------------------------
@@ -361,14 +372,6 @@ const DIFFICULTY_INFO: Record<
       "Para quem quer sofrer com gosto: dívida e alucinações mais rápidas, recuperação menor, eventos de sono mais prováveis e café/rituais menos eficazes. Avisos continuam justos.",
   },
 };
-
-// Fallback defensivo: dificuldade desconhecida nunca derruba a tela.
-function diffParams(difficulty: Difficulty): DifficultyParams {
-  return DIFF_PARAMS[difficulty] ?? DIFF_PARAMS.mare;
-}
-function difficultyInfo(difficulty: Difficulty): { label: string; description: string } {
-  return DIFFICULTY_INFO[difficulty] ?? DIFFICULTY_INFO.mare;
-}
 
 interface DifficultyParams {
   sleepReqScale: number;
@@ -3262,6 +3265,9 @@ export function App() {
           onReadNode={(nodeId) => recordUnlocks([], [], [], [], [nodeId], [nodeId])}
           muted={!settings.ambientSound || settings.muted}
           onToggleMute={toggleMute}
+          onToggleImmersive={(next) =>
+            updateSettings({ ...settings, immersiveScenes: next })
+          }
           shake={shake}
           endingsCount={endingsSeen.length}
           onAdvance={(nextId) => transitionTo(game, null, nextId)}
@@ -4681,20 +4687,18 @@ function MenuScreen({
                   VERSÃO {GAME_VERSION} • VERSÃO OFICIAL
                 </p>
                 <h3 className="font-display mt-1 text-base font-bold text-[#f0e6d2]">
-                  Capítulo VII, o diário de Tobias e os Contos da Vila
+                  Modo Imersivo: a história em tela cheia
                 </h3>
                 <p className="font-story mt-1 text-[15px] leading-relaxed text-[#a09b8c]">
-                  A 9.0 é conteúdo novo, sem tocar no que já existia: o
-                  Capítulo VII “A Maré Baixa”, epílogo que reage ao seu final
-                  do Capítulo VI e a tudo que a vila lembra de você; as 12
-                  páginas do diário de Tobias escondidas pelos capítulos I a
-                  VI — cada uma vira registro no Codex, e as 12 juntas abrem
-                  um lugar secreto no álbum; e os Contos da Vila, histórias
-                  curtas de Silas, Odete, Inês, Marta, Anselmo e Lívia. Da
-                  8.0/8.0.1 ficam o histórico de diálogos, os saves nomeados,
-                  as três dificuldades, a paisagem sonora, a galeria de
-                  finais, o mapa de rotas e o New Game+. Perfis e saves
-                  preservados.
+                  A 9.1 deixa a narrativa mais imersiva, sem tocar na
+                  história: nas cenas, o novo botão IMERSIVO abre a leitura
+                  em tela cheia — a ilustração vira o fundo, relógio, sono e
+                  clareza viram uma barrinha discreta no topo e o texto lê
+                  num painel confortável, com as escolhas logo acima. A
+                  preferência fica lembrada e pode ser ligada direto nas
+                  Configurações. Da 9.0 ficam o Capítulo VII “A Maré Baixa”,
+                  as 12 páginas do diário de Tobias e os Contos da Vila.
+                  Perfis e saves preservados.
                 </p>
               </article>
               <article className="border-l-2 border-[#463714] pl-3">
@@ -6121,6 +6125,13 @@ function SettingsScreen({
           { value: "rapida", label: "Rápida" },
         ], (v) => onChange({ ...settings, autoSpeed: v }))}
         {toggle(
+          "Abrir cenas no modo imersivo",
+          "A história ocupa a tela inteira: a ilustração vira o fundo, relógio, sono e clareza viram uma barrinha discreta no topo e o texto lê num painel confortável. Dentro da cena, o botão IMERSIVO entra e o botão SAIR sai — a preferência fica lembrada.",
+          settings.immersiveScenes,
+          (v) => onChange({ ...settings, immersiveScenes: v }),
+          <Maximize2 className="h-4 w-4" aria-hidden />,
+        )}
+        {toggle(
           "Reduzir animações",
           "Desliga transições de cena, tremores, pulsos e movimentos da interface.",
           settings.reduceMotion,
@@ -6364,6 +6375,7 @@ function GameScreen({
   onReadNode,
   muted,
   onToggleMute,
+  onToggleImmersive,
   shake,
   endingsCount,
   onAdvance,
@@ -6389,6 +6401,7 @@ function GameScreen({
   onReadNode: (nodeId: string) => void;
   muted: boolean;
   onToggleMute: () => void;
+  onToggleImmersive: (next: boolean) => void;
   shake: boolean;
   endingsCount: number;
   onAdvance: (nextId: string) => void;
@@ -6494,6 +6507,95 @@ function GameScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused, skipMode, node?.id, typingDone]);
 
+  // --- v9.1: Modo Imersivo -------------------------------------------------
+  // Layout próprio de leitura em tela cheia: funciona mesmo onde a
+  // Fullscreen API não existe (WebView/iOS). Quando a API existe, ela é
+  // pedida junto; sair do fullscreen do navegador sai do modo também.
+  // A preferência vive nas configurações do aparelho (settings), então a
+  // próxima cena abre do jeito que o jogador deixou.
+  const [immersive, setImmersive] = useState(settings.immersiveScenes);
+  const immersiveRef = useRef(immersive);
+  immersiveRef.current = immersive;
+  const [hudAwake, setHudAwake] = useState(true);
+  const hudIdleTimer = useRef<number | null>(null);
+
+  const wakeHud = useCallback(() => {
+    setHudAwake(true);
+    if (hudIdleTimer.current !== null) window.clearTimeout(hudIdleTimer.current);
+    // Com "reduzir animações" ligado, a barrinha nunca esmaece.
+    if (settings.reduceMotion) return;
+    hudIdleTimer.current = window.setTimeout(() => setHudAwake(false), 4000);
+  }, [settings.reduceMotion]);
+
+  useEffect(() => {
+    if (immersive) wakeHud();
+    return () => {
+      if (hudIdleTimer.current !== null) window.clearTimeout(hudIdleTimer.current);
+    };
+  }, [immersive, wakeHud]);
+
+  const enterImmersive = useCallback(() => {
+    setImmersive(true);
+    onToggleImmersive(true);
+    try {
+      const el = document.documentElement as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void> | void;
+      };
+      const request = el.requestFullscreen ?? el.webkitRequestFullscreen;
+      const result = request?.call(el);
+      if (result && typeof (result as Promise<void>).catch === "function") {
+        (result as Promise<void>).catch(() => {
+          // Sem permissão/iframe sem allowfullscreen: o layout imersivo
+          // próprio continua valendo, sem erro para o jogador.
+        });
+      }
+    } catch {
+      // Fullscreen indisponível: o layout imersivo próprio basta.
+    }
+  }, [onToggleImmersive]);
+
+  const exitImmersive = useCallback(() => {
+    immersiveRef.current = false;
+    setImmersive(false);
+    onToggleImmersive(false);
+    try {
+      if (document.fullscreenElement) {
+        const done = document.exitFullscreen();
+        if (done && typeof done.catch === "function") done.catch(() => {});
+      }
+    } catch {
+      // Nada a sair: o layout já voltou ao normal.
+    }
+  }, [onToggleImmersive]);
+
+  // Sair do fullscreen do navegador (Esc do navegador, gesto do sistema)
+  // sai do modo imersivo junto.
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && immersiveRef.current) {
+        setImmersive(false);
+        onToggleImmersive(false);
+      }
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, [onToggleImmersive]);
+
+  // Esc sai do modo imersivo quando o fullscreen do navegador não está
+  // ativo (nesse caso o próprio navegador cuida da tecla). Modais abertos
+  // (pausa, diário…) têm seu próprio Esc e não devem fechar o modo.
+  useEffect(() => {
+    if (!immersive) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || paused) return;
+      if (document.fullscreenElement) return;
+      exitImmersive();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [immersive, paused, exitImmersive]);
+
   if (!node) {
     return (
       <main className="flex screen-h items-center justify-center px-4 text-center">
@@ -6514,12 +6616,15 @@ function GameScreen({
   }
 
   const typing = shown < fullText.length;
+  // No modo imersivo a entrelinha abre um pouco mais: leitura longa e
+  // confortável, respeitando o tamanho de fonte que o jogador escolheu.
+  const leadingClass = immersive ? "leading-[1.9]" : "leading-relaxed";
   const fontClass =
     settings.fontSize === "pequena"
-      ? "text-[17px] leading-relaxed"
+      ? `text-[17px] ${leadingClass}`
       : settings.fontSize === "grande"
-        ? "text-[23px] leading-relaxed"
-        : "text-[20px] leading-relaxed";
+        ? `text-[23px] ${leadingClass}`
+        : `text-[20px] ${leadingClass}`;
 
   const level = hallucinationLevel(game, difficulty);
   // v9.0: páginas do diário de Tobias — interação opcional NOVA oferecida
@@ -6564,6 +6669,674 @@ function GameScreen({
     game.fatigue < 45 ? "#0ac8b9" : game.fatigue < 70 ? "#c8aa6e" : "#c0392b";
   const lucidityColor =
     game.lucidity > 55 ? "#0ac8b9" : game.lucidity > 28 ? "#c8aa6e" : "#c0392b";
+
+  // Peças compartilhadas pelos dois layouts da cena (normal e imersivo):
+  // arte da cena, linha de avisos do sono, grade de escolhas e os botões
+  // de leitura. O que muda é só a moldura ao redor de cada peça.
+  const sceneArt = (
+    <>
+      <img
+        key={node.scene}
+        src={SCENES[node.scene].src}
+        alt={SCENES[node.scene].alt}
+        className={`h-full w-full object-cover ${settings.effects && !settings.reduceMotion ? "scene-in" : ""}`}
+        style={
+          settings.effects && level >= 2
+            ? { filter: `contrast(${1 + level * 0.08}) saturate(${1 - level * 0.15}) brightness(${1 - level * 0.06})` }
+            : undefined
+        }
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#050d1a]/70 via-transparent to-[#091428]/25" />
+      {settings.effects && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 transition-colors duration-700"
+          style={{
+            background:
+              game.clockMinutes < 300 || game.clockMinutes >= 1320
+                ? "rgba(4,10,34,0.38)"
+                : game.clockMinutes < 420
+                  ? "rgba(255,166,88,0.13)"
+                  : game.clockMinutes >= 1080
+                    ? "rgba(146,64,24,0.16)"
+                    : "transparent",
+          }}
+        />
+      )}
+      {settings.effects && level >= 2 && !node.ending && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-[8%] top-[12%] h-56 w-24 rounded-[50%] bg-black/55 blur-2xl"
+          style={{ opacity: level >= 3 ? 0.85 : 0.5 }}
+        />
+      )}
+      {settings.effects && (game.lucidity <= 28 || level >= 3) && !node.ending && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, transparent 45%, rgba(120,10,10,0.45) 100%)",
+          }}
+        />
+      )}
+      {immersive && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050d1a]/85 via-[#050d1a]/20 to-[#050d1a]/50"
+        />
+      )}
+    </>
+  );
+
+  const statusLine = !node.ending ? (
+    <p
+      role="status"
+      className={`px-3 pb-1.5 text-center text-[11px] font-semibold leading-snug tracking-[0.14em] ${immersive ? "bg-[#050d1a]/70 py-1" : ""} ${
+        sleepStage(sleepState(game).awakeMinutes).index >= 4
+          ? "text-[#e08a7a]"
+          : level >= 2
+            ? "text-[#c8aa6e]"
+            : "text-[#a09b8c]"
+      }`}
+    >
+      ACORDADO HÁ {formatAwake(sleepState(game).awakeMinutes).toUpperCase()}{" "}
+      • {sleepStage(sleepState(game).awakeMinutes).label.toUpperCase()}
+      {sleepState(game).awakeMinutes >= 120 * 60
+        ? " • CINCO DIAS ACORDADO"
+        : sleepState(game).awakeMinutes >= 108 * 60
+          ? " • FALTAM MENOS DE 12H PARA AS 120H — DURMA"
+          : sleepState(game).awakeMinutes >= 96 * 60
+            ? " • AOS 120H, O FINAL DE LOUCURA"
+            : level === 1
+              ? " • SUSSURROS LEVES — PROCURE DORMIR"
+              : level === 2
+                ? " • FIGURAS NA BORDA DA VISÃO"
+                : level >= 3
+                  ? " • A VOZ ESTÁ RESPONDENDO"
+                  : ""}
+    </p>
+  ) : null;
+
+  const choicesGrid = (
+    <div className={`mx-auto grid gap-2.5 ${immersive ? "max-w-[68ch]" : "max-w-xl"}`}>
+      {choices.map((choice) => {
+        const lock = choiceLock(choice, game, difficulty);
+        const effective = effectiveChoiceMinutes(choice, game);
+        const minutes = effective.minutes;
+        const wake = formatClock(
+          (game.clockMinutes + minutes) % 1440,
+        );
+        const timeBadge = choice.sleep
+          ? `Dormir ${choice.sleep.hours}h → acorda ${wake}`
+          : `+${formatDuration(minutes)} → ${wake}`;
+        return (
+          <button
+            key={choice.label}
+            type="button"
+            disabled={!!lock}
+            aria-label={lock ? `${choice.label} (${lock})` : choice.label}
+            onClick={() => {
+              if (tapGuard()) onChoose(choice);
+            }}
+            className="btn-choice fade-up min-h-[52px] px-4 py-3 text-left sm:px-5"
+          >
+            <span className="font-story flex items-center gap-2.5 text-[18px] font-semibold leading-snug sm:text-[19px]">
+              {lock ? (
+                <Lock className="h-4 w-4 shrink-0 text-[#a09b8c]" aria-hidden />
+              ) : choice.sleep ? (
+                <BedDouble className="h-4 w-4 shrink-0 text-[#0ac8b9]" aria-hidden />
+              ) : (
+                <span aria-hidden className="h-2 w-2 shrink-0 rotate-45 bg-[#c8aa6e]" />
+              )}
+              <span className="min-w-0 flex-1">{choice.label}</span>
+              <span className="font-display shrink-0 border border-[#463714] bg-[#091428]/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums tracking-wide text-[#0ac8b9]">
+                {timeBadge}
+              </span>
+            </span>
+            {(choice.hint || lock || effective.note) && (
+              <span className="mt-0.5 block pl-7 text-[13px] italic text-[#a09b8c]">
+                {lock ??
+                  [choice.hint, effective.note]
+                    .filter(Boolean)
+                    .join(" • ")}
+              </span>
+            )}
+          </button>
+        );
+      })}
+      {showFalseChoice && (
+        <button
+          type="button"
+          onClick={() => {
+            if (tapGuard()) onFalseChoice();
+          }}
+          aria-label="Responder à voz que chama seu nome"
+          className="btn-choice fade-up min-h-[52px] px-4 py-3 text-left sm:px-5"
+          style={{ borderColor: "#7a2a1e" }}
+        >
+          <span className="font-story flex items-center gap-2.5 text-[19px] font-semibold italic leading-snug text-[#e8c9c0]">
+            <Eye className="h-4 w-4 shrink-0 text-[#c0392b]" aria-hidden />
+            <span className="min-w-0 flex-1">
+              Responder à voz que chama seu nome
+            </span>
+            <span className="font-display shrink-0 border border-[#463714] bg-[#091428]/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums tracking-wide text-[#0ac8b9]">
+              +5 min → {formatClock((game.clockMinutes + 5) % 1440)}
+            </span>
+          </span>
+          <span className="mt-0.5 block pl-7 text-[13px] italic text-[#a09b8c]">
+            Ela sabe coisas que você não devia saber…
+          </span>
+        </button>
+      )}
+    </div>
+  );
+
+  const autoButton = (
+    <button
+      type="button"
+      aria-pressed={autoMode}
+      aria-label={autoMode ? "Desligar modo automático" : "Ligar modo automático (pausa em escolhas e finais)"}
+      onClick={() => {
+        setAutoMode((v) => !v);
+        setSkipMode(false);
+      }}
+      className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border px-2 text-[11px] font-bold tracking-[0.14em] ${
+        autoMode
+          ? "border-[#0ac8b9] bg-[#005a82] text-[#f0e6d2]"
+          : "border-[#463714] bg-[#0e1a2e] text-[#c8aa6e] hover:border-[#c8aa6e]"
+      }`}
+    >
+      {autoMode ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
+      <span className="hidden min-[560px]:inline">AUTOMÁTICO{autoMode ? " ✓" : ""}</span>
+    </button>
+  );
+
+  const skipButton = (
+    <button
+      type="button"
+      aria-pressed={skipMode}
+      aria-label="Pular apenas texto já lido por este perfil (para em escolhas, cenas novas e finais)"
+      onClick={() => {
+        setSkipMode((v) => !v);
+        setAutoMode(false);
+      }}
+      className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border px-2 text-[11px] font-bold tracking-[0.14em] ${
+        skipMode
+          ? "border-[#0ac8b9] bg-[#005a82] text-[#f0e6d2]"
+          : "border-[#463714] bg-[#0e1a2e] text-[#c8aa6e] hover:border-[#c8aa6e]"
+      }`}
+    >
+      <FastForward className="h-4 w-4" aria-hidden />
+      <span className="hidden min-[560px]:inline">PULAR LIDOS{skipMode ? " ✓" : ""}</span>
+    </button>
+  );
+
+  const soundButton = (
+    <button
+      type="button"
+      aria-pressed={!muted}
+      aria-label={muted ? "Ligar o som do jogo" : "Silenciar o som do jogo"}
+      onClick={onToggleMute}
+      className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border border-[#463714] bg-[#0e1a2e] px-2 text-[11px] font-bold tracking-[0.14em] text-[#c8aa6e] hover:border-[#c8aa6e]"
+    >
+      {muted ? <VolumeX className="h-4 w-4" aria-hidden /> : <Volume2 className="h-4 w-4" aria-hidden />}
+      <span className="hidden min-[560px]:inline">{muted ? "SOM OFF" : "SOM ON"}</span>
+    </button>
+  );
+
+  // Painel de final e caixa de diálogo são os mesmos nos dois layouts
+  // (normal e imersivo); só a moldura e as medidas ao redor mudam.
+  const endingPanel = node.ending ? (
+    <div className={`gold-frame fade-up mx-auto overflow-y-auto bg-[#0a1428]/97 p-5 text-center ${immersive ? "max-h-74s max-w-2xl" : "max-h-64s max-w-xl"}`}>
+      <Trophy className="mx-auto h-7 w-7 text-[#c8aa6e]" aria-hidden />
+      <h2 className="font-display mt-2 text-2xl font-black tracking-wide">
+        {node.ending.title.toUpperCase()}
+      </h2>
+      <p className="font-story mt-1 text-[16px] italic text-[#a09b8c]">
+        {node.ending.subtitle}
+      </p>
+      <p className="mt-3 text-xs tracking-[0.18em] text-[#a09b8c]">
+        DIA {game.day}, {formatClock(game.clockMinutes)} (
+        {periodLabel(game.clockMinutes)}) • CLAREZA{" "}
+        {game.lucidity} • CANSAÇO {game.fatigue} • CONHECIMENTO{" "}
+        {game.knowledge} • {game.clues.length} PISTAS • FINAIS{" "}
+        {endingsCount}/{TOTAL_ENDINGS}
+      </p>
+      {node.ending.id === MADNESS_ENDING_ID && (
+        <p className="font-display mt-3 border border-[#7a2a1e] bg-[#1a0d14] px-3 py-2 text-xs font-bold leading-relaxed tracking-[0.18em] text-[#e0b4a8]">
+          FINAL ESPECIAL REGISTRADO NESTE PERFIL — NÃO CONCLUI O
+          CAPÍTULO NEM DESBLOQUEIA O SEGUINTE. DESBLOQUEIOS JÁ
+          CONQUISTADOS FORAM PRESERVADOS.
+        </p>
+      )}
+      {(() => {
+        const chapter = endingChapter(node.ending.id);
+        if (!chapter) return null;
+        if (chapter >= 7) {
+          return (
+            <p className="font-display mt-3 border border-[#c8aa6e]/60 bg-[#0e1a2e] px-3 py-2 text-xs font-bold tracking-[0.22em] text-[#c8aa6e]">
+              FIM DA HISTÓRIA DE PORTO CINZENTO
+            </p>
+          );
+        }
+        const nextChapter = (chapter + 1) as ChapterNumber;
+        const nextInfo = CHAPTERS.find(
+          (c) => c.id === `cap${nextChapter}`,
+        );
+        return (
+          <>
+            <p className="font-display mt-3 border border-[#0ac8b9]/60 bg-[#0e1a2e] px-3 py-2 text-xs font-bold tracking-[0.22em] text-[#0ac8b9]">
+              CAPÍTULO {CHAPTER_ROMAN[nextChapter]} DESBLOQUEADO NESTE
+              PERFIL
+            </p>
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => onContinueChapter(nextChapter)}
+                className="btn-play pulse-glow font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.16em] sm:col-span-2"
+              >
+                <Play className="h-4 w-4 fill-current" aria-hidden />
+                CONTINUAR — {nextInfo?.numeral.toUpperCase()}
+                {nextInfo ? `: ${nextInfo.title.toUpperCase()}` : ""}
+              </button>
+            </div>
+          </>
+        );
+      })()}
+      {(() => {
+        const chapter = endingChapter(node.ending.id);
+        // O Capítulo VII já é o epílogo jogável: sem repetir os
+        // epílogos resumidos no painel do próprio final dele.
+        if (!chapter || chapter < 5 || chapter > 6) return null;
+        return (
+          <div className="mt-4 border-t border-[#463714] pt-4 text-left">
+            <h3 className="font-display text-center text-xs font-black tracking-[0.25em] text-[#c8aa6e]">
+              EPÍLOGOS DE PORTO CINZENTO
+            </h3>
+            <div className="mt-3 space-y-3">
+              {npcEpilogues(game).map((epilogue) => (
+                <div key={epilogue.name} className="flex gap-3">
+                  {(() => {
+                    const portrait = portraitForSpeaker(epilogue.name);
+                    return portrait ? (
+                      <img
+                        src={portrait.neutra}
+                        alt={portrait.alt}
+                        className="h-16 w-12 shrink-0 border border-[#785a28] object-cover"
+                      />
+                    ) : null;
+                  })()}
+                  <p className="font-story min-w-0 text-[15px] leading-relaxed text-[#d8cfb8]">
+                    <strong className="font-display block text-[11px] tracking-[0.18em] text-[#c8aa6e]">
+                      {epilogue.name.toUpperCase()}
+                    </strong>
+                    {epilogue.text}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+      {node.ending.id === MADNESS_ENDING_ID ? (
+        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={onRestart}
+            className="btn-gold font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.14em]"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden /> REINICIAR
+            CAPÍTULO
+          </button>
+          <button
+            type="button"
+            onClick={onLoad}
+            className="btn-gold font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-bold tracking-[0.14em]"
+          >
+            <FolderOpen className="h-4 w-4" aria-hidden /> CARREGAR
+            SAVE
+          </button>
+          <button
+            type="button"
+            onClick={onMenu}
+            className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.14em]"
+          >
+            MENU PRINCIPAL
+          </button>
+        </div>
+      ) : (
+        <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={onRestart}
+            className="btn-gold font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.18em]"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden /> JOGAR DE NOVO
+          </button>
+          <button
+            type="button"
+            onClick={onCodex}
+            className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.18em]"
+          >
+            VER CODEX
+          </button>
+          <button
+            type="button"
+            onClick={onAlbum}
+            className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.18em]"
+          >
+            VER ÁLBUM
+          </button>
+          <button
+            type="button"
+            onClick={onFinais}
+            className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.18em]"
+          >
+            GALERIA DE FINAIS
+          </button>
+          {endingChapter(node.ending.id) === 6 && (
+            <button
+              type="button"
+              onClick={onNewGamePlus}
+              className="btn-play font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.18em]"
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden /> NEW GAME+
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onMenu}
+            className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.18em]"
+          >
+            MENU PRINCIPAL
+          </button>
+        </div>
+      )}
+    </div>
+  ) : null;
+
+  const dialogueBox = (
+    <div className={immersive ? "relative z-30 px-3 pb-safe" : "z-30 px-3 pb-safe"}>
+      <button
+        type="button"
+        onClick={handleDialogueTap}
+        aria-label={
+          typing
+            ? "Mostrar o texto completo"
+            : node.next
+              ? "Avançar a história"
+              : choices.length > 0
+                ? "Escolha uma opção acima"
+                : "Fim do capítulo"
+        }
+        className={`gold-frame relative ${immersive ? "mx-auto mb-3 block w-full max-w-[68ch] bg-[#0a1428]/95 px-5 pb-5 pt-6 text-left sm:px-8" : "mx-auto mb-3 block w-full max-w-4xl bg-[#0a1428]/97 px-5 pb-4 pt-5 text-left sm:px-7"}`}
+      >
+        {resolved.speaker && (
+          <span className="font-display absolute -top-3 left-4 max-w-[calc(100%-2rem)] truncate border border-[#c8aa6e] bg-[#091428] px-3 py-1 text-[11px] font-black tracking-[0.22em] text-[#c8aa6e]">
+            {resolved.speaker.toUpperCase()}
+          </span>
+        )}
+        <span className="flex gap-3.5 sm:gap-4">
+          {(() => {
+            const portrait = portraitForSpeaker(resolved.speaker);
+            if (!portrait) return null;
+            const expression = expressionFor(node, level);
+            return (
+              <img
+                key={`${portrait.name}-${expression}`}
+                src={portrait[expression]}
+                alt={`${portrait.alt} — expressão ${expression}`}
+                className="h-[104px] w-[78px] shrink-0 self-start border border-[#785a28] object-cover shadow-[0_0_16px_rgba(0,0,0,0.6)] sm:h-[128px] sm:w-24"
+              />
+            );
+          })()}
+          <span className="min-w-0 flex-1">
+        {level >= 1 && !node.ending && (
+          <span
+            className={`font-story mb-1.5 block text-[15px] italic ${
+              level >= 3 ? "text-[#e08a7a]" : "text-[#7fb5ad]"
+            }`}
+          >
+            {whisperFor(node.id, game.playerName)}
+          </span>
+        )}
+        <span
+          className={`font-story block min-h-[84px] text-[#f0e6d2] sm:min-h-[72px] ${fontClass} ${
+            choices.length > 0 && !typing
+              ? immersive
+                  ? "max-h-34s overflow-y-auto pr-1"
+                  : "max-h-24s overflow-y-auto pr-1"
+              : ""
+          }`}
+        >
+          {fullText.slice(0, shown)}
+          {typing && <span aria-hidden className="blink-caret text-[#c8aa6e]">▌</span>}
+        </span>
+        <span className="mt-1 flex items-center justify-between text-[11px] tracking-[0.2em] text-[#a09b8c]">
+          <span>
+            {typing
+              ? "TOQUE PARA COMPLETAR"
+              : choices.length > 0
+                ? "FAÇA SUA ESCOLHA"
+                : node.ending
+                  ? (() => {
+                      if (node.ending.id === MADNESS_ENDING_ID)
+                        return "FIM ESPECIAL — SEM DESBLOQUEIO";
+                      const chapter = endingChapter(node.ending.id);
+                      return chapter
+                        ? chapter >= 7
+                          ? "FIM DA HISTÓRIA"
+                          : `FIM DO CAPÍTULO ${CHAPTER_ROMAN[chapter]}`
+                        : "FIM DO CAPÍTULO";
+                    })()
+                  : "TOQUE PARA AVANÇAR"}
+          </span>
+          {!typing && node.next && (
+            <span className="flex items-center gap-2">
+              <span className="font-display inline-flex items-center gap-1 border border-[#463714] bg-[#091428]/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums tracking-wide text-[#0ac8b9]">
+                <Clock className="h-3 w-3" aria-hidden />
+                {sceneMinutes(node.next) === 0
+                  ? "voltar"
+                  : `+${formatDuration(sceneMinutes(node.next))} • ${formatClock(game.clockMinutes)} → ${formatClock((game.clockMinutes + sceneMinutes(node.next)) % 1440)}`}
+              </span>
+              <ChevronDown className="blink-caret h-5 w-5 text-[#c8aa6e]" aria-hidden />
+            </span>
+          )}
+        </span>
+          </span>
+        </span>
+      </button>
+    </div>
+  );
+
+  // --- Layout imersivo (v9.1) ---------------------------------------------
+  // A arte ocupa a tela inteira como fundo; relógio, sono, clareza e
+  // conhecimento viram uma barrinha compacta que esmaece sem interação
+  // (os avisos do sono ficam sempre visíveis); o texto lê num painel
+  // confortável de ~68 caracteres por linha, com as escolhas logo acima.
+  if (immersive) {
+    const compactBtn =
+      "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border px-1 text-[9px] font-bold tracking-[0.12em]";
+    return (
+      <main
+        className={`relative flex screen-h flex-col overflow-hidden bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}
+        onPointerMove={wakeHud}
+        onPointerDown={wakeHud}
+        onTouchStart={wakeHud}
+      >
+        {/* Arte da cena em tela inteira, com véu suave para leitura */}
+        <div className={`absolute inset-0 ${settings.effects ? "vignette" : ""}`}>
+          {sceneArt}
+        </div>
+
+        {/* Barrinha compacta de indicadores */}
+        <div className="relative z-30 pt-safe">
+          <div
+            className={`px-3 transition-opacity duration-500 ${hudAwake ? "opacity-100" : "opacity-30"}`}
+          >
+            <div className="mx-auto flex max-w-3xl items-stretch gap-1.5 pt-2">
+              <div
+                className="flex shrink-0 items-center gap-2 border border-[#c8aa6e]/60 bg-[#050d1a]/85 px-2 py-1"
+                aria-label={`Relógio do jogo: dia ${game.day}, ${formatClock(game.clockMinutes)}, ${periodLabel(game.clockMinutes)}`}
+              >
+                <AnalogClock clockMinutes={game.clockMinutes} size={26} />
+                <span className="leading-none">
+                  <span className="font-display block text-[17px] font-black tabular-nums text-[#f0e6d2]">
+                    {formatClock(game.clockMinutes)}
+                  </span>
+                  <span className="mt-0.5 block text-[8px] font-bold tracking-[0.18em] text-[#0ac8b9]">
+                    DIA {game.day} • {periodLabel(game.clockMinutes).toUpperCase()}
+                  </span>
+                </span>
+              </div>
+              <p className="font-display hidden min-w-0 flex-1 items-center truncate self-center text-[11px] font-bold tracking-[0.14em] text-[#c8aa6e] min-[520px]:flex">
+                {node.location.toUpperCase()}
+              </p>
+              <span className="min-w-0 flex-1 min-[520px]:hidden" />
+              <div
+                className="flex shrink-0 items-center gap-1.5 border border-[#463714]/80 bg-[#050d1a]/85 px-2 py-1"
+                aria-label={`Cansaço ${game.fatigue} de 100. ${HALLUCINATION_LABELS[level]}`}
+              >
+                <BedDouble className="h-4 w-4 shrink-0" style={{ color: fatigueColor }} aria-hidden />
+                <span className="font-display text-sm font-black tabular-nums" style={{ color: fatigueColor }}>
+                  {game.fatigue}
+                </span>
+                <span className="hidden h-1 w-9 border border-[#463714] bg-[#050d1a] min-[420px]:block" aria-hidden>
+                  <span className="block h-full" style={{ width: `${game.fatigue}%`, background: fatigueColor }} />
+                </span>
+              </div>
+              <div
+                className="flex shrink-0 items-center gap-1.5 border border-[#463714]/80 bg-[#050d1a]/85 px-2 py-1"
+                aria-label={`Clareza ${game.lucidity} de 100`}
+              >
+                <Brain className="h-4 w-4 shrink-0" style={{ color: lucidityColor }} aria-hidden />
+                <span className="font-display text-sm font-black tabular-nums" style={{ color: lucidityColor }}>
+                  {game.lucidity}
+                </span>
+                <span className="hidden h-1 w-9 border border-[#463714] bg-[#050d1a] min-[420px]:block" aria-hidden>
+                  <span className="block h-full" style={{ width: `${game.lucidity}%`, background: lucidityColor }} />
+                </span>
+              </div>
+              <div
+                className="flex shrink-0 items-center gap-1.5 border border-[#463714]/80 bg-[#050d1a]/85 px-2 py-1"
+                aria-label={`Conhecimento ${game.knowledge}`}
+              >
+                <BookOpen className="h-4 w-4 shrink-0 text-[#c8aa6e]" aria-hidden />
+                <span className="font-display text-sm font-black tabular-nums text-[#f0e6d2]">
+                  {game.knowledge}
+                </span>
+              </div>
+            </div>
+          </div>
+          {/* Avisos importantes nunca esmaecem */}
+          {statusLine}
+        </div>
+
+        {/* Escolhas e painel de final sobre a arte */}
+        <div className="relative z-20 min-h-0 flex-1">
+          {!typing && (choices.length > 0 || showFalseChoice) && (
+            <div className="absolute inset-x-0 bottom-2 max-h-full overflow-y-auto px-3">
+              {choicesGrid}
+            </div>
+          )}
+          {!typing && node.ending && (
+            <div className="absolute inset-x-0 bottom-2 px-3">
+              {endingPanel}
+            </div>
+          )}
+        </div>
+
+        {/* Barra de controles discreta, sempre acessível */}
+        <div className="relative z-30 mx-auto w-full max-w-[68ch] px-3">
+          <div className="flex gap-1 pb-2" role="group" aria-label="Controles de leitura">
+            <button
+              type="button"
+              aria-pressed={autoMode}
+              aria-label={autoMode ? "Desligar modo automático" : "Ligar modo automático (pausa em escolhas e finais)"}
+              onClick={() => {
+                setAutoMode((v) => !v);
+                setSkipMode(false);
+              }}
+              className={`${compactBtn} ${
+                autoMode
+                  ? "border-[#0ac8b9] bg-[#005a82]/90 text-[#f0e6d2]"
+                  : "border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]"
+              }`}
+            >
+              {autoMode ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
+              AUTO{autoMode ? " ✓" : ""}
+            </button>
+            <button
+              type="button"
+              aria-pressed={skipMode}
+              aria-label="Pular apenas texto já lido por este perfil (para em escolhas, cenas novas e finais)"
+              onClick={() => {
+                setSkipMode((v) => !v);
+                setAutoMode(false);
+              }}
+              className={`${compactBtn} ${
+                skipMode
+                  ? "border-[#0ac8b9] bg-[#005a82]/90 text-[#f0e6d2]"
+                  : "border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]"
+              }`}
+            >
+              <FastForward className="h-4 w-4" aria-hidden />
+              PULAR{skipMode ? " ✓" : ""}
+            </button>
+            <button
+              type="button"
+              aria-pressed={!muted}
+              aria-label={muted ? "Ligar o som do jogo" : "Silenciar o som do jogo"}
+              onClick={onToggleMute}
+              className={`${compactBtn} border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]`}
+            >
+              {muted ? <VolumeX className="h-4 w-4" aria-hidden /> : <Volume2 className="h-4 w-4" aria-hidden />}
+              SOM
+            </button>
+            <button
+              type="button"
+              onClick={onInventory}
+              aria-label={`Diário, rituais, inventário e pistas: ${game.clues.length} pistas, ${game.items.length} itens`}
+              className={`${compactBtn} border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]`}
+            >
+              <ScrollText className="h-4 w-4" aria-hidden />
+              DIÁRIO
+            </button>
+            <button
+              type="button"
+              onClick={onBacklog}
+              aria-label="Histórico da história"
+              className={`${compactBtn} border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]`}
+            >
+              <History className="h-4 w-4" aria-hidden />
+              HIST.
+            </button>
+            <button
+              type="button"
+              onClick={onPause}
+              aria-label="Pausar e abrir o menu do jogo"
+              className={`${compactBtn} border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]`}
+            >
+              <Pause className="h-4 w-4" aria-hidden />
+              PAUSA
+            </button>
+            <button
+              type="button"
+              onClick={exitImmersive}
+              aria-label="Sair do modo imersivo"
+              className={`${compactBtn} border-[#c8aa6e]/70 bg-[#16263f]/90 text-[#f0e6d2] hover:border-[#c8aa6e]`}
+            >
+              <Minimize2 className="h-4 w-4" aria-hidden />
+              SAIR
+            </button>
+          </div>
+        </div>
+
+        {dialogueBox}
+      </main>
+    );
+  }
 
   return (
     <main className={`flex screen-h flex-col bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}>
@@ -6693,470 +7466,44 @@ function GameScreen({
             </button>
           </div>
         </div>
-        {!node.ending && (
-          <p
-            role="status"
-            className={`px-3 pb-1.5 text-center text-[11px] font-semibold leading-snug tracking-[0.14em] ${
-              sleepStage(sleepState(game).awakeMinutes).index >= 4
-                ? "text-[#e08a7a]"
-                : level >= 2
-                  ? "text-[#c8aa6e]"
-                  : "text-[#a09b8c]"
-            }`}
-          >
-            ACORDADO HÁ {formatAwake(sleepState(game).awakeMinutes).toUpperCase()}{" "}
-            • {sleepStage(sleepState(game).awakeMinutes).label.toUpperCase()}
-            {sleepState(game).awakeMinutes >= 120 * 60
-              ? " • CINCO DIAS ACORDADO"
-              : sleepState(game).awakeMinutes >= 108 * 60
-                ? " • FALTAM MENOS DE 12H PARA AS 120H — DURMA"
-              : sleepState(game).awakeMinutes >= 96 * 60
-                ? " • AOS 120H, O FINAL DE LOUCURA"
-                : level === 1
-                  ? " • SUSSURROS LEVES — PROCURE DORMIR"
-                  : level === 2
-                    ? " • FIGURAS NA BORDA DA VISÃO"
-                    : level >= 3
-                      ? " • A VOZ ESTÁ RESPONDENDO"
-                      : ""}
-          </p>
-        )}
+        {statusLine}
         <div className="mx-auto flex max-w-6xl gap-2 px-3 pb-2 sm:px-4" role="group" aria-label="Controles de leitura">
+          {autoButton}
+          {skipButton}
+          {soundButton}
           <button
             type="button"
-            aria-pressed={autoMode}
-            aria-label={autoMode ? "Desligar modo automático" : "Ligar modo automático (pausa em escolhas e finais)"}
-            onClick={() => {
-              setAutoMode((v) => !v);
-              setSkipMode(false);
-            }}
-            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 border px-2 text-[11px] font-bold tracking-[0.14em] ${
-              autoMode
-                ? "border-[#0ac8b9] bg-[#005a82] text-[#f0e6d2]"
-                : "border-[#463714] bg-[#0e1a2e] text-[#c8aa6e] hover:border-[#c8aa6e]"
-            }`}
+            onClick={enterImmersive}
+            aria-label="Entrar no modo imersivo (tela cheia)"
+            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border border-[#c8aa6e]/70 bg-[#16263f] px-2 text-[11px] font-bold tracking-[0.14em] text-[#f0e6d2] hover:border-[#c8aa6e]"
           >
-            {autoMode ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-            AUTOMÁTICO{autoMode ? " ✓" : ""}
-          </button>
-          <button
-            type="button"
-            aria-pressed={skipMode}
-            aria-label="Pular apenas texto já lido por este perfil (para em escolhas, cenas novas e finais)"
-            onClick={() => {
-              setSkipMode((v) => !v);
-              setAutoMode(false);
-            }}
-            className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 border px-2 text-[11px] font-bold tracking-[0.14em] ${
-              skipMode
-                ? "border-[#0ac8b9] bg-[#005a82] text-[#f0e6d2]"
-                : "border-[#463714] bg-[#0e1a2e] text-[#c8aa6e] hover:border-[#c8aa6e]"
-            }`}
-          >
-            <FastForward className="h-4 w-4" aria-hidden />
-            PULAR LIDOS{skipMode ? " ✓" : ""}
-          </button>
-          <button
-            type="button"
-            aria-pressed={!muted}
-            aria-label={muted ? "Ligar o som do jogo" : "Silenciar o som do jogo"}
-            onClick={onToggleMute}
-            className="flex min-h-11 flex-1 items-center justify-center gap-1.5 border border-[#463714] bg-[#0e1a2e] px-2 text-[11px] font-bold tracking-[0.14em] text-[#c8aa6e] hover:border-[#c8aa6e]"
-          >
-            {muted ? <VolumeX className="h-4 w-4" aria-hidden /> : <Volume2 className="h-4 w-4" aria-hidden />}
-            {muted ? "SOM OFF" : "SOM ON"}
+            <Maximize2 className="h-4 w-4" aria-hidden />
+            <span className="hidden min-[560px]:inline">IMERSIVO</span>
           </button>
         </div>
       </div>
 
       {/* Scene */}
       <div className={`relative min-h-0 flex-1 overflow-hidden ${settings.effects ? "vignette" : ""}`}>
-        <img
-          key={node.scene}
-          src={SCENES[node.scene].src}
-          alt={SCENES[node.scene].alt}
-          className={`h-full w-full object-cover ${settings.effects && !settings.reduceMotion ? "scene-in" : ""}`}
-          style={
-            settings.effects && level >= 2
-              ? { filter: `contrast(${1 + level * 0.08}) saturate(${1 - level * 0.15}) brightness(${1 - level * 0.06})` }
-              : undefined
-          }
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#050d1a]/70 via-transparent to-[#091428]/25" />
-        {settings.effects && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 transition-colors duration-700"
-            style={{
-              background:
-                game.clockMinutes < 300 || game.clockMinutes >= 1320
-                  ? "rgba(4,10,34,0.38)"
-                  : game.clockMinutes < 420
-                    ? "rgba(255,166,88,0.13)"
-                    : game.clockMinutes >= 1080
-                      ? "rgba(146,64,24,0.16)"
-                      : "transparent",
-            }}
-          />
-        )}
-        {settings.effects && level >= 2 && !node.ending && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute right-[8%] top-[12%] h-56 w-24 rounded-[50%] bg-black/55 blur-2xl"
-            style={{ opacity: level >= 3 ? 0.85 : 0.5 }}
-          />
-        )}
-        {settings.effects && (game.lucidity <= 28 || level >= 3) && !node.ending && (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, transparent 45%, rgba(120,10,10,0.45) 100%)",
-            }}
-          />
-        )}
+        {sceneArt}
 
         {/* Choices */}
         {!typing && (choices.length > 0 || showFalseChoice) && (
           <div className="absolute inset-x-0 bottom-3 z-20 max-h-full overflow-y-auto px-3 sm:bottom-5">
-            <div className="mx-auto grid max-w-xl gap-2.5">
-              {choices.map((choice) => {
-                const lock = choiceLock(choice, game, difficulty);
-                const effective = effectiveChoiceMinutes(choice, game);
-                const minutes = effective.minutes;
-                const wake = formatClock(
-                  (game.clockMinutes + minutes) % 1440,
-                );
-                const timeBadge = choice.sleep
-                  ? `Dormir ${choice.sleep.hours}h → acorda ${wake}`
-                  : `+${formatDuration(minutes)} → ${wake}`;
-                return (
-                  <button
-                    key={choice.label}
-                    type="button"
-                    disabled={!!lock}
-                    aria-label={lock ? `${choice.label} (${lock})` : choice.label}
-                    onClick={() => {
-                      if (tapGuard()) onChoose(choice);
-                    }}
-                    className="btn-choice fade-up min-h-[52px] px-4 py-3 text-left sm:px-5"
-                  >
-                    <span className="font-story flex items-center gap-2.5 text-[18px] font-semibold leading-snug sm:text-[19px]">
-                      {lock ? (
-                        <Lock className="h-4 w-4 shrink-0 text-[#a09b8c]" aria-hidden />
-                      ) : choice.sleep ? (
-                        <BedDouble className="h-4 w-4 shrink-0 text-[#0ac8b9]" aria-hidden />
-                      ) : (
-                        <span aria-hidden className="h-2 w-2 shrink-0 rotate-45 bg-[#c8aa6e]" />
-                      )}
-                      <span className="min-w-0 flex-1">{choice.label}</span>
-                      <span className="font-display shrink-0 border border-[#463714] bg-[#091428]/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums tracking-wide text-[#0ac8b9]">
-                        {timeBadge}
-                      </span>
-                    </span>
-                    {(choice.hint || lock || effective.note) && (
-                      <span className="mt-0.5 block pl-7 text-[13px] italic text-[#a09b8c]">
-                        {lock ??
-                          [choice.hint, effective.note]
-                            .filter(Boolean)
-                            .join(" • ")}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-              {showFalseChoice && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (tapGuard()) onFalseChoice();
-                  }}
-                  aria-label="Responder à voz que chama seu nome"
-                  className="btn-choice fade-up min-h-[52px] px-4 py-3 text-left sm:px-5"
-                  style={{ borderColor: "#7a2a1e" }}
-                >
-                  <span className="font-story flex items-center gap-2.5 text-[19px] font-semibold italic leading-snug text-[#e8c9c0]">
-                    <Eye className="h-4 w-4 shrink-0 text-[#c0392b]" aria-hidden />
-                    <span className="min-w-0 flex-1">
-                      Responder à voz que chama seu nome
-                    </span>
-                    <span className="font-display shrink-0 border border-[#463714] bg-[#091428]/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums tracking-wide text-[#0ac8b9]">
-                      +5 min → {formatClock((game.clockMinutes + 5) % 1440)}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block pl-7 text-[13px] italic text-[#a09b8c]">
-                    Ela sabe coisas que você não devia saber…
-                  </span>
-                </button>
-              )}
-            </div>
+            {choicesGrid}
           </div>
         )}
 
         {/* Ending panel */}
         {!typing && node.ending && (
           <div className="absolute inset-x-0 bottom-3 z-20 px-3 sm:bottom-5">
-            <div className="gold-frame fade-up mx-auto max-h-64s max-w-xl overflow-y-auto bg-[#0a1428]/97 p-5 text-center">
-              <Trophy className="mx-auto h-7 w-7 text-[#c8aa6e]" aria-hidden />
-              <h2 className="font-display mt-2 text-2xl font-black tracking-wide">
-                {node.ending.title.toUpperCase()}
-              </h2>
-              <p className="font-story mt-1 text-[16px] italic text-[#a09b8c]">
-                {node.ending.subtitle}
-              </p>
-              <p className="mt-3 text-xs tracking-[0.18em] text-[#a09b8c]">
-                DIA {game.day}, {formatClock(game.clockMinutes)} (
-                {periodLabel(game.clockMinutes)}) • CLAREZA{" "}
-                {game.lucidity} • CANSAÇO {game.fatigue} • CONHECIMENTO{" "}
-                {game.knowledge} • {game.clues.length} PISTAS • FINAIS{" "}
-                {endingsCount}/{TOTAL_ENDINGS}
-              </p>
-              {node.ending.id === MADNESS_ENDING_ID && (
-                <p className="font-display mt-3 border border-[#7a2a1e] bg-[#1a0d14] px-3 py-2 text-xs font-bold leading-relaxed tracking-[0.18em] text-[#e0b4a8]">
-                  FINAL ESPECIAL REGISTRADO NESTE PERFIL — NÃO CONCLUI O
-                  CAPÍTULO NEM DESBLOQUEIA O SEGUINTE. DESBLOQUEIOS JÁ
-                  CONQUISTADOS FORAM PRESERVADOS.
-                </p>
-              )}
-              {(() => {
-                const chapter = endingChapter(node.ending.id);
-                if (!chapter) return null;
-                if (chapter >= 7) {
-                  return (
-                    <p className="font-display mt-3 border border-[#c8aa6e]/60 bg-[#0e1a2e] px-3 py-2 text-xs font-bold tracking-[0.22em] text-[#c8aa6e]">
-                      FIM DA HISTÓRIA DE PORTO CINZENTO
-                    </p>
-                  );
-                }
-                const nextChapter = (chapter + 1) as ChapterNumber;
-                const nextInfo = CHAPTERS.find(
-                  (c) => c.id === `cap${nextChapter}`,
-                );
-                return (
-                  <>
-                    <p className="font-display mt-3 border border-[#0ac8b9]/60 bg-[#0e1a2e] px-3 py-2 text-xs font-bold tracking-[0.22em] text-[#0ac8b9]">
-                      CAPÍTULO {CHAPTER_ROMAN[nextChapter]} DESBLOQUEADO NESTE
-                      PERFIL
-                    </p>
-                    <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                      <button
-                        type="button"
-                        onClick={() => onContinueChapter(nextChapter)}
-                        className="btn-play pulse-glow font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.16em] sm:col-span-2"
-                      >
-                        <Play className="h-4 w-4 fill-current" aria-hidden />
-                        CONTINUAR — {nextInfo?.numeral.toUpperCase()}
-                        {nextInfo ? `: ${nextInfo.title.toUpperCase()}` : ""}
-                      </button>
-                    </div>
-                  </>
-                );
-              })()}
-              {(() => {
-                const chapter = endingChapter(node.ending.id);
-                // O Capítulo VII já é o epílogo jogável: sem repetir os
-                // epílogos resumidos no painel do próprio final dele.
-                if (!chapter || chapter < 5 || chapter > 6) return null;
-                return (
-                  <div className="mt-4 border-t border-[#463714] pt-4 text-left">
-                    <h3 className="font-display text-center text-xs font-black tracking-[0.25em] text-[#c8aa6e]">
-                      EPÍLOGOS DE PORTO CINZENTO
-                    </h3>
-                    <div className="mt-3 space-y-3">
-                      {npcEpilogues(game).map((epilogue) => (
-                        <div key={epilogue.name} className="flex gap-3">
-                          {(() => {
-                            const portrait = portraitForSpeaker(epilogue.name);
-                            return portrait ? (
-                              <img
-                                src={portrait.neutra}
-                                alt={portrait.alt}
-                                className="h-16 w-12 shrink-0 border border-[#785a28] object-cover"
-                              />
-                            ) : null;
-                          })()}
-                          <p className="font-story min-w-0 text-[15px] leading-relaxed text-[#d8cfb8]">
-                            <strong className="font-display block text-[11px] tracking-[0.18em] text-[#c8aa6e]">
-                              {epilogue.name.toUpperCase()}
-                            </strong>
-                            {epilogue.text}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })()}
-              {node.ending.id === MADNESS_ENDING_ID ? (
-                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
-                  <button
-                    type="button"
-                    onClick={onRestart}
-                    className="btn-gold font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.14em]"
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden /> REINICIAR
-                    CAPÍTULO
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onLoad}
-                    className="btn-gold font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-bold tracking-[0.14em]"
-                  >
-                    <FolderOpen className="h-4 w-4" aria-hidden /> CARREGAR
-                    SAVE
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onMenu}
-                    className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.14em]"
-                  >
-                    MENU PRINCIPAL
-                  </button>
-                </div>
-              ) : (
-                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={onRestart}
-                    className="btn-gold font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.18em]"
-                  >
-                    <RotateCcw className="h-4 w-4" aria-hidden /> JOGAR DE NOVO
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onCodex}
-                    className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.18em]"
-                  >
-                    VER CODEX
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onAlbum}
-                    className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.18em]"
-                  >
-                    VER ÁLBUM
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onFinais}
-                    className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.18em]"
-                  >
-                    GALERIA DE FINAIS
-                  </button>
-                  {endingChapter(node.ending.id) === 6 && (
-                    <button
-                      type="button"
-                      onClick={onNewGamePlus}
-                      className="btn-play font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.18em]"
-                    >
-                      <RotateCcw className="h-4 w-4" aria-hidden /> NEW GAME+
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={onMenu}
-                    className="btn-gold font-display min-h-12 px-4 text-xs font-bold tracking-[0.18em]"
-                  >
-                    MENU PRINCIPAL
-                  </button>
-                </div>
-              )}
-            </div>
+            {endingPanel}
           </div>
         )}
       </div>
 
       {/* Dialogue box */}
-      <div className="z-30 px-3 pb-safe">
-        <button
-          type="button"
-          onClick={handleDialogueTap}
-          aria-label={
-            typing
-              ? "Mostrar o texto completo"
-              : node.next
-                ? "Avançar a história"
-                : choices.length > 0
-                  ? "Escolha uma opção acima"
-                  : "Fim do capítulo"
-          }
-          className="gold-frame relative mx-auto mb-3 block w-full max-w-4xl bg-[#0a1428]/97 px-5 pb-4 pt-5 text-left sm:px-7"
-        >
-          {resolved.speaker && (
-            <span className="font-display absolute -top-3 left-4 max-w-[calc(100%-2rem)] truncate border border-[#c8aa6e] bg-[#091428] px-3 py-1 text-[11px] font-black tracking-[0.22em] text-[#c8aa6e]">
-              {resolved.speaker.toUpperCase()}
-            </span>
-          )}
-          <span className="flex gap-3.5 sm:gap-4">
-            {(() => {
-              const portrait = portraitForSpeaker(resolved.speaker);
-              if (!portrait) return null;
-              const expression = expressionFor(node, level);
-              return (
-                <img
-                  key={`${portrait.name}-${expression}`}
-                  src={portrait[expression]}
-                  alt={`${portrait.alt} — expressão ${expression}`}
-                  className="h-[104px] w-[78px] shrink-0 self-start border border-[#785a28] object-cover shadow-[0_0_16px_rgba(0,0,0,0.6)] sm:h-[128px] sm:w-24"
-                />
-              );
-            })()}
-            <span className="min-w-0 flex-1">
-          {level >= 1 && !node.ending && (
-            <span
-              className={`font-story mb-1.5 block text-[15px] italic ${
-                level >= 3 ? "text-[#e08a7a]" : "text-[#7fb5ad]"
-              }`}
-            >
-              {whisperFor(node.id, game.playerName)}
-            </span>
-          )}
-          <span
-            className={`font-story block min-h-[84px] text-[#f0e6d2] sm:min-h-[72px] ${fontClass} ${
-              choices.length > 0 && !typing
-                ? "max-h-24s overflow-y-auto pr-1"
-                : ""
-            }`}
-          >
-            {fullText.slice(0, shown)}
-            {typing && <span aria-hidden className="blink-caret text-[#c8aa6e]">▌</span>}
-          </span>
-          <span className="mt-1 flex items-center justify-between text-[11px] tracking-[0.2em] text-[#a09b8c]">
-            <span>
-              {typing
-                ? "TOQUE PARA COMPLETAR"
-                : choices.length > 0
-                  ? "FAÇA SUA ESCOLHA"
-                  : node.ending
-                    ? (() => {
-                        if (node.ending.id === MADNESS_ENDING_ID)
-                          return "FIM ESPECIAL — SEM DESBLOQUEIO";
-                        const chapter = endingChapter(node.ending.id);
-                        return chapter
-                          ? chapter >= 7
-                            ? "FIM DA HISTÓRIA"
-                            : `FIM DO CAPÍTULO ${CHAPTER_ROMAN[chapter]}`
-                          : "FIM DO CAPÍTULO";
-                      })()
-                    : "TOQUE PARA AVANÇAR"}
-            </span>
-            {!typing && node.next && (
-              <span className="flex items-center gap-2">
-                <span className="font-display inline-flex items-center gap-1 border border-[#463714] bg-[#091428]/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums tracking-wide text-[#0ac8b9]">
-                  <Clock className="h-3 w-3" aria-hidden />
-                  {sceneMinutes(node.next) === 0
-                    ? "voltar"
-                    : `+${formatDuration(sceneMinutes(node.next))} • ${formatClock(game.clockMinutes)} → ${formatClock((game.clockMinutes + sceneMinutes(node.next)) % 1440)}`}
-                </span>
-                <ChevronDown className="blink-caret h-5 w-5 text-[#c8aa6e]" aria-hidden />
-              </span>
-            )}
-          </span>
-            </span>
-          </span>
-        </button>
-      </div>
+      {dialogueBox}
     </main>
   );
 }
