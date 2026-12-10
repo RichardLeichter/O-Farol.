@@ -1,5 +1,12 @@
-// "A Maré que Sussurra" — Capítulos I a VI (arco final nos Capítulos V e VI).
+// "A Maré que Sussurra" — Capítulos I a VII (arco final nos Capítulos V e VI;
+// o Capítulo VII, "A Maré Baixa", é o epílogo acrescentado na v9.0).
 // História original de terror cósmico escrita para este jogo.
+// v9.0 (aditiva, sem tocar no conteúdo existente): Capítulo VII (epílogo que
+// reage ao final do Capítulo VI e à memória da vila), 12 páginas do diário de
+// Tobias escondidas nos capítulos I–VI como interações opcionais novas
+// (DIARY_PAGES + nós pagina_tobias_*; coletar todas libera um lugar secreto
+// do álbum) e os Contos da Vila (NPC_TALES: histórias curtas de Silas, Odete,
+// Inês, Marta, Anselmo e Lívia, lidas fora das partidas).
 // Cada nó é uma cena; cada escolha tem duração própria em minutos (conversa
 // breve sobre o clima: 5 min; ler um texto antigo: 20 min; catalogar
 // registros: 60 min), exibida antes da escolha e aplicada ao relógio.
@@ -225,6 +232,21 @@ export const ITEMS: Record<string, string> = {
   chave_mecanismo: "Chave do mecanismo do farol",
   engrenagem_sal: "Engrenagem de sal",
   frasco_eco: "Frasco com um eco guardado",
+  // v9.0: as 12 páginas do diário de Tobias, colecionáveis escondidos nos
+  // capítulos I–VI (uma entrada de Codex por página; todas juntas liberam
+  // um lugar secreto no álbum).
+  pagina_tobias_1: "Página do diário de Tobias (1 de 12)",
+  pagina_tobias_2: "Página do diário de Tobias (2 de 12)",
+  pagina_tobias_3: "Página do diário de Tobias (3 de 12)",
+  pagina_tobias_4: "Página do diário de Tobias (4 de 12)",
+  pagina_tobias_5: "Página do diário de Tobias (5 de 12)",
+  pagina_tobias_6: "Página do diário de Tobias (6 de 12)",
+  pagina_tobias_7: "Página do diário de Tobias (7 de 12)",
+  pagina_tobias_8: "Página do diário de Tobias (8 de 12)",
+  pagina_tobias_9: "Página do diário de Tobias (9 de 12)",
+  pagina_tobias_10: "Página do diário de Tobias (10 de 12)",
+  pagina_tobias_11: "Página do diário de Tobias (11 de 12)",
+  pagina_tobias_12: "Página do diário de Tobias (12 de 12)",
 };
 
 export interface CodexEntry {
@@ -409,6 +431,122 @@ export const CODEX: CodexEntry[] = [
     category: "Fenômenos",
     body: "Cartas jogadas ao mar em Porto Cinzento às vezes voltam, seladas em garrafas, com datas que ainda não chegaram. A de Tobias voltou com um conselho de três verbos: ancorar, atravessar ou ficar. Nenhum deles é fugir.",
   },
+  {
+    id: "mare-baixa",
+    title: "A Maré Baixa",
+    category: "Fenômenos",
+    body: "Depois da última noite, a maré fez o que as tábuas nunca previram: baixou de verdade, devagar, como um animal velho deitando para dormir. Na maré baixa, Porto Cinzento mostra o que guardava debaixo da água — e as pessoas, por fim, mostram o que guardavam umas das outras.",
+  },
+  // v9.0: as 12 páginas do diário de Tobias (colecionável dos Capítulos I–VI).
+  {
+    id: "pagina-tobias-1",
+    title: "Diário de Tobias — Página I",
+    category: "Diário de Tobias",
+    body: "“Primeiro dia. Cheguei a Pedra Negra com uma mala, um relógio de bolso e a certeza de que faroleiro é quem não tem para onde ir. A vila inteira veio ver a luz acender. Quando o facho girou, girou para dentro — para as casas, para os rostos. Anotei no relatório: defeito na lente. Não era defeito. Era costume.”",
+  },
+  {
+    id: "pagina-tobias-2",
+    title: "Diário de Tobias — Página II",
+    category: "Diário de Tobias",
+    body: "“A luz não ilumina o mar. Ilumina a vila, para que alguma coisa, do fundo, possa ver quem está acordado. Os faroleiros antigos sabiam: a gente não acende o farol para os navios. Acende para a costa parecer menor do que o olhar que a mede. Apaguei às três. Reacendi às três e um. Medo também é um tipo de vigília.”",
+  },
+  {
+    id: "pagina-tobias-3",
+    title: "Diário de Tobias — Página III",
+    category: "Diário de Tobias",
+    body: "“Nasci na casa que hoje dorme embaixo do mar. Minha mãe pendurava as cortinas do lado de dentro das janelas que davam para a água, 'para a maré não aprender o caminho de volta'. Aprendi a ler nas tábuas de maré do meu pai. A primeira lição: o mar não sobe nem desce. Ele se aproxima e se afasta — como uma atenção.”",
+  },
+  {
+    id: "pagina-tobias-4",
+    title: "Diário de Tobias — Página IV",
+    category: "Diário de Tobias",
+    body: "“O sino tocou três vezes sem vento e sem mão. Anselmo jura que o quarto toque existe e chama pelo nome — e que é por isso que ele dorme com cera nos ouvidos: não por medo do som, mas por educação. 'Não se responde a quem chama de dentro da água', ele diz. Anselmo é o homem mais sensato desta costa. Que Deus nos ajude.”",
+  },
+  {
+    id: "pagina-tobias-5",
+    title: "Diário de Tobias — Página V",
+    category: "Diário de Tobias",
+    body: "“Desci ao Arquivo dos Nomes a convite de Inês — ninguém desce sem convite, nem o faroleiro. Vi meu nome no registro, com data. Não era a data da minha morte: era a data em que a maré ia chamar. Escrevi ao lado, a lápis, bem pequeno: 'estarei ocupado'. Inês fingiu não ver. Arquivistas fingem não ver as coisas mais importantes. É a forma deles de guardar.”",
+  },
+  {
+    id: "pagina-tobias-6",
+    title: "Diário de Tobias — Página VI",
+    category: "Diário de Tobias",
+    body: "“Anselmo me contou, falando do clima como sempre, que o pai dele ouviu o quarto toque e desceu à praia de madrugada, descalço, com a rede no ombro — como quem vai trabalhar. Voltou três dias depois, seco, sem rede e sem sombra, e viveu mais quarenta anos sem nunca mais olhar o mar de frente. 'O sino não matou meu pai', disse Anselmo. 'Só chamou ele para um serviço. Ele foi. Voltou aposentado de um jeito que ninguém entende.'”",
+  },
+  {
+    id: "pagina-tobias-7",
+    title: "Diário de Tobias — Página VII",
+    category: "Diário de Tobias",
+    body: "“Desci à caverna sob o farol com uma lamparina e uma corda, e encontrei as correntes: elos do tamanho de punhos, nomes gravados um a um — gerações de vigias que seguraram a maré pelo pulso. No fim da fileira, um elo em branco, ainda quente do forno. Entendi sem ninguém me dizer: a corrente não estava esperando um nome. Estava esperando uma mão. A minha servia.”",
+  },
+  {
+    id: "pagina-tobias-8",
+    title: "Diário de Tobias — Página VIII",
+    category: "Diário de Tobias",
+    body: "“Odete me emprestou dinheiro uma vez, em segredo, e anotou no caderninho: 'Tobias — uma dívida e meia'. A meia, ela explicou, era pelo café que eu nunca pagava. Devolvi tudo em peixes durante um inverno inteiro, e ela riscou a dívida com uma linha só, torta, de propósito: 'Para você lembrar que quitação também se anota'. Se um dia eu não voltar, é ela quem vai saber primeiro. Ela sempre sabe primeiro.”",
+  },
+  {
+    id: "pagina-tobias-9",
+    title: "Diário de Tobias — Página IX",
+    category: "Diário de Tobias",
+    body: "“Na casa onde nasci, debaixo do mar, o espelho continua pendurado — e reflete a sala como ela era, com a mesa posta e a lamparina acesa, como se a casa esperasse a família voltar para o jantar. Não toquei no espelho. Há portas que a gente atravessa uma vez só, e há espelhos que são portas que aprenderam a fingir. Deixei a página que faltava debaixo do relógio parado. Quem me procurar, procure direito.”",
+  },
+  {
+    id: "pagina-tobias-10",
+    title: "Diário de Tobias — Página X",
+    category: "Diário de Tobias",
+    body: "“A máquina tem quatro âncoras e nenhuma é de ferro: um olhar que não pisca (o farol), um lugar que guarda (a cidade), um livro que nomeia (o arquivo) e um peso que segura (as correntes). Fui eu que juntei as peças, em quarenta anos de vigília, uma por noite. Se você está lendo isto, sobrinho, a máquina está quase pronta — e eu já estou a caminho do único lugar de onde um faroleiro não volta para o jantar: o intervalo entre um minuto e outro.”",
+  },
+  {
+    id: "pagina-tobias-11",
+    title: "Diário de Tobias — Página XI",
+    category: "Diário de Tobias",
+    body: "“A última noite está marcada e eu não tenho medo — tenho pena. Pena da vila, que vai precisar segurar o minuto comigo ou no meu lugar. Pena de Lívia, que fala de mim no presente e vai ter razão por um tempo e depois não. E pena de quem vier depois: faroleiro não é quem acende a luz. É quem fica. Escrevi a carta. Que o mar a entregue com a data errada, como sempre — a data certa assustaria demais.”",
+  },
+  {
+    id: "pagina-tobias-12",
+    title: "Diário de Tobias — Página XII",
+    category: "Diário de Tobias",
+    body: "“Última página, escrita para quem juntar as outras onze: o diário não era um diário. Era um mapa. Cada página marca um lugar onde eu escondi uma parte do que sabia, porque saber tudo de uma vez é o que enlouquece os vigias. Se você leu até aqui, sabe o bastante para ficar — e ficar é o verbo mais perigoso de Porto Cinzento. Guarde este diário no meu quarto, no farol, atrás da lente. E quando a maré baixar de verdade, desça à praia e não responda se chamarem o seu nome. Responda se chamarem o meu. — T.V.”",
+  },
+  // v9.0: registros liberados ao ler cada Conto da Vila até o fim.
+  {
+    id: "conto-silas",
+    title: "Conto — A Rede de Silas",
+    category: "Contos da Vila",
+    body: "Silas remenda a mesma rede há anos porque a rede é de seu pai — e porque, numa noite de maré impossível, ele pescou nela uma coisa que devolveu ao mar sem contar a ninguém. O conto 'A Rede de Silas' guarda o que ele nunca disse no cais: o que a rede trouxe, e por que ele a remenda em vez de queimá-la.",
+  },
+  {
+    id: "conto-odete",
+    title: "Conto — O Caderninho de Odete",
+    category: "Contos da Vila",
+    body: "Dona Odete anota favores, mentiras e dívidas num caderninho que ninguém lê. O conto 'O Caderninho de Odete' conta a primeira linha que ela escreveu — o nome de um hóspede que chegou sem sombra numa noite de maré baixa — e por que ela nunca mais hospedou ninguém sem sal na soleira.",
+  },
+  {
+    id: "conto-ines",
+    title: "Conto — A Página de Inês",
+    category: "Contos da Vila",
+    body: "Inês cataloga pessoas como livros e sabe que alguns volumes se leem sozinhos à noite. O conto 'A Página de Inês' conta a noite em que ela encontrou, no registro, uma página com o próprio nome escrito duas vezes — uma com a data de nascimento, outra sem data nenhuma — e a decisão que ela tomou com a tinta de maré.",
+  },
+  {
+    id: "conto-marta",
+    title: "Conto — O Canto de Marta",
+    category: "Contos da Vila",
+    body: "Marta aprendeu o canto do culto com a mãe, que aprendeu com a avó, de costas para a vila e de frente para o escuro. O conto 'O Canto de Marta' conta a noite em que ela cantou ao contrário pela primeira vez — e o que a maré devolveu, no dia seguinte, na porta da Rua das Redes.",
+  },
+  {
+    id: "conto-anselmo",
+    title: "Conto — A Cera de Anselmo",
+    category: "Contos da Vila",
+    body: "Anselmo toca o sino há cinquenta anos e dorme com cera nos ouvidos. O conto 'A Cera de Anselmo' conta o dia em que ele, ainda menino, ouviu o sino tocar quatro vezes — e por que a quarta foi a última que ele ouviu sem cera, embora o som continue voltando, de leve, nos dias de nevoeiro.",
+  },
+  {
+    id: "conto-livia",
+    title: "Conto — A Pergunta de Lívia",
+    category: "Contos da Vila",
+    body: "Lívia faz as perguntas que os adultos evitam e fala de Tobias no presente. O conto 'A Pergunta de Lívia' conta a tarde em que ela perguntou ao mar, em voz alta, onde o tio Tobias estava — e a resposta que veio escrita em pegadas, na lama, no sentido contrário ao das ondas.",
+  },
 ];
 
 export interface Achievement {
@@ -449,6 +587,10 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "olho-nao-pisca", title: "A última noite", description: "Chegue ao Capítulo VI, depois de concluir o Capítulo V." },
   { id: "final-cap6", title: "O fim da história", description: "Complete o Capítulo VI e feche a história de Porto Cinzento." },
   { id: "todos-finais-cap6", title: "Todos os finais do abismo", description: "Descubra os quatro finais do Capítulo VI." },
+  { id: "mare-baixa", title: "A maré baixou", description: "Chegue ao Capítulo VII: A Maré Baixa, o epílogo depois de qualquer final do Capítulo VI." },
+  { id: "final-cap7", title: "Depois da última noite", description: "Complete o Capítulo VII e feche o diário de Porto Cinzento." },
+  { id: "paginas-de-tobias", title: "O diário recomposto", description: "Encontre as 12 páginas do diário de Tobias escondidas pelos capítulos I a VI." },
+  { id: "contos-da-vila", title: "Histórias da vila", description: "Leia os seis Contos da Vila: Silas, Odete, Inês, Marta, Anselmo e Lívia." },
 ];
 
 export interface SleepEventDef {
@@ -474,7 +616,7 @@ export const SLEEP_EVENTS: SleepEventDef[] = [
 // Sonhos possíveis ao dormir em lugar seguro (ou improvisado, raramente).
 export const DREAM_NODES = ["sonho_biblioteca", "sonho_tobias", "sonho"];
 
-export const TOTAL_ENDINGS = 22;
+export const TOTAL_ENDINGS = 23;
 /** Final especial de loucura aos 120h acordado: registra, mas não conclui capítulo. */
 export const MADNESS_ENDING_ID = "loucura-vigilia-120";
 export const CAP1_ENDING_IDS = ["fuga", "guardiao", "olho", "loucura", "sino"];
@@ -488,6 +630,8 @@ export const CAP5_ENDING_IDS = ["vigia-da-mare-parada", "carta-para-o-amanha", "
 export const CAP6_ENDING_IDS = ["amanhecer-comum", "novo-intervalo", "nome-ao-mar", "olho-que-nao-pisca"];
 export const CAP5_START_NODE = "c5_inicio";
 export const CAP6_START_NODE = "c6_inicio";
+export const CAP7_ENDING_IDS = ["mare-baixa"];
+export const CAP7_START_NODE = "c7_inicio";
 
 export const START_NODE = "carta1";
 
@@ -1857,6 +2001,15 @@ export const CHAPTERS: Chapter[] = [
     scene: "olho-final",
     available: true,
   },
+  {
+    id: "cap7",
+    numeral: "Capítulo VII",
+    title: "A Maré Baixa",
+    description:
+      "Epílogo. A maré baixou de verdade e Porto Cinzento acorda para o dia seguinte à última noite: visite Silas, Odete, Inês, Marta, Anselmo e Lívia e veja o que o seu final — e tudo que a vila lembra de você — fez deles. Um desfecho fecha o diário.",
+    scene: "praia",
+    available: true,
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -1880,7 +2033,7 @@ export const PLACES: Place[] = [
       "Vila de pescadores entre falésias, casas tortas inclinadas como quem escuta o mar. Não aparece em mapas recentes — e prefere assim.",
     chapter: "Capítulo I",
     scene: "hero",
-    nodeIds: ["chegada", "noite", "c2_final_selo2", "c2_final_sino2"],
+    nodeIds: ["chegada", "noite", "c2_final_selo2", "c2_final_sino2", "c7_final"],
   },
   {
     id: "cais",
@@ -1895,6 +2048,7 @@ export const PLACES: Place[] = [
       "c2_silas_dobra", "c2_sino_ganho", "c3_silas", "c3_silas_clima",
       "c4_silas", "c4_silas_clima", "c4_livia", "c4_livia_promessa",
       "c5_silas", "c5_silas_clima", "c5_livia", "c5_livia_eco", "c6_silas", "c6_livia",
+      "c7_silas", "c7_livia",
     ],
   },
   {
@@ -1904,7 +2058,7 @@ export const PLACES: Place[] = [
       "Rua estreita de casas sem número, onde Marta espera quem chega sabendo o nome da pessoa antes dela dizer.",
     chapter: "Capítulo I",
     scene: "porto",
-    nodeIds: ["rua", "marta", "marta_nome", "vigilia_rua", "vigilia_farol", "c3_marta", "c4_marta", "c4_marta_canto", "c4_marta_presente"],
+    nodeIds: ["rua", "marta", "marta_nome", "vigilia_rua", "vigilia_farol", "c3_marta", "c4_marta", "c4_marta_canto", "c4_marta_presente", "c7_marta"],
   },
   {
     id: "pensao",
@@ -1918,7 +2072,7 @@ export const PLACES: Place[] = [
       "c2_acorda", "c2_odete", "c2_odete_confissao", "c2_odete_sal", "ritual_cafe",
       "c3_odete", "c3_acorda_pensao", "c4_odete", "c4_odete_presente", "c4_acorda_pensao",
       "c5_odete", "c5_relogios", "c5_odete_presente", "c5_acorda_pensao", "c6_odete",
-      "c6_pensao_relogios", "c6_acorda_pensao",
+      "c6_pensao_relogios", "c6_acorda_pensao", "c7_odete", "c7_acorda_pensao",
     ],
   },
   {
@@ -1934,7 +2088,7 @@ export const PLACES: Place[] = [
       "c2_ines", "c2_ines_mapa", "c2_ines_casa", "c3_hub", "c3_ines", "c3_indice",
       "c3_data", "c3_catalogo", "c3_acorda_arquivo", "c4_ines", "c4_tabuas_altas",
       "c4_chave_caverna", "c4_carta_volta", "c5_ines", "c5_tabuas_paradas",
-      "c5_quatro_ancoras", "c5_carta_preparo", "c6_ines", "c6_ines_pagina",
+      "c5_quatro_ancoras", "c5_carta_preparo", "c6_ines", "c6_ines_pagina", "c7_ines",
     ],
   },
   {
@@ -1944,7 +2098,7 @@ export const PLACES: Place[] = [
       "Areia exposta pela maré impossível, poças refletindo estrelas erradas e pegadas fundas demais indo da água até a vila. Nenhuma voltando.",
     chapter: "Capítulo I",
     scene: "praia",
-    nodeIds: ["procissao", "procissao_fim", "canto_junto", "pegadas_praia", "ritual_oferenda", "c6_praia_vidro", "c6_pegadas_volta"],
+    nodeIds: ["procissao", "procissao_fim", "canto_junto", "pegadas_praia", "ritual_oferenda", "c6_praia_vidro", "c6_pegadas_volta", "c7_inicio", "c7_manha", "c7_praia_final"],
   },
   {
     id: "farol",
@@ -1953,7 +2107,7 @@ export const PLACES: Place[] = [
       "Sobre rocha vulcânica, a luz gira para dentro, para a vila, como um olho que vigia os sonhos dos moradores. Nenhum navio passa por aqui há décadas.",
     chapter: "Capítulo I",
     scene: "farol",
-    nodeIds: ["farol_base", "janela", "bater", "acorda_farol", "evento_outro_lugar", "c3_farol", "c4_farol", "c4_acorda_farol", "c4_final_ancora2", "c5_farol", "c5_acorda_farol", "c6_trilha", "c6_final_amanhecer3"],
+    nodeIds: ["farol_base", "janela", "bater", "acorda_farol", "evento_outro_lugar", "c3_farol", "c4_farol", "c4_acorda_farol", "c4_final_ancora2", "c5_farol", "c5_acorda_farol", "c6_trilha", "c6_final_amanhecer3", "c7_farol_porta"],
   },
   {
     id: "escada-farol",
@@ -1962,7 +2116,7 @@ export const PLACES: Place[] = [
       "Degraus gastos por dois séculos de faroleiros e inscrições que mudam quando ninguém olha. Contar os degraus é uma forma de oração.",
     chapter: "Capítulo I",
     scene: "farol",
-    nodeIds: ["escada", "inscricoes", "acorda_escada"],
+    nodeIds: ["escada", "inscricoes", "acorda_escada", "c7_escada"],
   },
   {
     id: "sala-lente",
@@ -1974,7 +2128,7 @@ export const PLACES: Place[] = [
     nodeIds: [
       "lampada", "voz", "final_fuga1", "final_guardiao1", "final_sino1",
       "ritual_vigilia", "c3_lente", "c4_lente", "c5_lente_parada", "c6_lente",
-      "c6_tobias_intervalo", "c6_final_intervalo2",
+      "c6_tobias_intervalo", "c6_final_intervalo2", "c7_lente", "c7_pagina_final",
     ],
   },
   {
@@ -2007,7 +2161,7 @@ export const PLACES: Place[] = [
       "Três toques avisam; o quarto chama alguém pelo nome. Anselmo dorme com cera nos ouvidos e jura que nunca ouviu o quarto.",
     chapter: "Capítulos II, III e IV",
     scene: "capela",
-    nodeIds: ["c2_capela", "c3_anselmo", "c3_anselmo_sino", "c4_anselmo", "c4_anselmo_sino", "c4_cera", "c5_anselmo", "c5_sino_parado", "c5_cera", "c6_anselmo", "c6_capela", "c6_sino_quatro"],
+    nodeIds: ["c2_capela", "c3_anselmo", "c3_anselmo_sino", "c4_anselmo", "c4_anselmo_sino", "c4_cera", "c5_anselmo", "c5_sino_parado", "c5_cera", "c6_anselmo", "c6_capela", "c6_sino_quatro", "c7_anselmo"],
   },
   {
     id: "casa-tobias",
@@ -2033,7 +2187,7 @@ export const PLACES: Place[] = [
       "c3_revelacao", "c3_preparo", "c3_decisao", "ritual_nomes",
       "c3_final_apagado1", "c3_final_arquivista1", "c3_final_coro1",
       "c5_arquivo_nomes", "c5_prateleiras", "c5_pagina_final", "c5_nome_lua",
-      "c6_arquivo_nomes", "c6_registro_final",
+      "c6_arquivo_nomes", "c6_registro_final", "c7_registro",
     ],
   },
   {
@@ -2133,7 +2287,23 @@ export const PLACES: Place[] = [
     scene: "abismo",
     nodeIds: ["final_olho1", "final_olho2", "final_loucura", "final_loucura_vigilia", "c6_revelacao", "c6_ceu_olhos"],
   },
+  {
+    // v9.0: lugar secreto — não desbloqueia por visita a cenas (nodeIds
+    // vazio de propósito): só abre quando o perfil reúne as 12 páginas do
+    // diário de Tobias, como a Página XII pede ("guarde este diário no meu
+    // quarto, no farol"). O motor registra a entrada no álbum nesse momento.
+    id: "quarto-de-tobias",
+    name: "O Quarto de Tobias, no Farol",
+    description:
+      "O quarto do faroleiro atrás da sala da lente: cama estreita, relógio de bolso parado, quarenta anos de vigília em prateleiras — e um lugar na mesa, do tamanho exato de um diário recomposto. Só abre para quem juntou as 12 páginas.",
+    chapter: "Segredo do diário",
+    scene: "farol",
+    nodeIds: [],
+  },
 ];
+
+/** Id do lugar secreto do álbum (v9.0): libera ao reunir as 12 páginas. */
+export const SECRET_PLACE_ID = "quarto-de-tobias";
 
 /** Lugar do álbum ao qual uma cena pertence (null = cena sem lugar, ex.: sonho). */
 export function placeForNode(nodeId: string): Place | null {
@@ -6182,6 +6352,634 @@ Object.assign(NODES, {
       id: "olho-que-nao-pisca",
       title: "Final — O Olho que Não Pisca",
       subtitle: "Você olhou de volta. O abismo piscou primeiro.",
+    },
+  },
+});
+
+// ---------------------------------------------------------------------------
+// v9.0 — As páginas do diário de Tobias (colecionável aditivo).
+// Cada página está escondida numa cena que JÁ EXISTIA (hostNodeId): o motor
+// oferece ali uma interação opcional nova ("vasculhar o lugar") que leva ao
+// nó da página, sem alterar o texto nem as escolhas das cenas originais.
+// Encontrar a página concede o item, a entrada de Codex e a flag da página;
+// reunir as 12 libera a conquista "paginas-de-tobias", a flag
+// "paginas_todas" e o lugar secreto do álbum (SECRET_PLACE_ID).
+// ---------------------------------------------------------------------------
+export interface DiaryPage {
+  n: number;
+  /** Nó novo da página (cena onde a página é lida). */
+  nodeId: string;
+  /** Cena existente onde a página está escondida. */
+  hostNodeId: string;
+  itemId: string;
+  codexId: string;
+  title: string;
+}
+
+export const DIARY_PAGES: DiaryPage[] = [
+  { n: 1, nodeId: "pagina_tobias_1", hostNodeId: "arquivo_busca", itemId: "pagina_tobias_1", codexId: "pagina-tobias-1", title: "Página I — Primeiro dia" },
+  { n: 2, nodeId: "pagina_tobias_2", hostNodeId: "farol_base", itemId: "pagina_tobias_2", codexId: "pagina-tobias-2", title: "Página II — A luz para dentro" },
+  { n: 3, nodeId: "c2_pagina_tobias_3", hostNodeId: "c2_sala", itemId: "pagina_tobias_3", codexId: "pagina-tobias-3", title: "Página III — A casa onde nasci" },
+  { n: 4, nodeId: "c2_pagina_tobias_4", hostNodeId: "c2_capela", itemId: "pagina_tobias_4", codexId: "pagina-tobias-4", title: "Página IV — Três toques" },
+  { n: 5, nodeId: "c3_pagina_tobias_5", hostNodeId: "c3_hub", itemId: "pagina_tobias_5", codexId: "pagina-tobias-5", title: "Página V — Meu nome no registro" },
+  { n: 6, nodeId: "c3_pagina_tobias_6", hostNodeId: "c3_anselmo", itemId: "pagina_tobias_6", codexId: "pagina-tobias-6", title: "Página VI — O pai de Anselmo" },
+  { n: 7, nodeId: "c4_pagina_tobias_7", hostNodeId: "c4_caverna", itemId: "pagina_tobias_7", codexId: "pagina-tobias-7", title: "Página VII — O elo em branco" },
+  { n: 8, nodeId: "c4_pagina_tobias_8", hostNodeId: "c4_odete", itemId: "pagina_tobias_8", codexId: "pagina-tobias-8", title: "Página VIII — Uma dívida e meia" },
+  { n: 9, nodeId: "c5_pagina_tobias_9", hostNodeId: "c5_casa_sala", itemId: "pagina_tobias_9", codexId: "pagina-tobias-9", title: "Página IX — O espelho" },
+  { n: 10, nodeId: "c5_pagina_tobias_10", hostNodeId: "c5_mecanismo", itemId: "pagina_tobias_10", codexId: "pagina-tobias-10", title: "Página X — As quatro âncoras" },
+  { n: 11, nodeId: "c6_pagina_tobias_11", hostNodeId: "c6_casa_tobias", itemId: "pagina_tobias_11", codexId: "pagina-tobias-11", title: "Página XI — A última noite marcada" },
+  { n: 12, nodeId: "c6_pagina_tobias_12", hostNodeId: "c6_arquivo_nomes", itemId: "pagina_tobias_12", codexId: "pagina-tobias-12", title: "Página XII — O mapa" },
+];
+
+/** Página escondida numa cena, pelo id da cena hospedeira. */
+export const DIARY_PAGE_BY_HOST: Record<string, DiaryPage> = (() => {
+  const byHost: Record<string, DiaryPage> = {};
+  for (const page of DIARY_PAGES) byHost[page.hostNodeId] = page;
+  return byHost;
+})();
+
+// ---------------------------------------------------------------------------
+// v9.0 — Contos da Vila: histórias curtas desbloqueáveis dos seis moradores,
+// lidas fora das partidas (tela Contos), com os retratos em nanquim que já
+// existem. Um conto libera quando o perfil já encontrou aquele morador em
+// alguma partida (cena visitada com a voz dele); ler até o fim registra a
+// entrada de Codex do conto, e os seis juntos liberam "contos-da-vila".
+// ---------------------------------------------------------------------------
+export interface NpcTale {
+  id: string;
+  /** Chave do retrato no cliente (PORTRAITS): "Silas", "Odete", … */
+  npc: string;
+  npcName: string;
+  title: string;
+  codexId: string;
+  /** Requisito exibido enquanto bloqueado — sem spoiler do conteúdo. */
+  unlockHint: string;
+  paragraphs: string[];
+}
+
+export const NPC_TALES: NpcTale[] = [
+  {
+    id: "conto-silas",
+    npc: "Silas",
+    npcName: "Silas, o pescador",
+    title: "A Rede de Silas",
+    codexId: "conto-silas",
+    unlockHint: "Encontre Silas no cais em alguma partida para liberar este conto.",
+    paragraphs: [
+      "A rede era do pai de Silas, que a herdou do pai dele, e já naquela época tinha mais remendos do que fio original. Silas a remenda todas as manhãs no cais, faça sol ou faça maré impossível, e quem pergunta por que ele não compra uma nova ouve sempre a mesma resposta: “Rede nova não conhece o fundo. Esta conhece.”",
+      "Na noite em que a maré recuou além do possível pela primeira vez na vida dele — Silas tinha dezenove anos e pescava sozinho, contra a regra da vila —, a rede subiu pesada demais para peixe. Ele puxou mesmo assim, porque pescador puxa primeiro e pensa depois, e o que veio na rede não era um peixe: era uma mão. Não uma mão decepada: uma mão inteira, do tamanho de uma casa, ainda ligada a alguma coisa que continuava descendo para o escuro, e que segurava, com cuidado de quem devolve um objeto frágil, o barco dele.",
+      "A mão pôs o barco direito na água — ele tinha virado com o peso — e soltou a rede devagar, fio por fio, como quem desamarra um presente ao contrário. Depois desceu. Silas não viu olho, não ouviu voz. Só sentiu, pela sola dos pés descalços, o fundo do mar dar um passo para trás.",
+      "Ele voltou para o cais remando sem pressa, porque pressa é uma forma de olhar para trás. Em casa, queimou a roupa daquela noite, menos a rede. A rede ele lavou com sal grosso, secou ao sol por três dias e passou a remendar todas as manhãs — não para consertá-la. Para agradecer. “Coisa que te segura uma vez”, ele diz, “a gente segura de volta, nem que seja com linha e paciência.”",
+      "É por isso que, quando a vila inteira foge da praia, Silas fica no cais. Não é coragem. É dívida antiga, paga em prestações de linha, uma manhã de cada vez.",
+    ],
+  },
+  {
+    id: "conto-odete",
+    npc: "Odete",
+    npcName: "Dona Odete",
+    title: "O Caderninho de Odete",
+    codexId: "conto-odete",
+    unlockHint: "Encontre Dona Odete na pensão em alguma partida para liberar este conto.",
+    paragraphs: [
+      "O caderninho de Odete começou no inverno em que ela ficou viúva, aos trinta e um anos, com uma pensão vazia e uma vila que fingia não ter fome. Ela passou a anotar quem devia o quê — não por desconfiança: por memória. “A vila esquece o que dói”, ela diz. “Eu anoto para a dor não precisar se repetir.”",
+      "A primeira linha do caderninho não é uma dívida. É um nome, escrito com a letra mais caprichada que Odete já fez: o de um hóspede que chegou numa noite de maré baixa, pagou adiantado com moedas que cheiravam a fundo de mar e pediu um quarto “de onde não se visse a água”. Ela deu o quarto do fundo, o único sem janela para a praia. De manhã, a cama estava feita, as moedas estavam sobre a travesseira — e não havia pegadas na poeira do corredor, nem sombra na parede onde o homem tinha passado a noite encostado, esperando o jantar.",
+      "Odete serviu o café da manhã para uma mesa vazia, por educação, e depois escreveu a segunda linha do caderninho: “Não hospedar sem sal na soleira.” Desde então, toda soleira da pensão tem sua linha de sal, refeita a cada manhã, e todo hóspede é anotado: nome, motivo, mentiras prováveis. Ela não guarda rancor de ninguém. Guarda registro — que dura mais e pesa menos.",
+      "Quem lê o caderninho hoje encontra quarenta anos de Porto Cinzento em letra miúda: favores sublinhados, mentiras com data, promessas com prazo. Na última página, há uma linha reservada, em branco, com um título já escrito: “Para a manhã depois da última noite.” Odete diz que vai saber o que escrever quando chegar lá. Ela sempre sabe.",
+    ],
+  },
+  {
+    id: "conto-ines",
+    npc: "Inês",
+    npcName: "Inês, a arquivista",
+    title: "A Página de Inês",
+    codexId: "conto-ines",
+    unlockHint: "Encontre Inês no arquivo em alguma partida para liberar este conto.",
+    paragraphs: [
+      "Inês aprendeu o ofício com a tia-avó, que foi arquivista antes dela e lhe ensinou a regra principal do Arquivo dos Nomes: “A gente não lê o registro em voz alta. Nome lido em voz alta é nome entregue.” Aos dezesseis anos, catalogando sozinha numa noite de tempestade, Inês encontrou uma página fora do lugar — solta, entre dois volumes selados, escrita numa caligrafia que ela reconheceu antes de entender por quê: era a dela, mais velha.",
+      "Na página, o nome dela vinha escrito duas vezes. A primeira entrada tinha data: a do seu nascimento, com a anotação “chegou com os olhos abertos, olhando para a porta”. A segunda não tinha data nenhuma. Tinha só uma palavra, na mesma caligrafia envelhecida: “pendente”.",
+      "Inês fez o que qualquer arquivista faria: verificou o índice, conferiu as margens, cheirou a tinta — tinta de maré, a que não seca nunca — e devolveu a página ao lugar exato onde a encontrara, entre os dois volumes selados. Depois, no fim do expediente, pegou uma página em branco do registro, escreveu nela o próprio nome com a data daquele dia e arquivou na gaveta dos vivos. “Se o arquivo quer me catalogar”, disse em voz baixa, para as estantes, “que catalogue a versão de hoje. A outra que espere.”",
+      "Desde então, Inês cataloga pessoas como livros — com carinho, precisão e a certeza de que alguns volumes se leem sozinhos à noite. E todas as manhãs, antes de abrir o arquivo, ela confere a gaveta dos vivos. A página dela continua lá. “Pendente”, ela pensa, “é só um nome que ainda está sendo escrito.”",
+    ],
+  },
+  {
+    id: "conto-marta",
+    npc: "Marta",
+    npcName: "Marta, a viúva",
+    title: "O Canto de Marta",
+    codexId: "conto-marta",
+    unlockHint: "Encontre Marta na Rua das Redes em alguma partida para liberar este conto.",
+    paragraphs: [
+      "O canto do Culto da Maré Baixa não tem palavras: tem direções. Canta-se de costas para a vila e de frente para o escuro, e cada verso compra uma noite de peixes — e cobra outra coisa em troca. Marta aprendeu com a mãe, que aprendeu com a avó, que aprendeu com uma mulher que a vila só chama de “a primeira viúva”.",
+      "Na noite em que o marido de Marta não voltou do mar, ela desceu à praia sozinha, virou-se de frente para a vila — ao contrário de tudo que lhe ensinaram — e cantou o canto de trás para frente, verso por verso, com a voz firme de quem não negocia: devolve. O mar não respondeu naquela noite. Maré nenhuma responde na hora; a maré responde em prestações.",
+      "No dia seguinte, na porta da casa de Marta, na Rua das Redes, havia uma rede enrolada com cuidado, seca, remendada — a rede do marido, que o mar guardara por onze anos desde o naufrágio do pai dele. Dentro da rede, um amuleto de sal do tamanho de um punho, ainda quente. Marta entendeu o recado com a clareza das viúvas: o mar não devolve pessoas. Devolve pertences, recados e, de vez em quando, uma chance de cantar de novo — do jeito certo, ou do avesso, conforme a necessidade.",
+      "É por isso que Marta espera quem chega na Rua das Redes sabendo o nome da pessoa antes dela dizer. Não é dom. É prática: quarenta anos cantando para a água ensinam a ouvir o que a água repete. E a água, em Porto Cinzento, repete nomes.",
+    ],
+  },
+  {
+    id: "conto-anselmo",
+    npc: "Anselmo",
+    npcName: "Anselmo, o sineiro",
+    title: "A Cera de Anselmo",
+    codexId: "conto-anselmo",
+    unlockHint: "Encontre Anselmo na capela em alguma partida para liberar este conto.",
+    paragraphs: [
+      "Anselmo tinha nove anos quando ouviu o sino tocar sozinho pela primeira vez. Ele dormia no banco da capela, esperando o pai — sineiro antes dele — voltar de uma conversa com o mar que os adultos não explicavam. O sino tocou uma, duas, três vezes. Anselmo contou com os dedos, como o pai ensinara: três avisam. Depois, devagar, como quem respira fundo antes de chamar alguém, o sino tocou a quarta.",
+      "O quarto toque não era mais alto que os outros. Era mais perto. Anselmo jura, até hoje, que o som não veio da torre: veio do banco ao lado dele, onde ninguém estava sentado, e tinha o formato exato do nome do pai. Ele não respondeu. Não por coragem — por sono de criança e por uma certeza que ele nunca soube explicar: quem responde, desce.",
+      "O pai voltou ao amanhecer, seco e calado, e nunca contou onde estivera. Mas naquela manhã, antes de subir à torre, ele derreteu cera de vela num dedal e moldou dois tampões pequenos. “Para nós dois”, disse. “Sineiro que ouve o quarto toque duas vezes não aposenta: é aposentado.” Anselmo usa cera nos ouvidos desde então — para dormir, para tocar, para viver. Só tira para conversar sobre o clima, porque o clima, ele garante, é o único assunto que o sino não escuta.",
+      "Cinquenta anos depois, Anselmo conta os toques como quem conta respirações. Três avisam. O quarto chama. E nos dias de nevoeiro, quando a cera está gasta e o mundo fica um pouco mais perto do que devia, ele ouve — baixinho, educado, paciente — o começo de um som que ele se recusa a terminar de ouvir.",
+    ],
+  },
+  {
+    id: "conto-livia",
+    npc: "Lívia",
+    npcName: "Lívia, a filha do pescador",
+    title: "A Pergunta de Lívia",
+    codexId: "conto-livia",
+    unlockHint: "Encontre Lívia no cais em alguma partida para liberar este conto.",
+    paragraphs: [
+      "Lívia é a única pessoa de Porto Cinzento que fala de Tobias no presente. Não por teimosia: por método. “As pessoas somem no passado quando a gente conjuga errado”, ela diz, remendando a rede sem olhar para as mãos. “O tio Tobias está atrasado. Atrasado não é passado. Atrasado é futuro que ainda não chegou.”",
+      "Numa tarde de maré baixa, Lívia desceu sozinha à lama exposta — contra a regra da vila, como o pai aos dezenove anos — e fez em voz alta a pergunta que os adultos passam a vida evitando: “Mar, onde é que o tio Tobias está?” A maré não respondeu com voz. A maré respondeu como responde tudo em Porto Cinzento: em prestações e por escrito.",
+      "No dia seguinte, na lama diante da casa submersa onde Tobias nasceu, havia pegadas. Vinham da porta da casa em direção à vila — no sentido contrário ao de todas as pegadas que a maré já deixara, que sempre iam da vila para a água. Eram fundas, recentes e do tamanho exato dos pés de um homem que carrega uma lamparina. Terminavam no meio da lama, sem virar nem afundar: como se quem andava tivesse sido chamado para dentro de um minuto e obedecido no meio do passo.",
+      "Lívia fotografou as pegadas com os olhos, que é a câmera da vila, e voltou para o cais antes da maré subir. Desde então, quando alguém diz que Tobias se foi, ela corrige com a paciência de quem remenda: “Ele está segurando uma coisa pesada, lá onde os minutos não passam. Quem segura uma coisa pesada não está perdido. Está ocupado.” E volta à rede, porque rede, como ela aprendeu com o pai, é como a vila segura de volta quem a segura.",
+    ],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// v9.0 — Nós das 12 páginas do diário de Tobias. Cada um é alcançado pela
+// interação opcional nova da cena hospedeira (ver DIARY_PAGES) e devolve o
+// jogador a ela. O texto e as escolhas das cenas originais não foram tocados.
+// ---------------------------------------------------------------------------
+Object.assign(NODES, {
+  pagina_tobias_1: {
+    id: "pagina_tobias_1",
+    scene: "arquivo",
+    location: "Arquivo da vila",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Entre duas tábuas de maré, dobrada como quem se esconde, há uma página solta, escrita à mão com letra caprichada de homem jovem: “Primeiro dia. Cheguei a Pedra Negra com uma mala, um relógio de bolso e a certeza de que faroleiro é quem não tem para onde ir. A vila inteira veio ver a luz acender. Quando o facho girou, girou para dentro — para as casas, para os rostos. Anotei no relatório: defeito na lente. Não era defeito. Era costume.” No canto, um número romano: I. É a primeira página de um diário que alguém espalhou pela vila — ou que a vila espalhou por ele.",
+    onEnter: { item: "pagina_tobias_1", codex: "pagina-tobias-1", flag: "pagina_tobias_1", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "arquivo_busca" },
+    ],
+  },
+  pagina_tobias_2: {
+    id: "pagina_tobias_2",
+    scene: "farol",
+    location: "Farol de Pedra Negra",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Atrás da caixa de ferramentas da base do farol, presa por um prego enferrujado, uma página amarelada: “A luz não ilumina o mar. Ilumina a vila, para que alguma coisa, do fundo, possa ver quem está acordado. Os faroleiros antigos sabiam: a gente não acende o farol para os navios. Acende para a costa parecer menor do que o olhar que a mede. Apaguei às três. Reacendi às três e um. Medo também é um tipo de vigília.” O número no canto: II.",
+    onEnter: { item: "pagina_tobias_2", codex: "pagina-tobias-2", flag: "pagina_tobias_2", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "farol_base" },
+    ],
+  },
+  c2_pagina_tobias_3: {
+    id: "c2_pagina_tobias_3",
+    scene: "casa",
+    location: "Casa de Tobias — a sala",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Sob o relógio parado da sala, uma página dobrada em quatro, seca apesar da casa submersa: “Nasci na casa que hoje dorme embaixo do mar. Minha mãe pendurava as cortinas do lado de dentro das janelas que davam para a água, 'para a maré não aprender o caminho de volta'. Aprendi a ler nas tábuas de maré do meu pai. A primeira lição: o mar não sobe nem desce. Ele se aproxima e se afasta — como uma atenção.” Número no canto: III.",
+    onEnter: { item: "pagina_tobias_3", codex: "pagina-tobias-3", flag: "pagina_tobias_3", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c2_sala" },
+    ],
+  },
+  c2_pagina_tobias_4: {
+    id: "c2_pagina_tobias_4",
+    scene: "capela",
+    location: "Capela submersa",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Enfiada entre as tábuas do banco da capela submersa, uma página que o sal não mordeu: “O sino tocou três vezes sem vento e sem mão. Anselmo jura que o quarto toque existe e chama pelo nome — e que é por isso que ele dorme com cera nos ouvidos: não por medo do som, mas por educação. 'Não se responde a quem chama de dentro da água', ele diz. Anselmo é o homem mais sensato desta costa. Que Deus nos ajude.” Número no canto: IV.",
+    onEnter: { item: "pagina_tobias_4", codex: "pagina-tobias-4", flag: "pagina_tobias_4", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c2_capela" },
+    ],
+  },
+  c3_pagina_tobias_5: {
+    id: "c3_pagina_tobias_5",
+    scene: "arquivo",
+    location: "Arquivo da vila",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Entre as fichas do catálogo, fora de ordem de propósito, uma página com um número romano no canto — V: “Desci ao Arquivo dos Nomes a convite de Inês — ninguém desce sem convite, nem o faroleiro. Vi meu nome no registro, com data. Não era a data da minha morte: era a data em que a maré ia chamar. Escrevi ao lado, a lápis, bem pequeno: 'estarei ocupado'. Inês fingiu não ver. Arquivistas fingem não ver as coisas mais importantes. É a forma deles de guardar.”",
+    onEnter: { item: "pagina_tobias_5", codex: "pagina-tobias-5", flag: "pagina_tobias_5", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c3_hub" },
+    ],
+  },
+  c3_pagina_tobias_6: {
+    id: "c3_pagina_tobias_6",
+    scene: "capela",
+    location: "A capela",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Debaixo do dedal de cera de Anselmo, na capela, uma página dobrada com cheiro de vela: “Anselmo me contou, falando do clima como sempre, que o pai dele ouviu o quarto toque e desceu à praia de madrugada, descalço, com a rede no ombro — como quem vai trabalhar. Voltou três dias depois, seco, sem rede e sem sombra, e viveu mais quarenta anos sem nunca mais olhar o mar de frente. 'O sino não matou meu pai', disse Anselmo. 'Só chamou ele para um serviço. Ele foi. Voltou aposentado de um jeito que ninguém entende.'” Número no canto: VI.",
+    onEnter: { item: "pagina_tobias_6", codex: "pagina-tobias-6", flag: "pagina_tobias_6", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c3_anselmo" },
+    ],
+  },
+  c4_pagina_tobias_7: {
+    id: "c4_pagina_tobias_7",
+    scene: "caverna",
+    location: "A caverna sob o farol",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Presa num elo da corrente, balançando devagar sobre o poço da lua, uma página seca: “Desci à caverna sob o farol com uma lamparina e uma corda, e encontrei as correntes: elos do tamanho de punhos, nomes gravados um a um — gerações de vigias que seguraram a maré pelo pulso. No fim da fileira, um elo em branco, ainda quente do forno. Entendi sem ninguém me dizer: a corrente não estava esperando um nome. Estava esperando uma mão. A minha servia.” Número no canto: VII.",
+    onEnter: { item: "pagina_tobias_7", codex: "pagina-tobias-7", flag: "pagina_tobias_7", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c4_caverna" },
+    ],
+  },
+  c4_pagina_tobias_8: {
+    id: "c4_pagina_tobias_8",
+    scene: "pensao",
+    location: "Pensão da Dona Odete",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Atrás do relógio da pensão que marca sempre a hora errada certa, uma página com um número romano — VIII: “Odete me emprestou dinheiro uma vez, em segredo, e anotou no caderninho: 'Tobias — uma dívida e meia'. A meia, ela explicou, era pelo café que eu nunca pagava. Devolvi tudo em peixes durante um inverno inteiro, e ela riscou a dívida com uma linha só, torta, de propósito: 'Para você lembrar que quitação também se anota'. Se um dia eu não voltar, é ela quem vai saber primeiro. Ela sempre sabe primeiro.”",
+    onEnter: { item: "pagina_tobias_8", codex: "pagina-tobias-8", flag: "pagina_tobias_8", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c4_odete" },
+    ],
+  },
+  c5_pagina_tobias_9: {
+    id: "c5_pagina_tobias_9",
+    scene: "casa",
+    location: "A casa de Tobias",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Debaixo do relógio parado da casa de Tobias, exatamente onde a página dizia estar, uma folha seca sobre o mar de vidro: “Na casa onde nasci, debaixo do mar, o espelho continua pendurado — e reflete a sala como ela era, com a mesa posta e a lamparina acesa, como se a casa esperasse a família voltar para o jantar. Não toquei no espelho. Há portas que a gente atravessa uma vez só, e há espelhos que são portas que aprenderam a fingir. Deixei a página que faltava debaixo do relógio parado. Quem me procurar, procure direito.” Número no canto: IX. Você acabou de procurar direito.",
+    onEnter: { item: "pagina_tobias_9", codex: "pagina-tobias-9", flag: "pagina_tobias_9", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c5_casa_sala" },
+    ],
+  },
+  c5_pagina_tobias_10: {
+    id: "c5_pagina_tobias_10",
+    scene: "mecanismo",
+    location: "O mecanismo do farol",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Engraxada e presa com um fio de cobre a uma engrenagem parada, uma página que escapou da ferrugem: “A máquina tem quatro âncoras e nenhuma é de ferro: um olhar que não pisca (o farol), um lugar que guarda (a cidade), um livro que nomeia (o arquivo) e um peso que segura (as correntes). Fui eu que juntei as peças, em quarenta anos de vigília, uma por noite. Se você está lendo isto, sobrinho, a máquina está quase pronta — e eu já estou a caminho do único lugar de onde um faroleiro não volta para o jantar: o intervalo entre um minuto e outro.” Número no canto: X.",
+    onEnter: { item: "pagina_tobias_10", codex: "pagina-tobias-10", flag: "pagina_tobias_10", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c5_mecanismo" },
+    ],
+  },
+  c6_pagina_tobias_11: {
+    id: "c6_pagina_tobias_11",
+    scene: "casa",
+    location: "A casa de Tobias",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Sobre a mesa da casa de Tobias, pesada por uma concha, uma página que parece escrita ontem: “A última noite está marcada e eu não tenho medo — tenho pena. Pena da vila, que vai precisar segurar o minuto comigo ou no meu lugar. Pena de Lívia, que fala de mim no presente e vai ter razão por um tempo e depois não. E pena de quem vier depois: faroleiro não é quem acende a luz. É quem fica. Escrevi a carta. Que o mar a entregue com a data errada, como sempre — a data certa assustaria demais.” Número no canto: XI.",
+    onEnter: { item: "pagina_tobias_11", codex: "pagina-tobias-11", flag: "pagina_tobias_11", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c6_casa_tobias" },
+    ],
+  },
+  c6_pagina_tobias_12: {
+    id: "c6_pagina_tobias_12",
+    scene: "nomes",
+    location: "O Arquivo dos Nomes",
+    minutes: 10,
+    speaker: "Diário de Tobias",
+    text: "Na última página do registro, depois de todos os nomes, há uma folha costurada à mão, com a letra de Tobias já tremida: “Última página, escrita para quem juntar as outras onze: o diário não era um diário. Era um mapa. Cada página marca um lugar onde eu escondi uma parte do que sabia, porque saber tudo de uma vez é o que enlouquece os vigias. Se você leu até aqui, sabe o bastante para ficar — e ficar é o verbo mais perigoso de Porto Cinzento. Guarde este diário no meu quarto, no farol, atrás da lente. E quando a maré baixar de verdade, desça à praia e não responda se chamarem o seu nome. Responda se chamarem o meu. — T.V.” Número no canto: XII. O diário está completo.",
+    onEnter: { item: "pagina_tobias_12", codex: "pagina-tobias-12", flag: "pagina_tobias_12", knowledge: 1 },
+    choices: [
+      { label: "Guardar a página e voltar", minutes: 0, next: "c6_arquivo_nomes" },
+    ],
+  },
+});
+
+// ---------------------------------------------------------------------------
+// v9.0 — Capítulo VII: "A Maré Baixa" (epílogo). Desbloqueia neste perfil
+// depois de qualquer final do Capítulo VI e reage a esse final (variantes
+// pela flag cap6_<final>) e ao que a vila lembra do jogador (flags mem_*).
+// Um desfecho ("mare-baixa") fecha o diário. Nenhuma cena antiga foi tocada.
+// ---------------------------------------------------------------------------
+Object.assign(NODES, {
+  c7_inicio: {
+    id: "c7_inicio",
+    scene: "praia",
+    location: "Capítulo VII — A Maré Baixa",
+    minutes: 20,
+    text: "Depois da última noite, a maré fez o que nenhuma tábua previu: baixou. Baixou devagar, durante horas, como um animal velho deitando para dormir — e, ao baixar, devolveu a praia inteira: a lama lavada, as poças comuns refletindo um céu comum, a cidade antiga molhada e quieta, sem luzes nas janelas. Porto Cinzento acordou para o dia seguinte, {nome}. E o dia seguinte, em Porto Cinzento, é um lugar onde ninguém nunca esteve: todo mundo sabia viver esperando a última noite. Ninguém sabia viver depois dela.",
+    variants: [
+      {
+        flag: "cap6_amanhecer-comum",
+        text: "Você apagou a luz, e a luz ficou apagada. Depois da última noite, a maré baixou devagar, como um animal velho deitando para dormir, e devolveu a praia inteira: lama lavada, poças comuns, a cidade antiga quieta e sem luzes. O farol, escuro, parecia só uma torre — e era estranho como isso bastava. Porto Cinzento acordou comum, {nome}: sinos que só tocam com mão, relógios que andam, um mar que é só mar. O dia seguinte tinha chegado, e ninguém na vila sabia direito o que fazer com ele. Nem você.",
+      },
+      {
+        flag: "cap6_novo-intervalo",
+        text: "Tobias desceu para o jantar. Foi a primeira coisa que a vila soube do dia seguinte: o faroleiro, velho e bem-humorado, sentado na pensão como quem nunca saiu — e um peso novo e invisível nos seus ombros, {nome}, do tamanho exato de um minuto que não passa. Depois da última noite, a maré baixou devagar e devolveu a praia inteira. A vila fingia não saber quem segurava o intervalo agora. Você fingia junto. Era a forma local de carinho.",
+      },
+      {
+        flag: "cap6_nome-ao-mar",
+        text: "A vila acordou comum — quase. As pessoas chamam você e hesitam no meio do nome, como quem procura uma palavra numa gaveta que mudou de lugar: o mar ficou com o seu nome, e a vila inteira sente a falta dele sem saber dizer de quê. A maré baixou devagar depois da última noite e devolveu a praia inteira, lama lavada e céu comum. Porto Cinzento seguiu em frente, {nome} — seja lá como te chamam agora. O dia seguinte tinha chegado para todo mundo. Para você, ele chegou sem assinatura.",
+      },
+      {
+        flag: "cap6_olho-que-nao-pisca",
+        text: "Você olhou de volta, e o abismo piscou primeiro. Depois da última noite, a maré baixou devagar e devolveu a praia inteira — e você a viu com os olhos novos, os que pagam o preço: a escala das coisas, a respiração dos mares, o tamanho exato de uma pessoa. A vila acordou comum e dorme sem sussurros, sem saber que há um vigia novo na costa. Você desceu do farol ao amanhecer, {nome}, e Porto Cinzento te recebeu como recebe os faroleiros: com café, rede para remendar e nenhum pergunta. O dia seguinte tinha chegado.",
+      },
+    ],
+    onEnter: { codex: "mare-baixa", achievement: "mare-baixa" },
+    next: "c7_manha",
+  },
+  c7_manha: {
+    id: "c7_manha",
+    scene: "praia",
+    location: "Porto Cinzento, na maré baixa",
+    minutes: 15,
+    text: "A vila se espalhava pela manhã de maré baixa como quem aprende uma casa nova: pescadores examinando o fundo exposto, crianças correndo onde ontem era mar, Odete na porta da pensão com o caderninho fechado — fechado, pela primeira vez em anos. Cada pessoa tinha uma última coisa para dizer, e o farol, no alto, esperava a sua última visita antes de o diário fechar. O dia é seu, {nome}. Gaste-o com quem segurou a vila com você.",
+    choices: [
+      { label: "Ir ao cais falar com Silas", minutes: 12, hint: "A rede, a dívida antiga e o barco.", next: "c7_silas" },
+      { label: "Ir à pensão da Dona Odete", minutes: 12, hint: "Café, o caderninho e uma cama feita, se precisar.", next: "c7_odete", requiresHour: { from: 6, to: 23, reason: "Dona Odete já trancou a pensão por hoje (abre às 06:00)." } },
+      { label: "Ir ao arquivo falar com Inês", minutes: 15, hint: "A última página do registro.", next: "c7_ines", requiresHour: { from: 6, to: 23, reason: "Inês fechou o arquivo por hoje (abre às 06:00)." } },
+      { label: "Procurar Marta na Rua das Redes", minutes: 12, hint: "O canto, agora de frente para a vila.", next: "c7_marta", requiresHour: { from: 6, to: 23, reason: "Marta já se recolheu por hoje (volta às 06:00)." } },
+      { label: "Conversar com Anselmo sobre o clima", minutes: 5, hint: "Cinco minutos. O sino descansa.", next: "c7_anselmo", requiresHour: { from: 5, to: 23, reason: "Anselmo já recolheu o sino por hoje (volta às 05:00)." } },
+      { label: "Descer à cidade antiga na maré baixa", minutes: 20, hint: "As ruas expostas, sem luzes nas janelas.", next: "c7_cidade" },
+      { label: "Ficar de vigília por três horas", minutes: 180, hint: "Passar o tempo olhando o mar comum. A vigília cobra como sempre: cansaço e dívida.", next: "c7_manha" },
+      { label: "Subir ao farol e fechar o diário", minutes: 20, hint: "A última visita. Quando estiver pronto.", next: "c7_farol_porta" },
+    ],
+  },
+  c7_silas: {
+    id: "c7_silas",
+    scene: "porto",
+    location: "O cais",
+    minutes: 12,
+    speaker: "Silas, o pescador",
+    text: "Silas remendava a rede no cais, com o mar baixo e comum batendo manso nos cascos. “A rede conhece o fundo”, disse ele, sem levantar os olhos. “Hoje de manhã o fundo era só fundo. Quase fiquei ofendido.” Ele riu, e o riso era uma coisa rara e inteira. “Você fez o que os vigias fazem, {nome}: ficou. O resto é conversa de quem nunca segurou nada pesado.”",
+    variants: [
+      {
+        flag: "mem_confessou_silas",
+        speaker: "Silas, o pescador",
+        text: "Silas remendava a rede no cais, com o mar baixo e comum batendo manso nos cascos. “Sabe o que eu lembro de você, {nome}? Não é a última noite. É o dia em que você voltou aqui e contou a verdade sobre o recado. Mentir todo mundo mente; o mar mente toda hora. Confessar é que é raro.” Ele mordeu a linha e puxou o nó. “A rede aguentou outro inverno. A confiança também. Senta. Tem peixe e tem tempo — as duas coisas que esta vila quase esqueceu que existiam.”",
+      },
+      {
+        flag: "mem_dobrou_mentira",
+        speaker: "Silas, o pescador",
+        text: "Silas remendava a rede no cais, e demorou a levantar os olhos para você. “O recado do Tobias”, disse ele, por fim. “Guardei ele aqui, ó” — bateu no peito — “como quem guarda um peixe bom. Um dia eu descubro sozinho se era verdade. Pescador sabe esperar a maré trazer as coisas.” Ele voltou à rede. “O mar baixou, {nome}. Uma hora tudo que está no fundo aparece. Tudo.” Não era uma ameaça. Era pior: era uma constatação de pescador.",
+      },
+      {
+        flag: "mem_mentiu_silas",
+        speaker: "Silas, o pescador",
+        text: "Silas remendava a rede no cais, com o mar baixo batendo manso nos cascos. “O recado do seu tio me segurou em mais de uma noite ruim, {nome}”, disse ele. “Se era verdade ou não, o mar que decida. Ele baixou hoje — e não trouxe nada contra você.” Ele deu de ombros, com a sabedoria de quem já foi segurado por uma mão grande demais. “Tem coisa que a gente segura de volta sem perguntar o peso. Senta. Tem peixe.”",
+      },
+      {
+        flag: "mem_ajudou_silas",
+        speaker: "Silas, o pescador",
+        text: "Silas remendava a rede no cais — a mesma rede, a de sempre — e apontou o barco com o queixo. “Risquei seu nome na madeira, do lado de dentro, onde a água não pega. Para o caso de você voltar pelo mar.” Ele sorriu debaixo da barba. “Quem remenda rede junto, {nome}, fica na rede. É a lei mais antiga do cais. A maré baixou, o céu está comum e tem peixe para o jantar. Fica para o jantar. Fica para o que vier.”",
+      },
+    ],
+    choices: [
+      { label: "Falar com Lívia no cais", minutes: 10, hint: "Ela fala de Tobias no presente — ou falava.", next: "c7_livia" },
+      { label: "Voltar à vila na maré baixa", minutes: 10, next: "c7_manha" },
+    ],
+  },
+  c7_livia: {
+    id: "c7_livia",
+    scene: "porto",
+    location: "O cais",
+    minutes: 10,
+    speaker: "Lívia, a filha do pescador",
+    text: "Lívia estava sentada na borda do cais, com os pés balançando sobre a lama exposta. “O mar está só… mar, hoje”, disse ela, com a decepção solene dos jovens. “Sem sussurro, sem pegada ao contrário. Chato.” Depois sorriu. “Chato é bom, né? A gente quase morreu de interessante.” Ela olhou para o farol. “O tio Tobias ia gostar do chato. Ele dizia que faroleiro bom é o que ninguém precisa lembrar.”",
+    variants: [
+      {
+        flag: "mem_prometeu_livia",
+        speaker: "Lívia, a filha do pescador",
+        text: "Lívia estava na borda do cais, balançando os pés sobre a lama. “Você prometeu que, se um barco partisse, eu ia junto e ninguém ficava para trás”, disse ela. “Pois fique sabendo que eu anotei. Não num caderninho — na cabeça, que é onde as promessas moram.” O mar, baixo e comum, não levou barco nenhum. “Por enquanto, nenhum barco partiu. Então a promessa está de pé, {nome}. E eu também.” Ela sorriu. “Quando partir, eu levo a rede. E você.”",
+      },
+      {
+        flag: "mem_guardou_eco_livia",
+        speaker: "Lívia, a filha do pescador",
+        text: "Lívia balançava os pés sobre a lama exposta, com o frasco do eco — vazio, lavado, comum — pendurado no pescoço como um amuleto. “Minha voz voltou inteira”, disse ela. “Sonhei com ela ontem: dizia meu nome uma vez só, do jeito certo, e acordava. Como gente.” Ela olhou o mar baixo. “O tio Tobias ainda está atrasado. Mas agora o atraso dele tem companhia: tem você, que sabe onde ele está. Isso muda o verbo, sabia? Não é mais 'sumiu'. É 'está segurando'. Igual à rede do pai.”",
+      },
+    ],
+    choices: [
+      { label: "Voltar à vila na maré baixa", minutes: 10, next: "c7_manha" },
+    ],
+  },
+  c7_odete: {
+    id: "c7_odete",
+    scene: "pensao",
+    location: "Pensão da Dona Odete",
+    minutes: 12,
+    speaker: "Dona Odete",
+    text: "Odete serviu o café e, pela primeira vez desde que você chegou a Porto Cinzento, não abriu o caderninho. “Hoje eu não anoto”, disse ela, como quem anuncia um feriado. “Hoje eu só sirvo.” Os relógios da pensão marcavam horas diferentes, todas erradas, todas comuns. “A cama está feita, se precisar descansar antes de fechar o que veio fechar. E o sal continua na soleira. Hábito não é medo, {nome}. Hábito é memória com as mãos.”",
+    variants: [
+      {
+        flag: "mem_confessou_odete",
+        speaker: "Dona Odete",
+        text: "Odete pôs o caderninho sobre a mesa, aberto na página do seu nome — a única linha riscada do livro inteiro. “Quarenta anos anotando esta vila, e só risquei uma linha”, disse ela. “A sua. Porque você voltou e contou.” Ela serviu o café com as duas mãos, cerimoniosa. “A cama está feita e o sal, na soleira. Hoje eu não anoto mais nada, {nome}. Hoje, pela primeira vez, eu só sirvo. Aproveita: é o prato mais raro da casa.”",
+      },
+      {
+        flag: "mem_mentiu_odete",
+        speaker: "Dona Odete",
+        text: "Odete serviu o café e deixou o caderninho sobre a mesa, fechado, como uma pedra sobre um papel importante. “Seu nome continua sublinhado duas vezes”, disse ela, sem rancor, com a voz de quem lê uma tábua de maré. “Não apago. Mas também não aumento a tinta.” Ela empurrou a xícara na sua direção. “A vila acordou comum, e gente comum merece café quente, até as sublinhadas. Bebe. E se um dia quiser tirar o sublinhado, {nome}, você sabe o caminho: é o mesmo da ida, de peito aberto.”",
+      },
+      {
+        flag: "mem_prometeu_acordar_odete",
+        speaker: "Dona Odete",
+        text: "“Você prometeu me acordar antes das 3h33”, disse Odete, servindo o café. “Pois eu acordei antes das 3h33 todos os dias desde então — sozinha, com raiva e com o café pronto. Promessa sua virou despertador, {nome}.” Mas ela sorria, e o caderninho estava fechado. “A última noite passou e eu estava acordada para ver. Valeu a promessa. A cama está feita, se precisar. E o sal fica na soleira: hábito é memória com as mãos.”",
+      },
+    ],
+    choices: [
+      {
+        label: "Dormir na pensão em segurança",
+        minutes: 360,
+        hint: "Sono seguro de 6h, sob o teto da Dona Odete.",
+        next: "c7_acorda_pensao",
+        sleep: { hours: 6, quality: "seguro", place: "o quarto da pensão" },
+      },
+      { label: "Voltar à vila na maré baixa", minutes: 10, next: "c7_manha" },
+    ],
+  },
+  c7_acorda_pensao: {
+    id: "c7_acorda_pensao",
+    scene: "pensao",
+    location: "Pensão da Dona Odete",
+    minutes: 10,
+    text: "Você acordou com cheiro de café e um silêncio novo: o silêncio de uma vila que não está esperando nada. Nenhum relógio marcava 3h33. Odete, da porta, resumiu o milagre com a voz de quem comenta o clima: “Dormiu, a maré ficou baixa e o mundo não acabou. Anota aí, {nome}: isso é um dia comum. A gente vai ter que se acostumar.”",
+    next: "c7_manha",
+  },
+  c7_ines: {
+    id: "c7_ines",
+    scene: "arquivo",
+    location: "Arquivo da vila",
+    minutes: 15,
+    speaker: "Inês, a arquivista",
+    text: "Inês catalogava a manhã como quem cataloga um ano inteiro: tábuas novas, um volume fino intitulado “Depois”, e o registro gigante fechado com uma fita comum, de papelaria. “Acabou a tinta de maré”, disse ela. “Secou durante a noite. Quarenta anos escrevendo sozinho, e o registro aposentou.” Ela girou a chave do Arquivo dos Nomes entre os dedos. “Quer ver a última página antes de eu trancar? Arquivista não lê em voz alta. Mas olhar, olhar pode.”",
+    variants: [
+      {
+        flag: "mem_quebrou_promessa",
+        speaker: "Inês, a arquivista",
+        text: "Inês catalogava a manhã num volume fino intitulado “Depois”. Ao te ver, ela abriu o índice na página da sua promessa quebrada — data, hora, testemunha: o próprio arquivo. “Continua catalogado”, disse ela. “O arquivo registra; eu, pessoalmente, decido o que fazer com o registro.” Ela fechou o índice devagar. “E eu decidi que você salvou a vila com a boca que quebrou a promessa, {nome}. As duas coisas são verdade. Arquivo bom guarda as duas. Quer ver a última página do registro? Olhar pode. Ler em voz alta, nunca mais.”",
+      },
+      {
+        flag: "mem_prometeu_ines",
+        speaker: "Inês, a arquivista",
+        text: "Inês tirou da gaveta dos vivos uma página guardada com cuidado de relíquia: a sua promessa, catalogada sem ser lida. “Continua aqui”, disse ela. “Sem data de vencimento. Promessa cumprida vira documento permanente.” O registro gigante estava fechado com uma fita comum, a tinta de maré seca para sempre. “Quer ver a última página antes de eu trancar o Arquivo dos Nomes, {nome}? Você ganhou esse direito do jeito mais difícil: não lendo.”",
+      },
+      {
+        flag: "catalogou",
+        speaker: "Inês, a arquivista",
+        text: "“Suas mãos aprenderam o ofício”, disse Inês, empilhando tábuas com a precisão de quem mede o mundo em centímetros de papel. “Algumas gavetas têm opinião melhor desde que você catalogou comigo.” O registro gigante estava fechado, a tinta de maré seca. “Vou trancar o Arquivo dos Nomes hoje, {nome}. Antes, a última página — para quem já sabe guardar um livro sem abri-lo no meio da noite.”",
+      },
+    ],
+    choices: [
+      { label: "Descer e ver a última página do registro", minutes: 15, hint: "Olhar pode. Ler em voz alta, nunca.", next: "c7_registro", hideIfFlag: "c7_viu_registro", effects: { flag: "c7_viu_registro" } },
+      { label: "Voltar à vila na maré baixa", minutes: 12, next: "c7_manha" },
+    ],
+  },
+  c7_registro: {
+    id: "c7_registro",
+    scene: "nomes",
+    location: "O Arquivo dos Nomes",
+    minutes: 15,
+    text: "A última página do registro não tinha nomes. Tinha uma única linha, escrita na caligrafia de todos os arquivistas ao mesmo tempo — ou na de nenhum: “A partir de hoje, os nomes voltam a ser escritos a lápis, pelos donos.” Abaixo, em branco, o espaço de séculos de páginas que não seriam mais necessárias. Inês trancou o salão com um clique comum, de chave comum. “O arquivo continua existindo”, disse ela, subindo. “Só mudou de função: agora ele guarda o que passou. Como um museu. Como uma rede remendada.”",
+    choices: [
+      { label: "Voltar à vila na maré baixa", minutes: 12, next: "c7_manha" },
+    ],
+  },
+  c7_marta: {
+    id: "c7_marta",
+    scene: "porto",
+    location: "Rua das Redes",
+    minutes: 12,
+    speaker: "Marta, a viúva",
+    text: "Marta estava na Rua das Redes com o amuleto de sal na mão aberta, olhando-o como quem olha uma ferramenta aposentada. “O culto se reuniu de manhã”, disse ela. “Sem canto. Só conversa e café — a coisa mais estranha que já fizemos.” Ela fechou a mão sobre o amuleto. “A maré baixou, {nome}, e não levou nada que a gente não quisesse dar. Pela primeira vez, a conta fechou.”",
+    variants: [
+      {
+        flag: "mem_cantou_ao_contrario",
+        speaker: "Marta, a viúva",
+        text: "Marta ensinava o canto ao contrário a duas viúvas novas, ali na Rua das Redes, de frente para a vila e de costas para ninguém. “Cada verso lembra à maré o caminho de volta”, dizia ela, “e a maré, educada, foi.” Ao te ver, ela interrompeu a lição com um aceno. “Este aqui cantou o avesso com a gente, {nome} à parte — a maré ouviu a sua voz no coro. Quando uma voz entra no coro ao contrário, ela fica guardada do lado certo. Você está guardado, ouviu? Agora some, que a aula continua.”",
+      },
+      {
+        flag: "mem_aceitou_amuleto",
+        speaker: "Marta, a viúva",
+        text: "“O amuleto que eu te dei”, disse Marta, na porta da Rua das Redes. “Considere o acordo cumprido — dos dois lados.” Ela tocou o próprio amuleto, gêmeo do seu. “O culto cantou de costas para a vila a vida inteira, negociando. Hoje cantamos de frente, sem negociar nada. Só para a vila ouvir que a gente também sabe cantar para dentro. Você fez parte disso, {nome}, no dia em que aceitou um presente sem perguntar o preço. Guarde o amuleto. Não pelo mar. Pela memória.”",
+      },
+      {
+        flag: "mem_recusou_marta",
+        speaker: "Marta, a viúva",
+        text: "Marta te viu na Rua das Redes e manteve a distância de sempre — a distância exata de quem lembra. “Você recusou meu presente uma vez”, disse ela, sem subir a voz. “A vila inteira recusou coisas por medo, durante séculos. Você só foi o único honesto sobre isso.” Ela olhou o mar baixo. “A maré baixou mesmo assim, {nome}. O mar não guarda a sua recusa; guardo eu, e guardo sem rancor: distância também é uma forma de respeito. Ande pela rua. Ela é sua também.”",
+      },
+    ],
+    choices: [
+      { label: "Voltar à vila na maré baixa", minutes: 10, next: "c7_manha" },
+    ],
+  },
+  c7_anselmo: {
+    id: "c7_anselmo",
+    scene: "capela",
+    location: "A capela",
+    minutes: 10,
+    speaker: "Anselmo, o sineiro",
+    text: "Anselmo estava no degrau da capela, sem cera nos ouvidos — você nunca tinha visto as orelhas dele. “Tempo de maré baixa”, disse ele, falando do clima como sempre. “Vento comum, nuvem comum, sino quieto. Toquei três vezes de manhã, com a mão, só para lembrar a corda de quem manda.” Ele sorriu com todos os dentes que restavam. “Cinquenta anos contando até três, {nome}. Hoje eu contei até três e parei porque quis. É diferente. É muito diferente.”",
+    variants: [
+      {
+        flag: "mem_conversou_clima_anselmo",
+        speaker: "Anselmo, o sineiro",
+        text: "“Tempo de maré baixa”, disse Anselmo, do degrau da capela, falando do clima com a solenidade de um tratado. “Vento comum, nuvem comum. E o sino…” Ele fez uma pausa de sineiro, contando por dentro. “O sino está quieto desde a última noite, e eu tirei a cera dos ouvidos para ouvir o quieto. É um som bonito, o quieto. Você, que conversou de clima comigo quando ninguém tinha tempo para clima, {nome}, entende: três toques avisavam. Este silêncio, aqui, é o quarto som — e ele não chama ninguém. Ele despede.”",
+      },
+    ],
+    choices: [
+      { label: "Voltar à vila na maré baixa", minutes: 10, next: "c7_manha" },
+    ],
+  },
+  c7_cidade: {
+    id: "c7_cidade",
+    scene: "cidade",
+    location: "A cidade antiga, na maré baixa",
+    minutes: 20,
+    text: "A cidade antiga estava exposta à luz comum do dia: ruas de lama lavada, casas com cortinas apodrecidas, a capela de torre fina pingando água salgada. Nenhuma luz nas janelas. Nenhuma pegada funda demais. Era, pela primeira vez em dois séculos, só uma ruína bonita — o tipo de lugar que um dia vai virar passeio de domingo, com crianças correndo onde a atenção um dia mediu a costa. Na porta da casa de Tobias, alguém — Lívia, provavelmente — tinha deixado uma concha. Você a deixou lá. Nem tudo que a maré devolve precisa ser recolhido.",
+    choices: [
+      { label: "Voltar à vila na maré baixa", minutes: 15, next: "c7_manha" },
+    ],
+  },
+  c7_farol_porta: {
+    id: "c7_farol_porta",
+    scene: "farol",
+    location: "Farol de Pedra Negra",
+    minutes: 20,
+    text: "A porta do farol estava aberta, e a escada recebia luz de dia comum pelas frestas — poeira dançando onde antes só havia vigília. O farol não parecia menor: parecia descansado, como um vigia no fim do turno mais longo da costa. Você subiu devagar, contando os degraus sem precisar, porque contar degraus, agora, era só uma forma de oração que ninguém mais era obrigado a rezar.",
+    next: "c7_escada",
+  },
+  c7_escada: {
+    id: "c7_escada",
+    scene: "farol",
+    location: "A escada do farol",
+    minutes: 15,
+    text: "As inscrições da escada estavam quietas: nomes, datas, avisos de faroleiros mortos, todos imóveis sob a luz do dia, como tinta de verdade. No degrau 34 — o degrau que nunca existiu direito — havia um risco novo, fino, feito recentemente por dentro do minuto: uma linha só, torta de propósito, como a linha de quitação de um caderninho. Você passou o dedo sobre ela. Estava fria. Estava fechada. Estava, enfim, só na parede.",
+    next: "c7_lente",
+  },
+  c7_lente: {
+    id: "c7_lente",
+    scene: "lente",
+    location: "A sala da lente",
+    minutes: 15,
+    text: "A sala da lente cheirava a óleo, sal e papel velho. Atrás da lente, a porta estreita do quarto do faroleiro estava entreaberta: cama feita, relógio de bolso parado sobre a mesa, prateleiras com quarenta anos de vigília catalogados em cadernos comuns. Sobre a mesa, um espaço vazio do tamanho exato de um diário. O farol inteiro parecia prender a respiração — não de medo. De expectativa boa, a de quem espera uma coisa ser guardada no lugar certo.",
+    variants: [
+      {
+        flag: "paginas_todas",
+        text: "A sala da lente cheirava a óleo, sal e papel velho. Atrás da lente, a porta do quarto de Tobias estava aberta: cama feita, relógio de bolso parado, e sobre a mesa um espaço vazio do tamanho exato de um diário — do diário que você recompôs, página por página, cais a arquivo, caverna a registro, {nome}. Doze páginas. A Página XII dizia onde guardá-lo. O farol inteiro parecia prender a respiração, de expectativa boa: a de quem espera uma coisa voltar para o lugar certo depois de quarenta anos espalhada pela vila.",
+      },
+    ],
+    choices: [
+      { label: "Guardar o diário recomposto no quarto de Tobias", minutes: 10, hint: "As 12 páginas, enfim juntas — como a Página XII pediu.", next: "c7_pagina_final", requiresFlag: "paginas_todas" },
+      { label: "Descer do farol e fechar o dia", minutes: 15, hint: "A maré baixa espera lá embaixo, comum e paciente.", next: "c7_praia_final" },
+    ],
+  },
+  c7_pagina_final: {
+    id: "c7_pagina_final",
+    scene: "lente",
+    location: "O quarto de Tobias, no farol",
+    minutes: 10,
+    text: "Você pôs o diário recomposto sobre a mesa do quarto de Tobias, página I por cima, como quem devolve um livro à estante certa depois de um século de empréstimo. O relógio de bolso, parado há anos no mesmo minuto, fez um som pequeno e definitivo — um tique só — e parou de verdade, descansado. Não houve luz, nem voz, nem toque de sino. Houve só uma casa em ordem. Era o bastante. Era, você percebeu descendo a escada, exatamente o bastante: o terror de Porto Cinzento sempre coube num quarto arrumado, numa rede remendada e num caderninho fechado.",
+    next: "c7_praia_final",
+  },
+  c7_praia_final: {
+    id: "c7_praia_final",
+    scene: "praia",
+    location: "A praia, ao entardecer",
+    minutes: 15,
+    text: "Ao entardecer, a maré começou a voltar — devagar, comum, sem sussurrar nome nenhum. A vila inteira estava na praia para ver a água subir como quem vê um vizinho antigo chegar de viagem: com respeito, com distância e com o jantar já no fogo. Silas, Odete, Inês, Marta, Anselmo e Lívia. E você, {nome}, no meio deles, sem relógio marcando 3h33 em lugar nenhum do mundo.",
+    variants: [
+      {
+        flag: "cap6_novo-intervalo",
+        text: "Ao entardecer, a maré começou a voltar — devagar, comum, sem sussurrar nome nenhum. Tobias estava na praia com a vila inteira, de mãos nos bolsos, olhando a água subir como quem confere um trabalho bem feito. Ele te viu e levantou dois dedos, num cumprimento de faroleiro. O minuto que você segura pesou um instante — e depois pesou menos, como uma rede quando outra mão pega a outra ponta. A vila não sabe. Você sabe. Tobias sabe. É gente suficiente para segurar um minuto.",
+      },
+      {
+        flag: "cap6_nome-ao-mar",
+        text: "Ao entardecer, a maré começou a voltar — devagar, comum. E, na primeira onda que tocou a areia, a água escreveu uma palavra com espuma, do jeito que a maré escreve quando quer ser lida uma vez só: o seu nome. A vila viu. Lívia leu em voz alta, porque Lívia lê tudo em voz alta. O mar não devolveu o nome — emprestou, por uma maré, para a vila dizer. E a vila disse, inteira, ao mesmo tempo, como um coro que finalmente canta de frente: o seu nome, certo, completo. Depois a onda apagou a espuma. Não precisava mais: a vila tinha decorado.",
+      },
+      {
+        flag: "cap6_olho-que-nao-pisca",
+        text: "Ao entardecer, a maré começou a voltar — devagar, comum, sem sussurrar nome nenhum. Você viu a primeira onda chegar com os olhos que pagam o preço, e viu também, por baixo dela, a escala imensa das coisas se afastando da costa como uma respiração que se solta. A vila estava inteira na praia, sem saber de nada disso, com o jantar no fogo e o sino quieto. Você ficou entre eles e o mar, sem fazer alarde. Vigia boa, como Tobias ensinou sem nunca dizer, é a que ninguém precisa lembrar.",
+      },
+      {
+        flag: "cap6_amanhecer-comum",
+        text: "Ao entardecer, a maré começou a voltar — devagar, comum, sem sussurrar nome nenhum. O farol, escuro atrás da vila, era só uma torre bonita contra o céu, e ninguém olhou para ele duas vezes. Silas fez café numa fogueirinha de praia. Anselmo contou até três por hábito e riu de si mesmo. Era isso, então: o mundo comum, devolvido. A coisa mais estranha que Porto Cinzento já viu foi uma tarde sem nada estranho — e a vila inteira ficou para ver até o fim.",
+      },
+    ],
+    next: "c7_final",
+  },
+  c7_final: {
+    id: "c7_final",
+    scene: "hero",
+    location: "Porto Cinzento, depois",
+    minutes: 10,
+    text: "A maré subiu e desceu, e subiu e desceu, nos dias que vieram — maré comum, de tábua comum, que não sussurra nomes nem guarda cidades. Porto Cinzento continuou onde sempre esteve, fora dos mapas recentes, com as casas inclinadas como quem escuta — agora, escutando só o vento. E você, {nome}, ficou o tempo que tinha de ficar, que é a única medida que a vila respeita. O diário está fechado. O caderninho está fechado. O registro está fechado. A rede está remendada. E se um dia, numa noite sem lua, a água disser alguma coisa parecida com um nome, a vila inteira já sabe o que fazer: não responder. Responder, só se chamarem pelo nome de quem segurou o minuto — e mesmo assim, só depois do café.",
+    ending: {
+      id: "mare-baixa",
+      title: "Final — A Maré Baixa",
+      subtitle: "A maré baixou. A vila ficou. Você também.",
     },
   },
 });

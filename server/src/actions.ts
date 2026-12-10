@@ -761,7 +761,7 @@ export const Actions = {
     request: z.object({
       profileId: z.number().int().positive(),
       codex: z.array(z.string().max(60)).max(60),
-      endings: z.array(z.string().max(60)).max(22),
+      endings: z.array(z.string().max(60)).max(23),
       achievements: z.array(z.string().max(60)).max(60),
       places: z.array(z.string().max(80)).max(40),
       readNodes: z.array(z.string().max(80)).max(600).default([]),
@@ -870,8 +870,8 @@ export const Actions = {
 
   exportStoryChapter: defineAction({
     description:
-      "Read-only export of one full story chapter (1-6) of A Maré que Sussurra for the GitHub/Vercel migration: every scene node with text, variants, choices, time costs, requirements, sleep specs, effects and endings of that chapter. Game content only — no player profiles or saves.",
-    request: z.object({ chapter: z.number().int().min(1).max(6) }),
+      "Read-only export of one full story chapter (1-7) of A Maré que Sussurra for the GitHub/Vercel migration: every scene node with text, variants, choices, time costs, requirements, sleep specs, effects and endings of that chapter. Game content only — no player profiles or saves.",
+    request: z.object({ chapter: z.number().int().min(1).max(7) }),
     response: z.object({
       ...exportBaseSchema,
       chapter: exportChapterMetaSchema,
@@ -893,7 +893,7 @@ export const Actions = {
 
   exportCatalog: defineAction({
     description:
-      "Read-only export of the full game catalog of A Maré que Sussurra for the GitHub/Vercel migration: chapters, album places, codex, achievements, clues, items, factions, NPC memories, rituals, sleep events, dreams, all 22 endings, NPCs/portraits, difficulty modes and hallucination texts. Game content only — no player profiles or saves.",
+      "Read-only export of the full game catalog of A Maré que Sussurra for the GitHub/Vercel migration: chapters, album places, codex, achievements, clues, items, factions, NPC memories, rituals, sleep events, dreams, all 23 endings, Tobias diary pages, NPC tales, NPCs/portraits, difficulty modes and hallucination texts. Game content only — no player profiles or saves.",
     request: z.object({}),
     response: z.object({
       ...exportBaseSchema,
@@ -952,6 +952,28 @@ export const Actions = {
       ),
       dreamNodeIds: z.array(z.string()),
       endings: z.array(exportEndingSchema),
+      diaryPages: z.array(
+        z.object({
+          n: z.number(),
+          nodeId: z.string(),
+          hostNodeId: z.string(),
+          itemId: z.string(),
+          codexId: z.string(),
+          title: z.string(),
+        }),
+      ),
+      secretPlaceId: z.string(),
+      npcTales: z.array(
+        z.object({
+          id: z.string(),
+          npc: z.string(),
+          npcName: z.string(),
+          title: z.string(),
+          codexId: z.string(),
+          unlockHint: z.string(),
+          paragraphs: z.array(z.string()),
+        }),
+      ),
       npcs: z.array(
         z.object({
           speakerKey: z.string(),
@@ -1114,7 +1136,7 @@ export const Actions = {
       return {
         game: "A Maré que Sussurra",
         creator: "r_leichter",
-        gameVersion: "8.0.1",
+        gameVersion: "9.0",
         overview:
           "Estado do jogo no servidor: um registro único de aparelho (configurações + perfil ativo), até 8 perfis de jogador, saves por perfil em 7 slots (0 = autosave/Continuar, 1–6 = manuais nomeados) e progresso permanente por perfil (codex, finais, conquistas, álbum, cenas lidas/visitadas, datas dos finais). Todo o conteúdo do jogo (história, catálogos, imagens e sons) é estático e não faz parte deste estado. Reimplementar as 12 ações abaixo com a mesma semântica sobre localStorage reproduz o comportamento sem mudar a interface.",
         storageModel: [
@@ -1276,7 +1298,7 @@ export const Actions = {
               "MERGE no progresso do perfil: cada lista vira a união (sem duplicatas, ordem existente primeiro, novos ao final) da lista gravada com a enviada; readNodes/visitedNodes são cortados nos últimos 600; para cada final novo, endingsMeta[final] = agora (ISO 8601) apenas se ainda não tiver data. Retorna o progresso mesclado completo { codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta }.",
             validations: [
               "o perfil precisa existir",
-              "codex ≤ 60 itens de até 60 caracteres; endings ≤ 22; achievements ≤ 60; places ≤ 40 itens de até 80 caracteres; readNodes/visitedNodes ≤ 600 itens de até 80 caracteres",
+              "codex ≤ 60 itens de até 60 caracteres; endings ≤ 23; achievements ≤ 60; places ≤ 40 itens de até 80 caracteres; readNodes/visitedNodes ≤ 600 itens de até 80 caracteres",
             ],
             errors: ["Este perfil de jogador não existe mais."],
           },
@@ -1314,7 +1336,7 @@ export const Actions = {
           {
             name: "recordProgressCaps",
             value:
-              "codex ≤60, endings ≤22, achievements ≤60, places ≤40, readNodes/visitedNodes ≤600 por chamada",
+              "codex ≤60, endings ≤23, achievements ≤60, places ≤40, readNodes/visitedNodes ≤600 por chamada",
           },
           {
             name: "saveStateCaps",

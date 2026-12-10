@@ -1,5 +1,5 @@
 // Exportação somente leitura do CONTEÚDO do jogo "A Maré que Sussurra"
-// (versão 8.0.1) para migração fiel ao repositório GitHub
+// (versão 9.0) para migração fiel ao repositório GitHub
 // RichardLeichter/O-Farol. e ao site Vercel do criador.
 //
 // NADA aqui lê perfis, saves ou progresso de jogadores: apenas o conteúdo
@@ -21,18 +21,23 @@ import {
   CAP5_START_NODE,
   CAP6_ENDING_IDS,
   CAP6_START_NODE,
+  CAP7_ENDING_IDS,
+  CAP7_START_NODE,
   CHAPTERS,
   CLUES,
   CLUE_DETAILS,
   CODEX,
+  DIARY_PAGES,
   DREAM_NODES,
   FACTIONS,
   ITEMS,
   MADNESS_ENDING_ID,
   MEMORIES,
   NODES,
+  NPC_TALES,
   PLACES,
   RITUALS,
+  SECRET_PLACE_ID,
   SLEEP_EVENTS,
   START_NODE,
   TOTAL_ENDINGS,
@@ -42,11 +47,11 @@ import {
 export const EXPORT_GAME = {
   game: "A Maré que Sussurra",
   creator: "r_leichter",
-  gameVersion: "8.0.1",
+  gameVersion: "9.0",
   repository: "RichardLeichter/O-Farol.",
 } as const;
 
-export type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6;
+export type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export const CHAPTER_ENDING_IDS: Record<ChapterNumber, string[]> = {
   1: CAP1_ENDING_IDS,
@@ -55,6 +60,7 @@ export const CHAPTER_ENDING_IDS: Record<ChapterNumber, string[]> = {
   4: CAP4_ENDING_IDS,
   5: CAP5_ENDING_IDS,
   6: CAP6_ENDING_IDS,
+  7: CAP7_ENDING_IDS,
 };
 
 export const CHAPTER_START_NODES: Record<ChapterNumber, string> = {
@@ -64,22 +70,23 @@ export const CHAPTER_START_NODES: Record<ChapterNumber, string> = {
   4: CAP4_START_NODE,
   5: CAP5_START_NODE,
   6: CAP6_START_NODE,
+  7: CAP7_START_NODE,
 };
 
 /** Capítulo de um final (null = final especial/desconhecido). */
 export function endingChapter(endingId: string | undefined): ChapterNumber | null {
   if (!endingId) return null;
-  for (const chapter of [1, 2, 3, 4, 5, 6] as ChapterNumber[]) {
+  for (const chapter of [1, 2, 3, 4, 5, 6, 7] as ChapterNumber[]) {
     if (CHAPTER_ENDING_IDS[chapter].includes(endingId)) return chapter;
   }
   return null;
 }
 
-/** Capítulo de uma cena: pelo final dela ou pelo prefixo c2_…c6_ do id. */
+/** Capítulo de uma cena: pelo final dela ou pelo prefixo c2_…c7_ do id. */
 export function chapterOfNodeId(nodeId: string): ChapterNumber {
   const ending = endingChapter(NODES[nodeId]?.ending?.id);
   if (ending) return ending;
-  const match = /^c([2-6])_/.exec(nodeId);
+  const match = /^c([2-7])_/.exec(nodeId);
   if (match) return Number(match[1]) as ChapterNumber;
   return 1;
 }
@@ -88,8 +95,10 @@ export function chapterOfNodeId(nodeId: string): ChapterNumber {
  * Interlúdios do motor, compartilhados por todos os capítulos (eventos de
  * sono, sonhos, alucinações, microssono/desmaio, sequência da loucura de
  * 120h e cenas de resultado dos rituais). Como não têm prefixo de capítulo,
- * são exportados junto do Capítulo I para que a união das seis exportações
- * contenha as 305 cenas exatamente uma vez, sem perda nem duplicação.
+ * são exportados junto do Capítulo I para que a união das sete exportações
+ * contenha todas as cenas exatamente uma vez, sem perda nem duplicação.
+ * (v9.0: os nós das páginas do diário entram na exportação do capítulo da
+ * cena hospedeira, pelo prefixo do id; o Capítulo VII é o cap7.)
  */
 export const SHARED_INTERLUDE_NODE_IDS: string[] = [
   ...DREAM_NODES,
@@ -140,7 +149,7 @@ export interface EndingRef {
   chapter: ChapterNumber | null;
 }
 
-/** Todos os finais do jogo (21 de capítulo + o especial de loucura). */
+/** Todos os finais do jogo (22 de capítulo + o especial de loucura). */
 export function allEndings(): EndingRef[] {
   return Object.values(NODES)
     .filter((node): node is StoryNode & { ending: NonNullable<StoryNode["ending"]> } =>
@@ -154,8 +163,8 @@ export function allEndings(): EndingRef[] {
       chapter: endingChapter(node.ending.id),
     }))
     .sort((a, b) => {
-      const ca = a.chapter ?? 7;
-      const cb = b.chapter ?? 7;
+      const ca = a.chapter ?? 8;
+      const cb = b.chapter ?? 8;
       return ca - cb || a.title.localeCompare(b.title, "pt-BR");
     });
 }
@@ -182,8 +191,8 @@ export function chapterExport(chapter: ChapterNumber) {
     },
     note:
       chapter === 1
-        ? "O Capítulo I inclui também os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, resultados de rituais e a sequência da loucura de 120h), listados em sharedInterludeNodeIds e usados por todos os capítulos. A união das exportações dos capítulos 1 a 6 contém todas as cenas do jogo exatamente uma vez. Textos usam o marcador {nome} para o nome do jogador."
-        : "Cenas deste capítulo (ids com prefixo do capítulo). Os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, rituais e loucura de 120h) estão na exportação do Capítulo I. Textos usam o marcador {nome} para o nome do jogador.",
+        ? "O Capítulo I inclui também os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, resultados de rituais e a sequência da loucura de 120h), listados em sharedInterludeNodeIds e usados por todos os capítulos. A união das exportações dos capítulos 1 a 7 contém todas as cenas do jogo exatamente uma vez. Textos usam o marcador {nome} para o nome do jogador."
+        : "Cenas deste capítulo (ids com prefixo do capítulo; os nós das páginas do diário de Tobias entram no capítulo da cena hospedeira). Os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, rituais e loucura de 120h) estão na exportação do Capítulo I. Textos usam o marcador {nome} para o nome do jogador.",
   };
 }
 
@@ -367,7 +376,7 @@ export const HALLUCINATIONS = {
 export function catalogExport() {
   return {
     ...EXPORT_GAME,
-    chapters: ([1, 2, 3, 4, 5, 6] as ChapterNumber[]).map(chapterMeta),
+    chapters: ([1, 2, 3, 4, 5, 6, 7] as ChapterNumber[]).map(chapterMeta),
     places: PLACES,
     codex: CODEX,
     achievements: ACHIEVEMENTS,
@@ -383,6 +392,9 @@ export function catalogExport() {
     sleepEvents: SLEEP_EVENTS,
     dreamNodeIds: [...DREAM_NODES],
     endings: allEndings(),
+    diaryPages: DIARY_PAGES,
+    secretPlaceId: SECRET_PLACE_ID,
+    npcTales: NPC_TALES,
     npcs: NPCS,
     difficulties: DIFFICULTIES,
     hallucinations: HALLUCINATIONS,
@@ -397,7 +409,7 @@ export function catalogExport() {
       items: Object.keys(ITEMS).length,
     },
     note:
-      "Catálogo completo do conteúdo do jogo (sem nenhum dado de jogador): capítulos, lugares do álbum, Codex, conquistas, pistas, itens, facções, memórias dos NPCs, rituais, eventos de sono, sonhos, os 22 finais, NPCs/retratos, dificuldades e textos de alucinação. As cenas em si são exportadas por exportStoryChapter (capítulos 1 a 6).",
+      "Catálogo completo do conteúdo do jogo (sem nenhum dado de jogador): capítulos, lugares do álbum, Codex, conquistas, pistas, itens, facções, memórias dos NPCs, rituais, eventos de sono, sonhos, os 23 finais, as 12 páginas do diário de Tobias (com as cenas hospedeiras), o lugar secreto do álbum, os 6 Contos da Vila, NPCs/retratos, dificuldades e textos de alucinação. As cenas em si são exportadas por exportStoryChapter (capítulos 1 a 7).",
   };
 }
 
@@ -716,7 +728,7 @@ export const SOUNDSCAPE: SoundscapeExport = {
     },
   ],
   implementationNotes: [
-    "Implementação de referência: hook useSoundscape em client/src/App.tsx (versão 8.0.1 do artefato Muse).",
+    "Implementação de referência: hook useSoundscape em client/src/App.tsx (versão 9.0 do artefato Muse).",
     "Todas as transições de ganho usam setTargetAtTime com constantes de tempo curtas (master 0,15 s; ambient 0,2 s; effects 0,1 s) para evitar cliques.",
     "Se WebAudio estiver indisponível ou falhar, o jogo continua em silêncio (try/catch em volta de toda a criação do grafo) — o som nunca é requisito para jogar.",
     "Reduzir movimento (acessibilidade) não altera o som; mudo e volumes são independentes e persistentes por aparelho.",
