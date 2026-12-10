@@ -1,9 +1,86 @@
 import { spaceQueryClient } from "@hatch/space-sdk/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { StrictMode } from "react";
+import { Component, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./theme.css";
+
+// Rede de segurança: se qualquer erro de renderização acontecer, o jogador
+// vê uma tela de recuperação com botão de recarregar — nunca uma tela preta
+// silenciosa. A mensagem do erro fica visível para facilitar o relato do bug.
+class ErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null }
+> {
+  override state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  override componentDidCatch(error: Error) {
+    console.error("[A Maré que Sussurra] Erro de renderização:", error);
+  }
+
+  override render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div
+        style={{
+          minHeight: "100vh",
+          background: "#050d1a",
+          color: "#f0e6d2",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "24px",
+          fontFamily: "Georgia, serif",
+          textAlign: "center",
+        }}
+      >
+        <div style={{ maxWidth: "480px" }}>
+          <p style={{ letterSpacing: "0.25em", color: "#c8aa6e", fontSize: "12px" }}>
+            A MARÉ QUE SUSSURRA
+          </p>
+          <h1 style={{ fontSize: "26px", margin: "16px 0 8px" }}>
+            A maré tropeçou por um instante
+          </h1>
+          <p style={{ color: "#a09b8c", lineHeight: 1.6 }}>
+            Algo deu errado ao montar esta tela. Seus perfis e saves estão
+            guardados neste aparelho — recarregue a página para continuar de
+            onde estava.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{
+              marginTop: "20px",
+              background: "#c8aa6e",
+              color: "#091428",
+              border: "none",
+              padding: "14px 28px",
+              fontWeight: 700,
+              letterSpacing: "0.15em",
+              cursor: "pointer",
+            }}
+          >
+            RECARREGAR O JOGO
+          </button>
+          <p
+            style={{
+              marginTop: "24px",
+              color: "#6b6656",
+              fontSize: "12px",
+              wordBreak: "break-word",
+            }}
+          >
+            Detalhe técnico para relatar o problema: {this.state.error.message}
+          </p>
+        </div>
+      </div>
+    );
+  }
+}
 
 const rootEl = document.querySelector<HTMLElement>("[data-generated-space-root]");
 if (!rootEl) {
@@ -21,7 +98,9 @@ createRoot(rootEl).render(
   <StrictMode>
     <QueryClientProvider client={spaceQueryClient}>
       <div className="hatch-space-root" data-hatch-space-root>
-        <App />
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
       </div>
     </QueryClientProvider>
   </StrictMode>,

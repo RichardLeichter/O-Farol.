@@ -127,7 +127,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "8.0.1";
+const GAME_VERSION = "8.0.2";
 
 const SCENES: Record<SceneKey, { src: string; alt: string }> = {
   hero: {
@@ -411,6 +411,14 @@ const DIFF_PARAMS: Record<Difficulty, DifficultyParams> = {
     lucidityDrain: 1.5,
   },
 };
+
+// Fallback defensivo: dificuldade desconhecida nunca derruba a tela.
+function diffParams(difficulty: Difficulty): DifficultyParams {
+  return DIFF_PARAMS[difficulty] ?? DIFF_PARAMS.mare;
+}
+function difficultyInfo(difficulty: Difficulty): { label: string; description: string } {
+  return DIFFICULTY_INFO[difficulty] ?? DIFFICULTY_INFO.mare;
+}
 
 // --- Retratos dos NPCs (nanquim, três expressões) --------------------------
 type Expression = "neutra" | "tensa" | "estranha";
@@ -872,7 +880,7 @@ function sleepLock(
   game: GameState,
   difficulty: Difficulty = "mare",
 ): string | null {
-  const params = DIFF_PARAMS[difficulty];
+  const params = diffParams(difficulty);
   if (!choice.sleep) return null;
   const { hours, quality, place } = choice.sleep;
   const kind = sleepKind(hours);
@@ -917,7 +925,7 @@ function hallucinationLevel(
   game: GameState,
   difficulty: Difficulty = "mare",
 ): number {
-  const params = DIFF_PARAMS[difficulty];
+  const params = diffParams(difficulty);
   const awakeHours = sleepState(game).awakeMinutes / 60;
   const [leve, moderado, grave] = params.awakeHallucination;
   if (awakeHours >= grave) return 3;
@@ -1092,7 +1100,7 @@ function advanceClock(
   sleeping: boolean,
   difficulty: Difficulty = "mare",
 ): { state: GameState; crossedMidnight: boolean } {
-  const params = DIFF_PARAMS[difficulty];
+  const params = diffParams(difficulty);
   const total = state.clockMinutes + minutes;
   const day = state.day + Math.floor(total / 1440);
   const clockMinutes = ((total % 1440) + 1440) % 1440;
@@ -1131,7 +1139,7 @@ function applySleep(
   quality: SleepQuality,
   difficulty: Difficulty = "mare",
 ): GameState {
-  const params = DIFF_PARAMS[difficulty];
+  const params = diffParams(difficulty);
   const kind = sleepKind(hours);
   const debtBefore = state.sleepDebt;
   let restore =
@@ -1177,7 +1185,7 @@ function rollSleepEvent(
   dangerousCount = 0,
   difficulty: Difficulty = "mare",
 ): string | null {
-  const scale = DIFF_PARAMS[difficulty].eventChance;
+  const scale = diffParams(difficulty).eventChance;
   const chance =
     quality === "perigoso"
       ? Math.min(0.95, (0.75 + dangerousCount * 0.1) * scale)
@@ -1914,7 +1922,7 @@ export function App() {
       await api.setDifficulty({ profileId: profile.id, difficulty: next });
       invalidate();
       showToast(
-        `Dificuldade ${DIFFICULTY_INFO[next].label} ativa para ${profile.displayName} daqui em diante — sem punição retroativa.`,
+        `Dificuldade ${difficultyInfo(next).label} ativa para ${profile.displayName} daqui em diante — sem punição retroativa.`,
       );
     } catch (error) {
       setDifficultyOverride(null);
@@ -2398,21 +2406,21 @@ export function App() {
                 : 0,
             fullFreeAt:
               kind === "completo"
-                ? wakeAbs + Math.round(12 * 60 * DIFF_PARAMS[difficulty].cooldownScale)
+                ? wakeAbs + Math.round(12 * 60 * diffParams(difficulty).cooldownScale)
                 : kind === "curto"
-                  ? wakeAbs + Math.round(6 * 60 * DIFF_PARAMS[difficulty].cooldownScale)
+                  ? wakeAbs + Math.round(6 * 60 * diffParams(difficulty).cooldownScale)
                   : sleepBefore.fullFreeAt,
             shortFreeAt:
               kind === "cochilo"
                 ? sleepBefore.shortFreeAt
-                : wakeAbs + Math.round(8 * 60 * DIFF_PARAMS[difficulty].cooldownScale),
+                : wakeAbs + Math.round(8 * 60 * diffParams(difficulty).cooldownScale),
             napFreeAt:
               kind === "cochilo"
-                ? wakeAbs + Math.round(18 * 60 * DIFF_PARAMS[difficulty].cooldownScale)
+                ? wakeAbs + Math.round(18 * 60 * diffParams(difficulty).cooldownScale)
                 : wakeAbs +
                   Math.round(
                     (kind === "completo" ? 6 * 60 : 8 * 60) *
-                      DIFF_PARAMS[difficulty].cooldownScale,
+                      diffParams(difficulty).cooldownScale,
                   ),
             cafeCount: kind === "cochilo" ? sleepBefore.cafeCount : 0,
             cafeLastAt:
@@ -2482,7 +2490,7 @@ export function App() {
                 ? 1.5
                 : awakeAfter >= 16 * 60
                   ? 0.75
-                  : 0) * DIFF_PARAMS[difficulty].debtRate;
+                  : 0) * diffParams(difficulty).debtRate;
         next = {
           ...next,
           sleepDebt: clamp(
@@ -2497,7 +2505,7 @@ export function App() {
                     Math.round(
                       Math.floor(actionMinutes / 180) *
                         (awakeAfter >= 96 * 60 ? 2 : 1) *
-                        DIFF_PARAMS[difficulty].lucidityDrain,
+                        diffParams(difficulty).lucidityDrain,
                     ),
                   0,
                   100,
@@ -2834,14 +2842,14 @@ export function App() {
       // História: rende mais e cobra menos. Abismo: o contrário.
       const relief = Math.round(
         ([28, 18, 10][sleep.cafeCount] ?? 5) *
-          DIFF_PARAMS[difficulty].coffeeRelief,
+          diffParams(difficulty).coffeeRelief,
       );
       effects = {
         ...effects,
         fatigue: -relief,
         strain: 2 + sleep.cafeCount * 2,
         sleepDebt: Math.round(
-          (6 + sleep.cafeCount * 4) * DIFF_PARAMS[difficulty].coffeeDebt,
+          (6 + sleep.cafeCount * 4) * diffParams(difficulty).coffeeDebt,
         ),
       };
     }
@@ -2849,7 +2857,7 @@ export function App() {
       const base = sleep.awakeMinutes >= 48 * 60 ? -6 : -12;
       effects = {
         ...effects,
-        strain: Math.round(base * DIFF_PARAMS[difficulty].ritualRestore),
+        strain: Math.round(base * diffParams(difficulty).ritualRestore),
       };
     }
     const choice: Choice = {
@@ -2878,7 +2886,7 @@ export function App() {
     profiles.find((p) => p.id === welcomeProfileId) ?? null;
 
   const topBar = (
-    <header className="sticky top-0 z-40 border-b border-[#463714] bg-[#091428]/95 backdrop-blur pt-safe">
+    <header className="sticky top-0 z-40 border-b border-[#463714] bg-[#091428] pt-safe">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-1.5 px-3 sm:gap-3 sm:px-4">
         <button
           type="button"
@@ -2972,7 +2980,7 @@ export function App() {
 
   return (
     <div
-      className={`min-h-dvh bg-[#050d1a] text-[#f0e6d2] ${
+      className={`min-screen-h bg-[#050d1a] text-[#f0e6d2] ${
         settings.reduceMotion ? "reduce-motion" : ""
       } ${settings.highContrast ? "high-contrast" : ""} ${
         settings.readableFont ? "readable-font" : ""
@@ -3351,7 +3359,7 @@ export function App() {
             Diálogos e narração desta partida, na ordem em que aconteceram.
             Fechar o histórico volta exatamente para a cena atual.
           </p>
-          <div className="max-h-[55dvh] space-y-4 overflow-y-auto pr-1">
+          <div className="max-h-55s space-y-4 overflow-y-auto pr-1">
             {game.history.map((nodeId, index) => {
               const node = NODES[nodeId];
               if (!node) return null;
@@ -3624,7 +3632,7 @@ function WelcomeSplash({
       aria-modal="true"
       aria-label={`Bem-vindo, ${profile.displayName}`}
     >
-      <div className="gold-frame fade-up relative max-h-[92dvh] w-full max-w-lg overflow-hidden bg-[#0a1428]">
+      <div className="gold-frame fade-up relative max-h-92s w-full max-w-lg overflow-hidden bg-[#0a1428]">
         <img
           src={SCENES.hero.src}
           alt={SCENES.hero.alt}
@@ -3703,7 +3711,7 @@ function Modal({
       onClick={onClose}
     >
       <div
-        className="gold-frame fade-up max-h-[88dvh] w-full max-w-lg overflow-y-auto bg-[#0a1428] p-5 sm:p-6"
+        className="gold-frame fade-up max-h-88s w-full max-w-lg overflow-y-auto bg-[#0a1428] p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
@@ -4002,7 +4010,7 @@ function DiaryModal({
     <Modal title="Diário do investigador" onClose={onClose}>
       <div className="border border-[#c8aa6e]/60 bg-[#0e1a2e] px-4 py-3">
         <p className="font-display text-[10px] font-bold tracking-[0.25em] text-[#c8aa6e]">
-          OBJETIVO ATUAL • MODO {DIFFICULTY_INFO[difficulty].label.toUpperCase()}
+          OBJETIVO ATUAL • MODO {difficultyInfo(difficulty).label.toUpperCase()}
           {game.flags.includes("ng_plus") ? " • NEW GAME+" : ""}
         </p>
         <p className="font-story mt-1 text-[16px] leading-relaxed text-[#f0e6d2]">
@@ -4345,7 +4353,7 @@ function MenuScreen({
         <img
           src={SCENES.hero.src}
           alt={SCENES.hero.alt}
-          className="h-[62dvh] min-h-[480px] w-full object-cover object-[68%_center] md:h-[58dvh] md:min-h-[420px]"
+          className="h-62s min-h-[480px] w-full object-cover object-[68%_center] md-h-58s md:min-h-[420px]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#050d1a] via-[#050d1a]/35 to-[#091428]/30" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#050d1a]/80 via-transparent to-transparent" />
@@ -4371,7 +4379,7 @@ function MenuScreen({
                   </span>
                   <span className="leading-tight">
                     <span className="block text-[10px] tracking-[0.25em] text-[#a09b8c]">
-                      BEM-VINDO DE VOLTA • MODO {DIFFICULTY_INFO[difficulty].label.toUpperCase()}
+                      BEM-VINDO DE VOLTA • MODO {difficultyInfo(difficulty).label.toUpperCase()}
                       {profile.ngPlus > 0 ? ` • NG+ ${profile.ngPlus}` : ""}
                     </span>
                     <span className="block max-w-[220px] truncate text-base font-semibold text-[#f0e6d2]">
@@ -4786,7 +4794,7 @@ function ProfilesScreen({
                       {profile.endings.length}/{TOTAL_ENDINGS} • CODEX{" "}
                       {profile.codex.length}/{CODEX.length} • CONQUISTAS{" "}
                       {profile.achievements.length}/{ACHIEVEMENTS.length} •
-                      MODO {DIFFICULTY_INFO[profile.difficulty].label.toUpperCase()}
+                      MODO {difficultyInfo(profile.difficulty).label.toUpperCase()}
                       {profile.ngPlus > 0 ? ` • NG+ ${profile.ngPlus}` : ""}
                     </p>
                     <p className="font-story mt-1.5 text-[15px] italic text-[#a09b8c]">
@@ -6116,7 +6124,7 @@ function GameScreen({
 
   if (!node) {
     return (
-      <main className="flex h-dvh items-center justify-center px-4 text-center">
+      <main className="flex screen-h items-center justify-center px-4 text-center">
         <div>
           <p className="font-story text-lg text-[#a09b8c]">
             Esta cena se perdeu na maré.
@@ -6170,7 +6178,7 @@ function GameScreen({
     game.lucidity > 55 ? "#0ac8b9" : game.lucidity > 28 ? "#c8aa6e" : "#c0392b";
 
   return (
-    <main className={`flex h-dvh flex-col bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}>
+    <main className={`flex screen-h flex-col bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}>
       {/* HUD */}
       <div className="z-30 border-b border-[#463714] bg-[#091428]/97 pt-safe">
         <div className="mx-auto max-w-6xl px-3 py-2 sm:px-4">
@@ -6501,7 +6509,7 @@ function GameScreen({
         {/* Ending panel */}
         {!typing && node.ending && (
           <div className="absolute inset-x-0 bottom-3 z-20 px-3 sm:bottom-5">
-            <div className="gold-frame fade-up mx-auto max-h-[64dvh] max-w-xl overflow-y-auto bg-[#0a1428]/97 p-5 text-center">
+            <div className="gold-frame fade-up mx-auto max-h-64s max-w-xl overflow-y-auto bg-[#0a1428]/97 p-5 text-center">
               <Trophy className="mx-auto h-7 w-7 text-[#c8aa6e]" aria-hidden />
               <h2 className="font-display mt-2 text-2xl font-black tracking-wide">
                 {node.ending.title.toUpperCase()}
@@ -6717,7 +6725,7 @@ function GameScreen({
           <span
             className={`font-story block min-h-[84px] text-[#f0e6d2] sm:min-h-[72px] ${fontClass} ${
               choices.length > 0 && !typing
-                ? "max-h-[24dvh] overflow-y-auto pr-1"
+                ? "max-h-24s overflow-y-auto pr-1"
                 : ""
             }`}
           >

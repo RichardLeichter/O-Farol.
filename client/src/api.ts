@@ -219,9 +219,18 @@ interface StoredProfile {
   lastPlayedAt: string | null;
 }
 
+// Alguns navegadores/WebViews bloqueiam ou limitam o localStorage (modo
+// privado, cota cheia, cookies bloqueados). Nesse caso o jogo continua
+// funcionando com um espelho em memória durante a sessão, em vez de
+// travar ou perder a tela.
+const memoryStore = new Map<string, string>();
+let storageBroken = false;
+
 function readJson<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key);
+    const raw = storageBroken
+      ? (memoryStore.get(key) ?? null)
+      : localStorage.getItem(key);
     if (raw === null) return null;
     return JSON.parse(raw) as T;
   } catch {
@@ -230,7 +239,14 @@ function readJson<T>(key: string): T | null {
 }
 
 function writeJson(key: string, value: unknown): void {
-  localStorage.setItem(key, JSON.stringify(value));
+  const raw = JSON.stringify(value);
+  memoryStore.set(key, raw);
+  if (storageBroken) return;
+  try {
+    localStorage.setItem(key, raw);
+  } catch {
+    storageBroken = true;
+  }
 }
 
 function loadDevice(): DeviceRecord {
