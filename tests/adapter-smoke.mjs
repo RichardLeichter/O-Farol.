@@ -1,0 +1,109 @@
+// Teste de fumaça do adaptador localStorage (client/src/api.ts compilado).
+// Uso: node tests/adapter-smoke.mjs <caminho-do-api.js-compilado>
+
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+};
+
+const { api } = await import(process.argv[2]);
+
+let failures = 0;
+function check(name, cond) {
+  console.log(`${cond ? "ok" : "FALHOU"} - ${name}`);
+  if (!cond) failures += 1;
+}
+
+const initial = await api.getState({});
+check("getState inicial sem perfis", initial.profiles.length === 0 && initial.activeProfileId === null);
+check("settings default textSpeed normal", initial.settings.textSpeed === "normal");
+
+const created = await api.createProfile({ displayName: "  Elias  ", difficulty: "abismo" });
+check("createProfile retorna id 1", created.ok === true && created.profileId === 1);
+
+let duplicateError = "";
+try {
+  await api.createProfile({ displayName: "elias" });
+} catch (e) {
+  duplicateError = e.message;
+}
+check("nome duplicado (caixa ignorada) é recusado", duplicateError.includes("Já existe um jogador chamado “elias”"));
+
+const state = {
+  playerName: "Elias",
+  nodeId: "c1_inicio",
+  lucidity: 80,
+  knowledge: 3,
+  fatigue: 20,
+  sleepDebt: 10,
+  clockMinutes: 1080,
+  day: 1,
+  clues: ["pista1"],
+  items: ["vela"],
+  flags: [],
+  history: ["c1_inicio"],
+  locationLabel: "Arquivo da vila",
+  reputation: { pescadores: 1, arquivo: 0, culto: -1 },
+  returnNodeId: null,
+};
+const saved = await api.saveGame({ profileId: 1, slot: 0, state, label: "ignorado" });
+check("saveGame slot 0", saved.ok === true && saved.slot === 0);
+await api.saveGame({ profileId: 1, slot: 2, state, label: "  antes do farol  " });
+
+const progress = await api.recordProgress({
+  profileId: 1,
+  codex: ["farol"],
+  endings: ["final1"],
+  achievements: ["primeira-noite"],
+  places: ["porto|Dia 1 • 18:00"],
+  readNodes: ["c1_inicio"],
+  visitedNodes: ["c1_inicio"],
+});
+check("recordProgress merge + endingsMeta", progress.codex.includes("farol") && typeof progress.endingsMeta.final1 === "string");
+
+const progress2 = await api.recordProgress({
+  profileId: 1,
+  codex: ["farol", "lente"],
+  endings: ["final1"],
+  achievements: [],
+  places: [],
+});
+check("recordProgress sem duplicatas e data preservada", progress2.codex.length === 2 && progress2.endingsMeta.final1 === progress.endingsMeta.final1);
+
+const ng = await api.startNewGamePlus({ profileId: 1 });
+check("startNewGamePlus incrementa", ng.ngPlus === 1);
+
+await api.setDifficulty({ profileId: 1, difficulty: "historia" });
+await api.saveSettings({ settings: { ...initial.settings, muted: true, volumeMaster: 55 } });
+
+const after = await api.getState({});
+const p = after.profiles[0];
+check("getState monta perfil completo", p.displayName === "Elias" && p.difficulty === "historia" && p.ngPlus === 1);
+check("label do slot 0 é null e slot 2 com trim", p.saves[0].label === null && p.saves[1].label === "antes do farol");
+check("settings persistidas", after.settings.muted === true && after.settings.volumeMaster === 55);
+
+await api.deleteSave({ profileId: 1, slot: 2 });
+await api.renameProfile({ profileId: 1, displayName: "Elias R." });
+const renamed = await api.getState({});
+check("deleteSave + renameProfile", renamed.profiles[0].saves.length === 1 && renamed.profiles[0].displayName === "Elias R.");
+
+await api.resetProgress({ profileId: 1 });
+const reset = await api.getState({});
+check("resetProgress zera saves/progresso/ngPlus", reset.profiles[0].saves.length === 0 && reset.profiles[0].codex.length === 0 && reset.profiles[0].ngPlus === 0);
+
+await api.deleteProfile({ profileId: 1 });
+const empty = await api.getState({});
+check("deleteProfile remove tudo", empty.profiles.length === 0 && empty.activeProfileId === null);
+
+let missingError = "";
+try {
+  await api.selectProfile({ profileId: 99 });
+} catch (e) {
+  missingError = e.message;
+}
+check("perfil inexistente usa a mensagem original", missingError === "Este perfil de jogador não existe mais.");
+
+console.log(failures === 0 ? "SMOKE OK" : `SMOKE FALHOU (${failures})`);
+process.exit(failures === 0 ? 0 : 1);

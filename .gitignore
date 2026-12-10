@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.tsbuildinfo*
+# Imagens decodificadas no build a partir de assets-b64/ (não versionar os binários)
+client/src/assets/*.webp
+# Conferência local dos binários originais (não vai para o repositório)
+assets-originais/

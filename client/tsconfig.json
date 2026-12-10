@@ -1,0 +1,1 @@
+{"compilerOptions":{"jsx":"react-jsx","lib":["ES2022","DOM"],"paths":{"@hatch/space-sdk/client":["./src/shims/space-sdk-client.ts"],"@hatch/space-sdk/fields":["./src/shims/space-sdk-fields.ts"]},"rootDir":"..","tsBuildInfoFile":"./.tsbuildinfo.client","types":["vite/client","react","react-dom"]},"extends":"../tsconfig.base.json","include":["src/**/*"]}

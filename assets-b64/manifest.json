@@ -1,0 +1,268 @@
+{
+  "assets": [
+    {
+      "file": "cena-abismo.webp",
+      "path": "client/src/assets/cena-abismo.webp",
+      "bytes": 1447490,
+      "sha256": "3e74f4f401388006ceff2d8139aa106bd54e2a3e0137080ff53162c93d0d28e9"
+    },
+    {
+      "file": "cena-arquivo.webp",
+      "path": "client/src/assets/cena-arquivo.webp",
+      "bytes": 1300406,
+      "sha256": "ab21056824ab1e384ac07c2c45315767b46b49a6488c0228da6359d38a17c392"
+    },
+    {
+      "file": "cena-barco.webp",
+      "path": "client/src/assets/cena-barco.webp",
+      "bytes": 1405804,
+      "sha256": "87eb495c8ce4c002cc506f08b4d5cb728fa1d3ee52a908172710c0d48aad50ed"
+    },
+    {
+      "file": "cena-capela.webp",
+      "path": "client/src/assets/cena-capela.webp",
+      "bytes": 1308564,
+      "sha256": "40f4c5a3d47cf362c47ddb06ff27636cbc863b9ac75797db2bb2e0225befadd6"
+    },
+    {
+      "file": "cena-casa.webp",
+      "path": "client/src/assets/cena-casa.webp",
+      "bytes": 1439284,
+      "sha256": "ea44179165816ff86df9b3f5b39bcbda5e03e4a9e5d5e7addc4f7ccc40c51331"
+    },
+    {
+      "file": "cena-caverna.webp",
+      "path": "client/src/assets/cena-caverna.webp",
+      "bytes": 1203968,
+      "sha256": "498aec0b79158b269aca50b9682c6a746096de217de0c1216c65c27c4039ea7e"
+    },
+    {
+      "file": "cena-cidade.webp",
+      "path": "client/src/assets/cena-cidade.webp",
+      "bytes": 1419076,
+      "sha256": "d7c0f3d91259174e85eb0e61ce62227a2f0044de8a657fdb64e3d4c09cfb2c1a"
+    },
+    {
+      "file": "cena-farol.webp",
+      "path": "client/src/assets/cena-farol.webp",
+      "bytes": 1494274,
+      "sha256": "0260eeea32f79f9099d49b0d0712c6415fb608993e00f7bf8b6ea84c51fdb70f"
+    },
+    {
+      "file": "cena-lente.webp",
+      "path": "client/src/assets/cena-lente.webp",
+      "bytes": 1476400,
+      "sha256": "6d7f71d415370694bcb4704249ba5dafebf0dfa063feeaad41fa0cbb4a9ac95b"
+    },
+    {
+      "file": "cena-mare-alta.webp",
+      "path": "client/src/assets/cena-mare-alta.webp",
+      "bytes": 1439808,
+      "sha256": "2fd979bcf9479400abd71d8073f4665f9394e4bbbda2b7183e1fa9576584efa3"
+    },
+    {
+      "file": "cena-mare-parada.webp",
+      "path": "client/src/assets/cena-mare-parada.webp",
+      "bytes": 1254350,
+      "sha256": "bfced8edbeeacb776a43a037cb3d8c16462cd67a488e3425284f0e5cfc4bc850"
+    },
+    {
+      "file": "cena-mecanismo.webp",
+      "path": "client/src/assets/cena-mecanismo.webp",
+      "bytes": 1282346,
+      "sha256": "2666723d16bc45418c86b178ee91eb21a405138ed1ad4f731f23d6bc4deeab79"
+    },
+    {
+      "file": "cena-nomes.webp",
+      "path": "client/src/assets/cena-nomes.webp",
+      "bytes": 1377092,
+      "sha256": "037a5944437725bb28c66f6ba97919069be84eed71c116fbde601145867a827d"
+    },
+    {
+      "file": "cena-olho-final.webp",
+      "path": "client/src/assets/cena-olho-final.webp",
+      "bytes": 1408570,
+      "sha256": "5f18e0993789612453ed630377f981eea56d353e803b543e434852c4c0238b3a"
+    },
+    {
+      "file": "cena-pensao.webp",
+      "path": "client/src/assets/cena-pensao.webp",
+      "bytes": 1418144,
+      "sha256": "a85d6cd39a96a37625873cfcf78cb890a15c76312f355ce52a3edbde3aa3ba04"
+    },
+    {
+      "file": "cena-porto.webp",
+      "path": "client/src/assets/cena-porto.webp",
+      "bytes": 1167988,
+      "sha256": "87da9e6dc1643831b77e97ac808521e1e46bceccacfd3324bbfd8383547c0bb2"
+    },
+    {
+      "file": "cena-praia.webp",
+      "path": "client/src/assets/cena-praia.webp",
+      "bytes": 1357536,
+      "sha256": "f0e6f3d3598b3080477d6339b71a10cd84267df9fa5a494f938237b4850617a0"
+    },
+    {
+      "file": "cena-rua-final.webp",
+      "path": "client/src/assets/cena-rua-final.webp",
+      "bytes": 1379844,
+      "sha256": "bbaf5556eb3c5a0278cd5ba59613a8c4aff914893a776ad0d60c6d6eade081a2"
+    },
+    {
+      "file": "emblema-farol.webp",
+      "path": "client/src/assets/emblema-farol.webp",
+      "bytes": 1198516,
+      "sha256": "d702b047a08f7066f1b162ca2225d1d7e9c3a339608f42809db7d682d779e350"
+    },
+    {
+      "file": "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
+      "path": "client/src/assets/media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
+      "bytes": 1064192,
+      "sha256": "f02501d7c665c247b40a3fcc3f13164440066479c298d304ff62852760725a1d"
+    },
+    {
+      "file": "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp",
+      "path": "client/src/assets/media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp",
+      "bytes": 1127546,
+      "sha256": "39cb4878392c001842b59da6cf9e543572aec6a375a34473a6f5d85f448bb86b"
+    },
+    {
+      "file": "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp",
+      "path": "client/src/assets/media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp",
+      "bytes": 1045764,
+      "sha256": "f903f45c0f9cd3e1e6974f6612d511ba5c8b9334628e30c0ad4a7fd1e74989e5"
+    },
+    {
+      "file": "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp",
+      "path": "client/src/assets/media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp",
+      "bytes": 1247218,
+      "sha256": "8c1dd9b43b6f99b30b81d2f0e78d92b046b813fbc350bf3a0152cf6df5e53321"
+    },
+    {
+      "file": "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp",
+      "path": "client/src/assets/media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp",
+      "bytes": 1132528,
+      "sha256": "bdac37b3fb3d66ae47717424a46e7cc1f4046f88fbfba10fc739b3c72a0bdd4c"
+    },
+    {
+      "file": "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp",
+      "path": "client/src/assets/media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp",
+      "bytes": 1246906,
+      "sha256": "129f3d80955fb5696a083f9f55445e2b682b158bdef960e0b8c83b67869d9d07"
+    },
+    {
+      "file": "menu-hero.webp",
+      "path": "client/src/assets/menu-hero.webp",
+      "bytes": 1379890,
+      "sha256": "3c72d7ba59b5b85d964e55b69aea602ab260d63ec57cbf7bac6de94bbf8dfbd4"
+    },
+    {
+      "file": "retrato-anselmo-estranha.webp",
+      "path": "client/src/assets/retrato-anselmo-estranha.webp",
+      "bytes": 77910,
+      "sha256": "bd59c8b4cc52fbc5e6396db13090070d0ea6a3a4f2d8e62f70a2888ba5dc26a6"
+    },
+    {
+      "file": "retrato-anselmo-neutra.webp",
+      "path": "client/src/assets/retrato-anselmo-neutra.webp",
+      "bytes": 74976,
+      "sha256": "2432c28e57776bdc9c69f2b4defaa7a06eb3dddcacc127718dda30bd2d73b9fa"
+    },
+    {
+      "file": "retrato-anselmo-tensa.webp",
+      "path": "client/src/assets/retrato-anselmo-tensa.webp",
+      "bytes": 74118,
+      "sha256": "4d0fbe180167456f559e5ff625de102c15ce2007e781be1c0aa0311bd86bfc7c"
+    },
+    {
+      "file": "retrato-ines-estranha.webp",
+      "path": "client/src/assets/retrato-ines-estranha.webp",
+      "bytes": 83008,
+      "sha256": "f015682d330ec05d2e8f9f34cd241fa8281636e88dbb53d6df054e2891f6995d"
+    },
+    {
+      "file": "retrato-ines-neutra.webp",
+      "path": "client/src/assets/retrato-ines-neutra.webp",
+      "bytes": 77378,
+      "sha256": "10eb147a15103c1f600f20c6829968b0fac1b2446795465173aa7ee6384c65b5"
+    },
+    {
+      "file": "retrato-ines-tensa.webp",
+      "path": "client/src/assets/retrato-ines-tensa.webp",
+      "bytes": 79258,
+      "sha256": "66f826840e1ef4370ec9f69df580311596c13975ed93e3c1f86fe5933a8baf1f"
+    },
+    {
+      "file": "retrato-livia-estranha.webp",
+      "path": "client/src/assets/retrato-livia-estranha.webp",
+      "bytes": 76786,
+      "sha256": "15b65bf8a14bb3fe7a1dc1ef7be4b640f581b75ef7f4f21b9b55e6b6239d376e"
+    },
+    {
+      "file": "retrato-livia-neutra.webp",
+      "path": "client/src/assets/retrato-livia-neutra.webp",
+      "bytes": 72494,
+      "sha256": "948ee49d781c7bed632c34f74f7380610386753c970ffd8f20ec5826844e3cef"
+    },
+    {
+      "file": "retrato-livia-tensa.webp",
+      "path": "client/src/assets/retrato-livia-tensa.webp",
+      "bytes": 69618,
+      "sha256": "ae6d4a59c4fe69708d4a9980dbb3746c98376b4b20147fe1a36950dd6436e106"
+    },
+    {
+      "file": "retrato-marta-estranha.webp",
+      "path": "client/src/assets/retrato-marta-estranha.webp",
+      "bytes": 96090,
+      "sha256": "bde6de2426aa0fbe8e72ad476237967378829c1dded09855c7942ae06476f150"
+    },
+    {
+      "file": "retrato-marta-neutra.webp",
+      "path": "client/src/assets/retrato-marta-neutra.webp",
+      "bytes": 95020,
+      "sha256": "8b068abd6c9e46b7b3680b842509f7fccb4647b6b87aaedc613e6d0893a07e50"
+    },
+    {
+      "file": "retrato-marta-tensa.webp",
+      "path": "client/src/assets/retrato-marta-tensa.webp",
+      "bytes": 95782,
+      "sha256": "521d18fcc21de69a1eac0df5e581758c73622b3449a5757be580aeb591052abd"
+    },
+    {
+      "file": "retrato-odete-estranha.webp",
+      "path": "client/src/assets/retrato-odete-estranha.webp",
+      "bytes": 95816,
+      "sha256": "afa31d4c8b69a68e14e4d75f9bfd352af33d593ecaa7dffefcf9cdeefee36129"
+    },
+    {
+      "file": "retrato-odete-neutra.webp",
+      "path": "client/src/assets/retrato-odete-neutra.webp",
+      "bytes": 90214,
+      "sha256": "74aefe6a090eaee426beaee29974400209199889426012fa61c41b76de888c87"
+    },
+    {
+      "file": "retrato-odete-tensa.webp",
+      "path": "client/src/assets/retrato-odete-tensa.webp",
+      "bytes": 93136,
+      "sha256": "c8ca42740b224901cc53681e350e66124cb9f922f9e605d02cb7296dbce07f3b"
+    },
+    {
+      "file": "retrato-silas-estranha.webp",
+      "path": "client/src/assets/retrato-silas-estranha.webp",
+      "bytes": 102544,
+      "sha256": "623aaabb311a9c24f8c6832147825aed79e9aa952f739ee723471222f177cfdd"
+    },
+    {
+      "file": "retrato-silas-neutra.webp",
+      "path": "client/src/assets/retrato-silas-neutra.webp",
+      "bytes": 100594,
+      "sha256": "eb9bcff17c11238a9bcd2d61ecf2ee15e350179660dcc117c3c5ae241be8c294"
+    },
+    {
+      "file": "retrato-silas-tensa.webp",
+      "path": "client/src/assets/retrato-silas-tensa.webp",
+      "bytes": 96558,
+      "sha256": "eda2f94658bf0fe0c7a6741b098438e28e7fb0dab2c59950879f0ea2780e73ce"
+    }
+  ]
+}

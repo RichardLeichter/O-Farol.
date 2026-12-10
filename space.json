@@ -1,0 +1,8 @@
+{
+  "description": "Um jogo visual novel de terror cósmico inspirado em H. P. Lovecraft, com narrativa por escolhas, menus polidos e cenas simples em preto e branco como desenhos em papel de tesouro.",
+  "entry": "client/dist/index.html",
+  "name": "O Farol.",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "visual-novel-de-terror-cosmico"
+}

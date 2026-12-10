@@ -1,0 +1,756 @@
+{
+  "game": "A Maré que Sussurra",
+  "creator": "r_leichter",
+  "gameVersion": "8.0.1",
+  "textPartMaxBytes": 200000,
+  "assetPartMaxBytes": 262144,
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/crimson-pro": "^5.3.1",
+    "@hatch/space-sdk": "file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz",
+    "@tanstack/react-query": "5.100.10",
+    "drizzle-orm": "0.45.2",
+    "lucide-react": "^1.89.0",
+    "react": "19.2.5",
+    "react-dom": "19.2.5",
+    "recharts": "2.15.3",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.2",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "tailwindcss": "4.1.13",
+    "tailwindcss-safe-area": "1.3.0",
+    "typescript": "5.6.3"
+  },
+  "fontImports": [
+    "@fontsource/cinzel/700.css",
+    "@fontsource/cinzel/900.css",
+    "@fontsource/crimson-pro/400-italic.css",
+    "@fontsource/crimson-pro/400.css",
+    "@fontsource/crimson-pro/600.css"
+  ],
+  "files": [
+    {
+      "path": "package.json",
+      "bytes": 1072,
+      "sha256": "38c6a348e09847b7efb77105cff6df1ab635b8d4b86a426abd9f8d1b46114e53",
+      "type": "json",
+      "scope": "config",
+      "parts": 1
+    },
+    {
+      "path": "bunfig.toml",
+      "bytes": 497,
+      "sha256": "77c99038fe2cbbdb274e3b324fc20cd0a02a3d3c1db2674d8703e0d2c8b7145e",
+      "type": "toml",
+      "scope": "config",
+      "parts": 1
+    },
+    {
+      "path": "tsconfig.base.json",
+      "bytes": 635,
+      "sha256": "1000b5fb48cee172a53a1ad37c821330b3f48b227f4fc580070b393e1d80ba1f",
+      "type": "json",
+      "scope": "config",
+      "parts": 1
+    },
+    {
+      "path": "space.json",
+      "bytes": 359,
+      "sha256": "92edccd7cbaa1043879f7b4ec12da641b7183df683b705f68864e60e8d9e0c00",
+      "type": "json",
+      "scope": "config",
+      "parts": 1
+    },
+    {
+      "path": "client/index.html",
+      "bytes": 614,
+      "sha256": "fa48f851d17e182b921be7e3bfda737bb3551687805092dad2a0f17336337a9d",
+      "type": "html",
+      "scope": "client",
+      "parts": 1
+    },
+    {
+      "path": "client/build.mjs",
+      "bytes": 361,
+      "sha256": "e828666e5d505cbc481c7ddddd0d16000832fc26faf4177f3e312db2fdf1c4cc",
+      "type": "js",
+      "scope": "client",
+      "parts": 1
+    },
+    {
+      "path": "client/tsconfig.json",
+      "bytes": 430,
+      "sha256": "d9cc6609a832013b9cdb0d81c0c997a426e20b94c93fee3fa1472916bb42c971",
+      "type": "json",
+      "scope": "config",
+      "parts": 1
+    },
+    {
+      "path": "client/src/main.tsx",
+      "bytes": 1151,
+      "sha256": "300d8cb852036ce595743f0941fe91a34f16714730d40718ff6712e6d9253b2a",
+      "type": "tsx",
+      "scope": "client",
+      "parts": 1
+    },
+    {
+      "path": "client/src/App.tsx",
+      "bytes": 272932,
+      "sha256": "3c04ba8177811ec81cf3bed0ecde5e7e2e11c6ac46758c47e36b5698e2249e52",
+      "type": "tsx",
+      "scope": "client",
+      "parts": 2
+    },
+    {
+      "path": "client/src/api.ts",
+      "bytes": 935,
+      "sha256": "b37eff4d0ae161ae983d7fe49eab48f352dd64b832deb93d6298d7e689885f69",
+      "type": "ts",
+      "scope": "client",
+      "parts": 1
+    },
+    {
+      "path": "client/src/story.ts",
+      "bytes": 343716,
+      "sha256": "492cb3ceb26001eb2f9b6e6d8bbb928464a7eb04c8e11578f5ae05363fdf97b5",
+      "type": "ts",
+      "scope": "client",
+      "parts": 2
+    },
+    {
+      "path": "client/src/theme.css",
+      "bytes": 6533,
+      "sha256": "f06a27737174ba8b325662106161817778a2ceebd8d91cae79559887c6752111",
+      "type": "css",
+      "scope": "client",
+      "parts": 1
+    },
+    {
+      "path": "client/src/globals.d.ts",
+      "bytes": 165,
+      "sha256": "9535aa5628156a2e2028367b322a2307c429d5444b78a2e44521732849e670fd",
+      "type": "ts",
+      "scope": "client",
+      "parts": 1
+    },
+    {
+      "path": "server/tsconfig.json",
+      "bytes": 302,
+      "sha256": "c388b9c3b2d508dab5a7fdc62ad9028f10e07c2f63bbf2c26a782fc06099be7b",
+      "type": "json",
+      "scope": "server-reference",
+      "parts": 1
+    },
+    {
+      "path": "server/src/actions.ts",
+      "bytes": 56065,
+      "sha256": "84e4fb20b5ade5b6b1b3611b22b58509b6b37f466495d3d6292770ff6039378c",
+      "type": "ts",
+      "scope": "server-reference",
+      "parts": 1
+    },
+    {
+      "path": "server/src/schema.ts",
+      "bytes": 3805,
+      "sha256": "88c73ba4d2438fc5cae4623ac691f41b16c6cdcb5c612a16ca8adbe524b5ee64",
+      "type": "ts",
+      "scope": "server-reference",
+      "parts": 1
+    },
+    {
+      "path": "server/src/exportContent.ts",
+      "bytes": 37251,
+      "sha256": "43f7b35c6e596dd1ca30d4f2873d4fc5595aea02848a62aaa0f85428b9cd9a50",
+      "type": "ts",
+      "scope": "server-reference",
+      "parts": 1
+    },
+    {
+      "path": "server/src/privileged.ts",
+      "bytes": 13061,
+      "sha256": "d8b6a441554b756119fdc81d0a919081729db32af0e819e10dc2d49e9c7f2aa2",
+      "type": "ts",
+      "scope": "server-reference",
+      "parts": 1
+    }
+  ],
+  "assets": [
+    {
+      "file": "cena-abismo.webp",
+      "path": "client/src/assets/cena-abismo.webp",
+      "bytes": 1447490,
+      "sha256": "3e74f4f401388006ceff2d8139aa106bd54e2a3e0137080ff53162c93d0d28e9",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-arquivo.webp",
+      "path": "client/src/assets/cena-arquivo.webp",
+      "bytes": 1300406,
+      "sha256": "ab21056824ab1e384ac07c2c45315767b46b49a6488c0228da6359d38a17c392",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "cena-barco.webp",
+      "path": "client/src/assets/cena-barco.webp",
+      "bytes": 1405804,
+      "sha256": "87eb495c8ce4c002cc506f08b4d5cb728fa1d3ee52a908172710c0d48aad50ed",
+      "width": 2736,
+      "height": 912,
+      "parts": 6
+    },
+    {
+      "file": "cena-capela.webp",
+      "path": "client/src/assets/cena-capela.webp",
+      "bytes": 1308564,
+      "sha256": "40f4c5a3d47cf362c47ddb06ff27636cbc863b9ac75797db2bb2e0225befadd6",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "cena-casa.webp",
+      "path": "client/src/assets/cena-casa.webp",
+      "bytes": 1439284,
+      "sha256": "ea44179165816ff86df9b3f5b39bcbda5e03e4a9e5d5e7addc4f7ccc40c51331",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-caverna.webp",
+      "path": "client/src/assets/cena-caverna.webp",
+      "bytes": 1203968,
+      "sha256": "498aec0b79158b269aca50b9682c6a746096de217de0c1216c65c27c4039ea7e",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "cena-cidade.webp",
+      "path": "client/src/assets/cena-cidade.webp",
+      "bytes": 1419076,
+      "sha256": "d7c0f3d91259174e85eb0e61ce62227a2f0044de8a657fdb64e3d4c09cfb2c1a",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-farol.webp",
+      "path": "client/src/assets/cena-farol.webp",
+      "bytes": 1494274,
+      "sha256": "0260eeea32f79f9099d49b0d0712c6415fb608993e00f7bf8b6ea84c51fdb70f",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-lente.webp",
+      "path": "client/src/assets/cena-lente.webp",
+      "bytes": 1476400,
+      "sha256": "6d7f71d415370694bcb4704249ba5dafebf0dfa063feeaad41fa0cbb4a9ac95b",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-mare-alta.webp",
+      "path": "client/src/assets/cena-mare-alta.webp",
+      "bytes": 1439808,
+      "sha256": "2fd979bcf9479400abd71d8073f4665f9394e4bbbda2b7183e1fa9576584efa3",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-mare-parada.webp",
+      "path": "client/src/assets/cena-mare-parada.webp",
+      "bytes": 1254350,
+      "sha256": "bfced8edbeeacb776a43a037cb3d8c16462cd67a488e3425284f0e5cfc4bc850",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "cena-mecanismo.webp",
+      "path": "client/src/assets/cena-mecanismo.webp",
+      "bytes": 1282346,
+      "sha256": "2666723d16bc45418c86b178ee91eb21a405138ed1ad4f731f23d6bc4deeab79",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "cena-nomes.webp",
+      "path": "client/src/assets/cena-nomes.webp",
+      "bytes": 1377092,
+      "sha256": "037a5944437725bb28c66f6ba97919069be84eed71c116fbde601145867a827d",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-olho-final.webp",
+      "path": "client/src/assets/cena-olho-final.webp",
+      "bytes": 1408570,
+      "sha256": "5f18e0993789612453ed630377f981eea56d353e803b543e434852c4c0238b3a",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-pensao.webp",
+      "path": "client/src/assets/cena-pensao.webp",
+      "bytes": 1418144,
+      "sha256": "a85d6cd39a96a37625873cfcf78cb890a15c76312f355ce52a3edbde3aa3ba04",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-porto.webp",
+      "path": "client/src/assets/cena-porto.webp",
+      "bytes": 1167988,
+      "sha256": "87da9e6dc1643831b77e97ac808521e1e46bceccacfd3324bbfd8383547c0bb2",
+      "width": 2736,
+      "height": 912,
+      "parts": 5
+    },
+    {
+      "file": "cena-praia.webp",
+      "path": "client/src/assets/cena-praia.webp",
+      "bytes": 1357536,
+      "sha256": "f0e6f3d3598b3080477d6339b71a10cd84267df9fa5a494f938237b4850617a0",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "cena-rua-final.webp",
+      "path": "client/src/assets/cena-rua-final.webp",
+      "bytes": 1379844,
+      "sha256": "bbaf5556eb3c5a0278cd5ba59613a8c4aff914893a776ad0d60c6d6eade081a2",
+      "width": 2240,
+      "height": 1120,
+      "parts": 6
+    },
+    {
+      "file": "emblema-farol.webp",
+      "path": "client/src/assets/emblema-farol.webp",
+      "bytes": 1198516,
+      "sha256": "d702b047a08f7066f1b162ca2225d1d7e9c3a339608f42809db7d682d779e350",
+      "width": 1600,
+      "height": 1600,
+      "parts": 5
+    },
+    {
+      "file": "media-generation-cena-barco-1796902758.json",
+      "path": "client/src/assets/media-generation-cena-barco-1796902758.json",
+      "bytes": 631,
+      "sha256": "c6f36b8b8e34483cdddf19718da77017b5880bf72b70015ac942e841bf77d4f3",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-capela-1796900926.json",
+      "path": "client/src/assets/media-generation-cena-capela-1796900926.json",
+      "bytes": 631,
+      "sha256": "27f543240d5c9454f9f4a64a4b246a580f052c81d21a446f99dd125720eb829f",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-caverna-1796902761.json",
+      "path": "client/src/assets/media-generation-cena-caverna-1796902761.json",
+      "bytes": 631,
+      "sha256": "7b8ac07b4b534c2713d939095b3d2d4b9ea8d142c16bc4b021630b4124779f9f",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-farol-1796900935.json",
+      "path": "client/src/assets/media-generation-cena-farol-1796900935.json",
+      "bytes": 631,
+      "sha256": "6c385d9fccc292ba9d14455b052f4214f44ae8ac7b9d19ccb0583ce4e705d369",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-lente-1796900926.json",
+      "path": "client/src/assets/media-generation-cena-lente-1796900926.json",
+      "bytes": 631,
+      "sha256": "868989a83e7f91fa1538f67b08b3c2073b9d381d7255d1f6ae5eaa3eb6ef6a34",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-mare-alta-1796902762.json",
+      "path": "client/src/assets/media-generation-cena-mare-alta-1796902762.json",
+      "bytes": 631,
+      "sha256": "bec64cbac277a1857a05299895c6c409a57d1fe969e7d1a4ea26e08ed588b214",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-mare-parada-1796903606.json",
+      "path": "client/src/assets/media-generation-cena-mare-parada-1796903606.json",
+      "bytes": 631,
+      "sha256": "d518e8bf0a25f0da1f2e28fef249d1b2f557118d19fdd0f455c986411923947e",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-mecanismo-1796903607.json",
+      "path": "client/src/assets/media-generation-cena-mecanismo-1796903607.json",
+      "bytes": 631,
+      "sha256": "5f267ac1920bff1cf89dba6e05ceeffc78a0e5f644757af26cef4c137d884cd2",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-nomes-1796900932.json",
+      "path": "client/src/assets/media-generation-cena-nomes-1796900932.json",
+      "bytes": 631,
+      "sha256": "7b9e11210abc5384be9d5015e93318e65c533a33b29eb0f8c44919bf3995d341",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-olho-final-1796903609.json",
+      "path": "client/src/assets/media-generation-cena-olho-final-1796903609.json",
+      "bytes": 631,
+      "sha256": "02cdcb2968e29f4d99b9d57016128f2b7c4f7d68dae2f45a9cd7e14356d8beec",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-pensao-1796900927.json",
+      "path": "client/src/assets/media-generation-cena-pensao-1796900927.json",
+      "bytes": 631,
+      "sha256": "59a2e7b0755c4c5ffcde15d877c863dd72ec58d0ae7df7dff40af3bb7a44d9af",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-praia-1796900926.json",
+      "path": "client/src/assets/media-generation-cena-praia-1796900926.json",
+      "bytes": 631,
+      "sha256": "0230032b2012f85c48d4c8d4047d37f6be1667b53d79f2045f1cda8aa69c7a62",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-cena-rua-final-1796903607.json",
+      "path": "client/src/assets/media-generation-cena-rua-final-1796903607.json",
+      "bytes": 630,
+      "sha256": "29938e15d449578afc448214bb48e3a89659473bc09d8ead5b8198dee63350b4",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
+      "path": "client/src/assets/media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
+      "bytes": 1064192,
+      "sha256": "f02501d7c665c247b40a3fcc3f13164440066479c298d304ff62852760725a1d",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "media-generation-retrato-anselmo-1796907597.json",
+      "path": "client/src/assets/media-generation-retrato-anselmo-1796907597.json",
+      "bytes": 631,
+      "sha256": "140899a2d3837f86746929cd2fcbc1af193a80a90cd20d74bdb3b4f056c204f1",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp",
+      "path": "client/src/assets/media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp",
+      "bytes": 1127546,
+      "sha256": "39cb4878392c001842b59da6cf9e543572aec6a375a34473a6f5d85f448bb86b",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "media-generation-retrato-ines-1796907574.json",
+      "path": "client/src/assets/media-generation-retrato-ines-1796907574.json",
+      "bytes": 631,
+      "sha256": "31897583bceb85db875f88ff15c08bc6d020e2e0e74e314c7558cc63540433d8",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp",
+      "path": "client/src/assets/media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp",
+      "bytes": 1045764,
+      "sha256": "f903f45c0f9cd3e1e6974f6612d511ba5c8b9334628e30c0ad4a7fd1e74989e5",
+      "width": 1920,
+      "height": 1280,
+      "parts": 4
+    },
+    {
+      "file": "media-generation-retrato-livia-1796907585.json",
+      "path": "client/src/assets/media-generation-retrato-livia-1796907585.json",
+      "bytes": 630,
+      "sha256": "d33e443c4fb8c16e930afe36e2af463c0c990afd532dceaa0b8d9d7602f441b9",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp",
+      "path": "client/src/assets/media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp",
+      "bytes": 1247218,
+      "sha256": "8c1dd9b43b6f99b30b81d2f0e78d92b046b813fbc350bf3a0152cf6df5e53321",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "media-generation-retrato-marta-1796907570.json",
+      "path": "client/src/assets/media-generation-retrato-marta-1796907570.json",
+      "bytes": 631,
+      "sha256": "308bac88349ead5017340d7d9f8668b543192cdb98c190a245508d05a1f8b835",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp",
+      "path": "client/src/assets/media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp",
+      "bytes": 1132528,
+      "sha256": "bdac37b3fb3d66ae47717424a46e7cc1f4046f88fbfba10fc739b3c72a0bdd4c",
+      "width": 2736,
+      "height": 912,
+      "parts": 5
+    },
+    {
+      "file": "media-generation-retrato-odete-1796907569.json",
+      "path": "client/src/assets/media-generation-retrato-odete-1796907569.json",
+      "bytes": 631,
+      "sha256": "b52fd955168a9be8d721a27809bcc3a480d8b1ab87a4c9632bc5c4f70c9fd24e",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp",
+      "path": "client/src/assets/media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp",
+      "bytes": 1246906,
+      "sha256": "129f3d80955fb5696a083f9f55445e2b682b158bdef960e0b8c83b67869d9d07",
+      "width": 1920,
+      "height": 1280,
+      "parts": 5
+    },
+    {
+      "file": "media-generation-retrato-silas-1796907568.json",
+      "path": "client/src/assets/media-generation-retrato-silas-1796907568.json",
+      "bytes": 631,
+      "sha256": "82b1b8b5b84d6309fb1b02c6e047eb2c94041670ee51112c85e6a848ed1c7d67",
+      "width": null,
+      "height": null,
+      "parts": 1
+    },
+    {
+      "file": "menu-hero.webp",
+      "path": "client/src/assets/menu-hero.webp",
+      "bytes": 1379890,
+      "sha256": "3c72d7ba59b5b85d964e55b69aea602ab260d63ec57cbf7bac6de94bbf8dfbd4",
+      "width": 1920,
+      "height": 1280,
+      "parts": 6
+    },
+    {
+      "file": "retrato-anselmo-estranha.webp",
+      "path": "client/src/assets/retrato-anselmo-estranha.webp",
+      "bytes": 77910,
+      "sha256": "bd59c8b4cc52fbc5e6396db13090070d0ea6a3a4f2d8e62f70a2888ba5dc26a6",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-anselmo-neutra.webp",
+      "path": "client/src/assets/retrato-anselmo-neutra.webp",
+      "bytes": 74976,
+      "sha256": "2432c28e57776bdc9c69f2b4defaa7a06eb3dddcacc127718dda30bd2d73b9fa",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-anselmo-tensa.webp",
+      "path": "client/src/assets/retrato-anselmo-tensa.webp",
+      "bytes": 74118,
+      "sha256": "4d0fbe180167456f559e5ff625de102c15ce2007e781be1c0aa0311bd86bfc7c",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-ines-estranha.webp",
+      "path": "client/src/assets/retrato-ines-estranha.webp",
+      "bytes": 83008,
+      "sha256": "f015682d330ec05d2e8f9f34cd241fa8281636e88dbb53d6df054e2891f6995d",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-ines-neutra.webp",
+      "path": "client/src/assets/retrato-ines-neutra.webp",
+      "bytes": 77378,
+      "sha256": "10eb147a15103c1f600f20c6829968b0fac1b2446795465173aa7ee6384c65b5",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-ines-tensa.webp",
+      "path": "client/src/assets/retrato-ines-tensa.webp",
+      "bytes": 79258,
+      "sha256": "66f826840e1ef4370ec9f69df580311596c13975ed93e3c1f86fe5933a8baf1f",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-livia-estranha.webp",
+      "path": "client/src/assets/retrato-livia-estranha.webp",
+      "bytes": 76786,
+      "sha256": "15b65bf8a14bb3fe7a1dc1ef7be4b640f581b75ef7f4f21b9b55e6b6239d376e",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-livia-neutra.webp",
+      "path": "client/src/assets/retrato-livia-neutra.webp",
+      "bytes": 72494,
+      "sha256": "948ee49d781c7bed632c34f74f7380610386753c970ffd8f20ec5826844e3cef",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-livia-tensa.webp",
+      "path": "client/src/assets/retrato-livia-tensa.webp",
+      "bytes": 69618,
+      "sha256": "ae6d4a59c4fe69708d4a9980dbb3746c98376b4b20147fe1a36950dd6436e106",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-marta-estranha.webp",
+      "path": "client/src/assets/retrato-marta-estranha.webp",
+      "bytes": 96090,
+      "sha256": "bde6de2426aa0fbe8e72ad476237967378829c1dded09855c7942ae06476f150",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-marta-neutra.webp",
+      "path": "client/src/assets/retrato-marta-neutra.webp",
+      "bytes": 95020,
+      "sha256": "8b068abd6c9e46b7b3680b842509f7fccb4647b6b87aaedc613e6d0893a07e50",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-marta-tensa.webp",
+      "path": "client/src/assets/retrato-marta-tensa.webp",
+      "bytes": 95782,
+      "sha256": "521d18fcc21de69a1eac0df5e581758c73622b3449a5757be580aeb591052abd",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-odete-estranha.webp",
+      "path": "client/src/assets/retrato-odete-estranha.webp",
+      "bytes": 95816,
+      "sha256": "afa31d4c8b69a68e14e4d75f9bfd352af33d593ecaa7dffefcf9cdeefee36129",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-odete-neutra.webp",
+      "path": "client/src/assets/retrato-odete-neutra.webp",
+      "bytes": 90214,
+      "sha256": "74aefe6a090eaee426beaee29974400209199889426012fa61c41b76de888c87",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-odete-tensa.webp",
+      "path": "client/src/assets/retrato-odete-tensa.webp",
+      "bytes": 93136,
+      "sha256": "c8ca42740b224901cc53681e350e66124cb9f922f9e605d02cb7296dbce07f3b",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-silas-estranha.webp",
+      "path": "client/src/assets/retrato-silas-estranha.webp",
+      "bytes": 102544,
+      "sha256": "623aaabb311a9c24f8c6832147825aed79e9aa952f739ee723471222f177cfdd",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-silas-neutra.webp",
+      "path": "client/src/assets/retrato-silas-neutra.webp",
+      "bytes": 100594,
+      "sha256": "eb9bcff17c11238a9bcd2d61ecf2ee15e350179660dcc117c3c5ae241be8c294",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    },
+    {
+      "file": "retrato-silas-tensa.webp",
+      "path": "client/src/assets/retrato-silas-tensa.webp",
+      "bytes": 96558,
+      "sha256": "eda2f94658bf0fe0c7a6741b098438e28e7fb0dab2c59950879f0ea2780e73ce",
+      "width": 480,
+      "height": 640,
+      "parts": 1
+    }
+  ],
+  "totals": {
+    "textFiles": 18,
+    "assets": 63,
+    "webpImages": 44,
+    "totalBytes": 36326675
+  },
+  "note": "Manifesto fiel do cliente: 'files' são os arquivos de texto/configuração servidos por exportClientFile (partes de até 200000 bytes UTF-8, 1-based); 'assets' são os arquivos binários de client/src/assets servidos por exportAssetPart (partes de até 262144 bytes binários em base64, 1-based). sha256 é o hash do arquivo completo; remontar as partes em ordem reproduz cada arquivo byte a byte. As fontes Cinzel e Crimson Pro vêm dos pacotes npm @fontsource listados em dependencies e importados no topo de client/src/App.tsx (ver fontImports). Os sons não têm arquivos: são sintetizados por WebAudio no próprio App.tsx (hook useSoundscape)."
+}
