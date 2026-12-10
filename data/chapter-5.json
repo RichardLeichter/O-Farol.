@@ -1,0 +1,1450 @@
+{
+ "chapter": {
+  "description": "O mar parou como vidro, os relógios voltaram às 3h33 e os fios do farol, da cidade submersa, do arquivo e das correntes se revelam uma só máquina. O capítulo mais longo até aqui — três desfechos levam à última noite.",
+  "endingIds": [
+   "vigia-da-mare-parada",
+   "carta-para-o-amanha",
+   "coro-ao-contrario"
+  ],
+  "id": "cap5",
+  "number": 5,
+  "numeral": "Capítulo V",
+  "scene": "mare-parada",
+  "startNodeId": "c5_inicio",
+  "title": "A Maré Parada"
+ },
+ "creator": "r_leichter",
+ "endings": [
+  {
+   "chapter": 5,
+   "endingId": "carta-para-o-amanha",
+   "nodeId": "c5_final_carta2",
+   "subtitle": "Você pagou com tinta. O amanhã foi avisado.",
+   "title": "Desfecho do Capítulo V — A Carta para o Amanhã"
+  },
+  {
+   "chapter": 5,
+   "endingId": "coro-ao-contrario",
+   "nodeId": "c5_final_coro2",
+   "subtitle": "Você pagou com a voz. A vila aprendeu a virar de frente.",
+   "title": "Desfecho do Capítulo V — O Coro ao Contrário"
+  },
+  {
+   "chapter": 5,
+   "endingId": "vigia-da-mare-parada",
+   "nodeId": "c5_final_vigia2",
+   "subtitle": "Você pagou com sono. Agora há duas mãos segurando o minuto.",
+   "title": "Desfecho do Capítulo V — O Vigia da Maré Parada"
+  }
+ ],
+ "game": "A Maré que Sussurra",
+ "gameVersion": "8.0.1",
+ "nodeCount": 58,
+ "nodes": [
+  {
+   "id": "c5_acorda_caverna",
+   "location": "A caverna sob o farol",
+   "minutes": 10,
+   "next": "c5_caverna",
+   "scene": "caverna",
+   "text": "Você acordou junto ao poço com o reflexo da lua ainda tremendo — e a sensação de que algo tinha olhado você dormir do fundo da água, contando até três e recomeçando. As correntes seguravam em silêncio. Dormir na caverna era o tipo de ideia que a vila comentava por anos, se a vila tivesse anos."
+  },
+  {
+   "id": "c5_acorda_farol",
+   "location": "Farol de Pedra Negra",
+   "minutes": 10,
+   "next": "c5_hub",
+   "scene": "farol",
+   "text": "Você acordou na escada de pedra entre o degrau 33 e o 34, com a luz fixa sobre o rosto e a certeza de ter sonhado com engrenagens contando o seu nome. A vila sobre o vidro esperava lá embaixo. Dormir no farol era o tipo de ideia que a vila comentava — baixinho, para a luz não ouvir."
+  },
+  {
+   "id": "c5_acorda_pensao",
+   "location": "Pensão da Dona Odete",
+   "minutes": 10,
+   "next": "c5_hub",
+   "scene": "pensao",
+   "text": "Você acordou com cheiro de café e o silêncio do mar parado batendo na janela como uma pergunta. Odete apontou os relógios: ainda 3h33, ainda andando de costas. “Você dormiu, {nome}. O mar, não. Mas pelo menos um de vocês descansou.” A vila e o vidro esperavam lá fora."
+  },
+  {
+   "id": "c5_acorda_rua",
+   "location": "A cidade submersa, seca",
+   "minutes": 10,
+   "next": "c5_cidade",
+   "scene": "rua-final",
+   "text": "Você acordou numa cama feita, numa casa seca da cidade submersa, com o eco dos seus próprios sonhos voltando atrasado pelas paredes. Na porta, uma silhueta de costas tinha esperado a noite inteira — ou o que passava por noite sob o vidro. Ela não se virou quando você saiu. A vila comentaria isso por anos, se houvesse anos."
+  },
+  {
+   "id": "c5_acorda_vidro",
+   "location": "Sobre o mar de vidro",
+   "minutes": 10,
+   "next": "c5_hub",
+   "scene": "mare-parada",
+   "text": "Você acordou sobre o mar parado com o reflexo ainda deitado um instante a mais, antes de se levantar para acompanhar você. A roupa estava seca, a lua não tinha andado e alguém — ou alguma coisa — tinha desenhado um círculo de sal ao seu redor enquanto você dormia, ou você mesmo, sonhando. Dormir sobre o vidro era o tipo de ideia que a vila comentava por anos. Se a vila tivesse anos."
+  },
+  {
+   "choices": [
+    {
+     "label": "Perguntar pelo sino que não toca",
+     "minutes": 10,
+     "next": "c5_sino_parado"
+    },
+    {
+     "effects": {
+      "flag": "c5_pegou_cera"
+     },
+     "hideIfFlag": "c5_pegou_cera",
+     "hint": "O truque de Anselmo há cinquenta anos.",
+     "label": "Pedir cera para os ouvidos",
+     "minutes": 8,
+     "next": "c5_cera"
+    },
+    {
+     "label": "Voltar à vila e ao mar de vidro",
+     "minutes": 12,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_anselmo",
+   "location": "A capela e o sino parado",
+   "minutes": 12,
+   "onEnter": {
+    "achievement": "conversa-clima",
+    "codex": "anselmo",
+    "flag": "mem_conversou_clima_anselmo"
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "“Tempo parado”, disse Anselmo do degrau da capela, olhando um céu limpo sobre o mar de vidro. “Quando o sino pesa assim na corda sem tocar, é porque a maré está segurando o fôlego — e o sino, o dele.” Os dedos contavam nós numa corda invisível. Um, dois, três. Nunca quatro. A praça refletia a lua como um segundo céu, e Anselmo evitava pisar no reflexo."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_viu_prateleiras"
+     },
+     "hideIfFlag": "c5_viu_prateleiras",
+     "hint": "Vinte e cinco minutos de nomes, datas e caligrafias.",
+     "label": "Andar pelas prateleiras sem fim",
+     "minutes": 25,
+     "next": "c5_prateleiras"
+    },
+    {
+     "effects": {
+      "flag": "c5_viu_pagina"
+     },
+     "hideIfFlag": "c5_viu_pagina",
+     "hint": "Vinte minutos até o fim do livro que não devia ter fim.",
+     "label": "Procurar a última página do registro",
+     "minutes": 20,
+     "next": "c5_pagina_final"
+    },
+    {
+     "label": "Voltar à vila e ao mar de vidro",
+     "minutes": 20,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_arquivo_nomes",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 20,
+   "onEnter": {
+    "codex": "arquivo-nomes",
+    "strain": 5
+   },
+   "scene": "nomes",
+   "text": "O salão sob o arquivo estava seco pela primeira vez: a água rasa do chão tinha virado uma lâmina de vidro fino sobre as pedras, refletindo as estantes sem fim. O registro gigante estava aberto sozinho, e as páginas viravam devagar, sem vento, como quem relê a própria história procurando um erro. Cada nome tinha uma data. As datas recentes eram todas a mesma: hoje, 3h33. A máquina estava contando — e o arquivo era a parte dela que sabia contar nomes."
+  },
+  {
+   "id": "c5_barco_vidro",
+   "location": "O barco de Silas",
+   "minutes": 20,
+   "next": "c5_silas",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "barco",
+   "text": "Você andou vinte minutos ao redor do barco pousado sobre o vidro. As escamas negras no casco, que antes cresciam para dentro da madeira como pálpebras, estavam fechadas e imóveis — dormindo, ou fingindo. Sob a superfície, o reflexo do barco tinha uma corda a mais, amarrada a algo que não existia acima. Você não puxou a corda. Algumas coisas, em Porto Cinzento, só estão esperando alguém puxar para acordar — e você já tinha problemas suficientes acordados."
+  },
+  {
+   "id": "c5_capela_submersa",
+   "location": "A capela submersa",
+   "minutes": 15,
+   "next": "c5_cidade",
+   "onEnter": {
+    "clue": "sino_submerso",
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "capela",
+   "text": "Na capela submersa, o sino menor — do tamanho de uma xícara — estava imóvel sobre o altar, e o silêncio dele era o mais alto da cidade. Você contou as velas acesas: três. Contou os bancos ocupados por silhuetas de costas: três fileiras. Contou as janelas com luz: três. A cidade inteira contava até três e recomeçava, esperando alguém contar o próximo número por ela. Você saiu de costas, sem virar, por respeito — e por medo de descobrir o que os moradores estavam olhando."
+  },
+  {
+   "id": "c5_carta_preparo",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "next": "c5_ines",
+   "onEnter": {
+    "items": [
+     "pagina_em_branco",
+     "tinta_mare",
+     "chave_arquivo",
+     "chave_caverna",
+     "chave_mecanismo"
+    ]
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês separou uma página em branco do registro, o tinteiro de maré e um molho de chaves que tilintavam como sinos pequenos: a do arquivo dos nomes, a da grade da caverna e uma terceira, de latão escuro, que você nunca tinha visto. “A do mecanismo, sob a lente. Tobias deixou comigo com instruções de só entregar quando o mar parasse.” Ela segurou sua mão um instante. “Escreva o que precisar, desça onde precisar. Mas volte antes das 3h33, {nome}. Seja lá o que isso signifique agora.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Entrar na casa de Tobias",
+     "minutes": 10,
+     "next": "c5_casa_sala"
+    },
+    {
+     "label": "Voltar à rua dos ecos",
+     "minutes": 10,
+     "next": "c5_rua_ecos"
+    }
+   ],
+   "id": "c5_casa_porta",
+   "location": "A casa de Tobias",
+   "minutes": 15,
+   "scene": "casa",
+   "text": "A porta da casa de Tobias tinha nomes riscados de dentro para fora, como sempre — mas agora havia um risco novo, fresco, ainda brilhando na madeira seca: o seu nome, {nome}, escrito de fora para dentro, na caligrafia tremida do seu tio. A maçaneta estava morna. A casa, que guardava nomes, tinha recebido um recado. Entrar, desta vez, não era invadir: era responder."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_leu_carta"
+     },
+     "hideIfFlag": "c5_leu_carta",
+     "hint": "Vinte minutos de leitura lenta. Ela foi escrita para quem segura o intervalo.",
+     "label": "Ler a última carta de Tobias inteira",
+     "minutes": 20,
+     "next": "c5_espelho_casa"
+    },
+    {
+     "label": "Sair da casa e voltar à cidade seca",
+     "minutes": 10,
+     "next": "c5_cidade"
+    }
+   ],
+   "id": "c5_casa_sala",
+   "location": "A casa de Tobias",
+   "minutes": 15,
+   "onEnter": {
+    "clue": "ultima_carta_tobias",
+    "codex": "tobias-intervalo",
+    "knowledge": 1,
+    "strain": 7
+   },
+   "scene": "casa",
+   "text": "A sala estava como Tobias a tinha deixado numa vida que não era a dele: mesa posta para duas pessoas, diário aberto, vela acesa sem consumir e o espelho coberto com um pano. No prato em frente ao seu lugar, uma carta dobrada com o seu nome. A letra era dele, a data era de amanhã e o papel estava seco — a primeira carta seca de Tobias em toda a história. “Se você está lendo isto”, começava, “eu já virei um minuto.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Vinte e cinco minutos elo a elo. O seu nome pode estar lá.",
+     "label": "Examinar as correntes e os nomes gravados",
+     "minutes": 25,
+     "next": "c5_correntes"
+    },
+    {
+     "hint": "Vinte minutos diante do reflexo. Não responda se ele chamar.",
+     "label": "Olhar o poço da lua",
+     "minutes": 20,
+     "next": "c5_poco"
+    },
+    {
+     "hint": "Vinte minutos de leitura antiga, à luz da lanterna.",
+     "label": "Ler as inscrições da escada de pedra",
+     "minutes": 20,
+     "next": "c5_inscricoes"
+    },
+    {
+     "hint": "Perigoso: o poço reflete quem dorme — e conta. (sono de 4h)",
+     "label": "Dormir na caverna, junto ao poço",
+     "minutes": 240,
+     "next": "c5_acorda_caverna",
+     "sleep": {
+      "hours": 4,
+      "place": "a caverna sob o farol",
+      "quality": "perigoso"
+     }
+    },
+    {
+     "label": "Subir de volta à vila",
+     "minutes": 20,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_caverna",
+   "location": "A caverna sob o farol",
+   "minutes": 25,
+   "onEnter": {
+    "clue": "correntes_caverna",
+    "codex": "caverna-farol",
+    "strain": 5
+   },
+   "scene": "caverna",
+   "text": "A grade de ferro cedeu com um gemido contido, e a escada de pedra desceu mais do que a falésia permitia. Embaixo, a caverna: correntes grossas como troncos prendendo a rocha, o barco velho acorrentado à margem e o poço de água imóvel onde a lua se refletia inteira — agora, com o mar parado lá fora, o poço e o oceano tinham a mesma cara. As correntes não gemiam mais. Seguravam. Seguravam bem demais."
+  },
+  {
+   "id": "c5_cera",
+   "location": "A capela e o sino parado",
+   "minutes": 8,
+   "next": "c5_hub",
+   "onEnter": {
+    "item": "cera_ouvidos",
+    "strain": -5
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "Anselmo tirou do bolso um pedaço de cera amolecida pelo calor da mão. “Quando o vidro chamar seu nome de um lugar vazio, ponha isto e não responda. Cinquenta anos, {nome}. Com o mar parado, ele chama de mais perto — de baixo dos seus pés.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Vinte minutos entre moradores que não se viram.",
+     "label": "Andar pela rua dos ecos",
+     "minutes": 20,
+     "next": "c5_rua_ecos"
+    },
+    {
+     "effects": {
+      "flag": "c5_visitou_capela"
+     },
+     "hideIfFlag": "c5_visitou_capela",
+     "hint": "O sino menor espera lá dentro. Ele cala quando algo escuta.",
+     "label": "Entrar na capela submersa",
+     "minutes": 15,
+     "next": "c5_capela_submersa"
+    },
+    {
+     "label": "Ir à casa de Tobias, na rua mais funda",
+     "minutes": 15,
+     "next": "c5_casa_porta"
+    },
+    {
+     "hint": "Improvisado: cama feita, cortinas fechadas, moradores na porta. (sono de 4h)",
+     "label": "Dormir numa casa vazia da cidade seca",
+     "minutes": 240,
+     "next": "c5_acorda_rua",
+     "sleep": {
+      "hours": 4,
+      "place": "a cidade submersa seca",
+      "quality": "improvisado"
+     }
+    },
+    {
+     "label": "Voltar sobre o vidro até a vila",
+     "minutes": 25,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_cidade",
+   "location": "A cidade submersa, seca",
+   "minutes": 25,
+   "onEnter": {
+    "codex": "cidade-submersa",
+    "strain": 5
+   },
+   "scene": "rua-final",
+   "text": "A cidade submersa estava seca sob o mar parado, como uma vila dentro de uma garrafa. As ruas de pedra molhada refletiam a lua, as casas tinham cortinas e luz nas janelas, e a capela de torre fina esperava no fim da rua mais funda. Desta vez, porém, havia moradores: silhuetas imóveis nas portas, de costas para você, de frente para o escuro entre as casas. Nenhuma se virou. O silêncio tinha a textura de uma respiração presa — a mesma do mar, aqui embaixo, em escala de gente."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_reuniu_vila"
+     },
+     "hideIfFlag": "c5_reuniu_vila",
+     "hint": "Trinta minutos. A vila lembra de quem conta — e de quem esconde.",
+     "label": "Reunir a vila e contar a verdade",
+     "minutes": 30,
+     "next": "c5_reuniao_vila"
+    },
+    {
+     "hint": "Quem vigia paga com sono.",
+     "label": "Preparar a vigília do silêncio",
+     "minutes": 20,
+     "next": "c5_preparo_vigilia",
+     "requiresClue": "mare_parada"
+    },
+    {
+     "hint": "Quem escreve paga com tinta. Requer a página em branco.",
+     "label": "Escrever a carta para o amanhã",
+     "minutes": 20,
+     "next": "c5_preparo_carta",
+     "requiresItem": "pagina_em_branco"
+    },
+    {
+     "hint": "Quem canta paga com a voz. Requer o canto invertido.",
+     "label": "Preparar o coro ao contrário",
+     "minutes": 20,
+     "next": "c5_preparo_coro",
+     "requiresClue": "canto_invertido"
+    },
+    {
+     "label": "Ainda não — investigar mais a vila",
+     "minutes": 15,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_convergencia",
+   "location": "A convergência das âncoras",
+   "minutes": 15,
+   "scene": "mare-parada",
+   "text": "Do alto do telhado do arquivo, Porto Cinzento inteiro cabia num desenho: o farol olhando para baixo, a cidade seca com luz nas janelas, o arquivo contando nomes, as correntes segurando o mar parado como vidro. Quatro âncoras, uma máquina, um minuto faltando — e Tobias segurando a porta entre 3h33 e 3h34 para a atenção não passar. Para atravessar para a última noite, alguma coisa precisava pesar o mesmo que um nome no lugar dele: uma vigília, uma carta ou um coro. Escolha acordado, {nome}."
+  },
+  {
+   "choices": [
+    {
+     "label": "Olhar o poço da lua",
+     "minutes": 20,
+     "next": "c5_poco"
+    },
+    {
+     "label": "Voltar à entrada da caverna",
+     "minutes": 5,
+     "next": "c5_caverna"
+    }
+   ],
+   "id": "c5_correntes",
+   "location": "A caverna sob o farol",
+   "minutes": 25,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "caverna",
+   "text": "Você andou vinte e cinco minutos ao longo das correntes e não chegou ao fim delas. Cada elo tinha um nome gravado — faroleiros, pescadores, uma parteira, três crianças que a vila fingia não lembrar. O elo de Tobias brilhava como novo. O seguinte, que um dia esteve em branco, agora tinha uma sombra de letras, como uma palavra sendo pensada por alguém longe: a máquina estava decidindo o próximo nome. Você tirou a mão do ferro devagar. Decisões da máquina, você tinha aprendido, preferem ser tomadas por quem está acordado."
+  },
+  {
+   "id": "c5_engrenagens",
+   "location": "O mecanismo do farol",
+   "minutes": 25,
+   "next": "c5_mecanismo",
+   "onEnter": {
+    "clue": "engrenagem_faltando",
+    "item": "engrenagem_sal",
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "mecanismo",
+   "text": "Você examinou as engrenagens por vinte e cinco minutos e encontrou o vazio: faltava uma peça do tamanho de um prato, e no lugar dela o sal tinha cristalizado em forma de dentes, girando no ritmo das outras, frágil e perfeito. Alguém tinha tirado a engrenagem para parar a máquina — ou a máquina a tinha cuspido para não terminar a piscada. Com cuidado de parteiro, você soltou a engrenagem de sal do eixo. Ela pesava quase nada e zumbia baixinho, como um sino pequeno. A peça que faltava, afinal, podia ser carregada na mochila."
+  },
+  {
+   "choices": [
+    {
+     "hint": "A chave de latão escuro que Inês guardava.",
+     "label": "Entrar na sala do mecanismo",
+     "minutes": 15,
+     "next": "c5_mecanismo",
+     "requiresItem": "chave_mecanismo"
+    },
+    {
+     "label": "Subir à sala da lente",
+     "minutes": 15,
+     "next": "c5_lente_parada"
+    },
+    {
+     "label": "Descer e voltar à vila",
+     "minutes": 20,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_escada",
+   "location": "A escada do farol",
+   "minutes": 20,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "mecanismo",
+   "text": "Você subiu contando os degraus, como os antigos ensinavam, e a conta não fechava: faltava um degrau entre o 33º e o 34º, um intervalo de pedra onde o pé pousava em silêncio e o coração batia fora do ritmo. As inscrições na parede mudavam quando ninguém olhava, mas a última era sempre a mesma, em caligrafias diferentes: “Quem segura o minuto não dorme. Quem dorme, entrega.” Você continuou subindo, acordado, contando até três e recomeçando."
+  },
+  {
+   "id": "c5_espelho_casa",
+   "location": "A casa de Tobias",
+   "minutes": 20,
+   "next": "c5_cidade",
+   "onEnter": {
+    "clue": "intervalo_333",
+    "codex": "intervalo",
+    "knowledge": 2,
+    "strain": 8
+   },
+   "scene": "casa",
+   "speaker": "A última carta de Tobias",
+   "text": "“Entre 3h33 e 3h34 há um minuto que não pertence a relógio nenhum, e eu fiquei segurando esse minuto aberto, como quem segura uma porta contra o vento. Não me tire daqui sem pôr outra coisa no lugar: uma vigília, uma carta, um coro — qualquer coisa que pese o mesmo que um nome. E, aconteça o que acontecer, escolha acordado.” Você dobrou a carta com cuidado. Atrás do pano, o espelho refletia a sala com um instante de atraso — e, no reflexo, Tobias ainda estava sentado à mesa, esperando você terminar de ler."
+  },
+  {
+   "choices": [
+    {
+     "label": "Subir a escada contando os degraus",
+     "minutes": 20,
+     "next": "c5_escada"
+    },
+    {
+     "hint": "Improvisado: pedra fria e a luz fixa sobre você. (sono de 4h)",
+     "label": "Dormir na escada do farol",
+     "minutes": 240,
+     "next": "c5_acorda_farol",
+     "sleep": {
+      "hours": 4,
+      "place": "a escada do farol",
+      "quality": "improvisado"
+     }
+    },
+    {
+     "label": "Voltar à vila e ao mar de vidro",
+     "minutes": 25,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_farol",
+   "location": "Farol de Pedra Negra",
+   "minutes": 25,
+   "scene": "farol",
+   "text": "A trilha de pedra negra subia sobre o mar parado, e o farol parecia uma ilha com luz sobre um deserto de vidro. A luz não girava mais para a vila nem para o mar: apontava para baixo, fixa, para o próprio reflexo na superfície, como um olho olhando a própria pálpebra por dentro. A porta de ferro estava entreaberta. Como sempre, ninguém admitia ter aberto. Lá dentro, algo contava engrenagens em voz baixa."
+  },
+  {
+   "id": "c5_final_carta1",
+   "location": "A carta para o amanhã",
+   "minutes": 40,
+   "next": "c5_final_carta2",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "arquivo",
+   "text": "Você escreveu durante quarenta minutos, com a tinta de maré, uma carta datada de amanhã para quem estivesse segurando o intervalo: contou as quatro âncoras, o mar de vidro, a vila de pé sobre o reflexo e Lívia perguntando do jantar. Selou com cera, sem nome no envelope — o endereço era o minuto faltando. Inês guardou a carta no registro, entre as páginas, onde as cartas de Tobias sempre apareciam. “Agora ela já chegou”, disse ela. “Só falta o amanhã confirmar.”"
+  },
+  {
+   "ending": {
+    "id": "carta-para-o-amanha",
+    "subtitle": "Você pagou com tinta. O amanhã foi avisado.",
+    "title": "Desfecho do Capítulo V — A Carta para o Amanhã"
+   },
+   "id": "c5_final_carta2",
+   "location": "Porto Cinzento, antes da última noite",
+   "minutes": 15,
+   "scene": "mare-parada",
+   "text": "Naquela noite, o mar continuava parado, mas os relógios da vila pararam de andar de costas: marcavam 3h33 e esperavam, como quem recebeu um recado e está pensando na resposta. A carta pesava no registro o mesmo que um nome, e Tobias, segurando o minuto, tinha finalmente companhia em forma de papel. A última noite vinha aí, {nome} — a do céu de olhos e do quarto toque. Mas agora o amanhã tinha sido avisado. E avisos, em Porto Cinzento, são uma forma de âncora."
+  },
+  {
+   "id": "c5_final_coro1",
+   "location": "O coro ao contrário",
+   "minutes": 60,
+   "next": "c5_final_coro2",
+   "onEnter": {
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    },
+    "strain": 8
+   },
+   "scene": "rua-final",
+   "text": "Vocês cantaram durante uma hora, de frente para a vila, cada verso invertido lembrando à maré o caminho de volta. A superfície de vidro vibrou como uma corda de sino; os moradores nas portas, de costas, balançaram no ritmo; e no verso final, o mar parado fez um som único e imenso — não de onda, mas de respiração sendo finalmente solta um centímetro. Marta chorou sem fazer barulho. “Dois séculos cantando de costas”, disse ela. “Era só virar.” A sua voz, quando você tentou falar, saiu um instante atrasada. O preço tinha sido cobrado."
+  },
+  {
+   "ending": {
+    "id": "coro-ao-contrario",
+    "subtitle": "Você pagou com a voz. A vila aprendeu a virar de frente.",
+    "title": "Desfecho do Capítulo V — O Coro ao Contrário"
+   },
+   "id": "c5_final_coro2",
+   "location": "Porto Cinzento, antes da última noite",
+   "minutes": 15,
+   "scene": "mare-parada",
+   "text": "Naquela noite, o mar continuava parado, mas o vidro tinha uma rachadura fina em forma de verso, do farol à rua mais funda, e por ela escapava um som baixinho de água lembrando de andar. O coro tinha pesado o mesmo que um nome, e Tobias, segurando o minuto, já não segurava sozinho: uma vila inteira cantava do outro lado da porta. A última noite vinha aí, {nome} — a do céu de olhos e do quarto toque. Mas agora a vila sabia virar de frente. E quem vira de frente, às vezes, faz o abismo piscar primeiro."
+  },
+  {
+   "id": "c5_final_vigia1",
+   "location": "A vigília da maré parada",
+   "minutes": 150,
+   "next": "c5_final_vigia2",
+   "onEnter": {
+    "fatigue": 20,
+    "strain": 8
+   },
+   "scene": "mecanismo",
+   "text": "Você vigiou durante duas horas e meia, contando até três e recomeçando, enquanto o mar de vidro refletia uma lua que não andava e os relógios da vila desciam de costas em direção a um minuto que faltava. Perto do fim, o silêncio mudou de textura: era Tobias, do outro lado da porta, soltando o peso um instante para você sentir o tamanho dele. Você não dormiu. Não respondeu quando o vidro chamou seu nome com a voz de Lívia, nem quando chamou com a sua. Segurou. E a porta, pela primeira vez em dois séculos, rangeu para o lado certo."
+  },
+  {
+   "ending": {
+    "id": "vigia-da-mare-parada",
+    "subtitle": "Você pagou com sono. Agora há duas mãos segurando o minuto.",
+    "title": "Desfecho do Capítulo V — O Vigia da Maré Parada"
+   },
+   "id": "c5_final_vigia2",
+   "location": "Porto Cinzento, antes da última noite",
+   "minutes": 15,
+   "scene": "mare-parada",
+   "text": "Ao fim da vigília, o mar continuava parado — mas a respiração presa tinha mudado de dono, e a vila dormiu uma noite inteira sem sussurros, como quem finalmente pode. Você ficou acordado até o céu clarear sobre o vidro, com a certeza de que a última noite vinha aí: a noite em que a atenção olharia de frente e o sino contaria até quatro. Tobias ainda segurava o minuto, {nome}. Mas agora havia duas mãos na porta — e uma delas era a sua."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Tábuas que não preveem nada e uma teoria com quatro âncoras.",
+     "label": "Falar com Inês no arquivo",
+     "minutes": 10,
+     "next": "c5_ines",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Inês fechou o arquivo por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "O barco dele está pousado sobre o mar como sobre uma mesa.",
+     "label": "Ir ao cais falar com Silas e Lívia",
+     "minutes": 12,
+     "next": "c5_silas"
+    },
+    {
+     "hint": "Café, sal, relógios parados e a cama mais segura da vila.",
+     "label": "Ir à pensão da Dona Odete",
+     "minutes": 12,
+     "next": "c5_odete",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Dona Odete já trancou a pensão por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Cinco minutos na capela. O sino não toca — e isso é o problema.",
+     "label": "Conversar com Anselmo sobre o clima",
+     "minutes": 5,
+     "next": "c5_anselmo",
+     "requiresHour": {
+      "from": 5,
+      "reason": "Anselmo já recolheu o sino por hoje (volta às 05:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Ela só aparece quando a luz cai. Agora, sobre o vidro.",
+     "label": "Procurar Marta na Rua das Redes",
+     "minutes": 15,
+     "next": "c5_marta",
+     "requiresHour": {
+      "from": 18,
+      "reason": "Marta só aparece na Rua das Redes depois das 18:00.",
+      "to": 5
+     }
+    },
+    {
+     "hint": "Vinte minutos sobre a superfície. Não olhe para baixo por muito tempo.",
+     "label": "Caminhar sobre o mar de vidro",
+     "minutes": 20,
+     "next": "c5_praia_vidro"
+    },
+    {
+     "hint": "As ruas apareceram de novo — desta vez, com moradores.",
+     "label": "Descer à cidade submersa, agora seca",
+     "minutes": 25,
+     "next": "c5_cidade"
+    },
+    {
+     "hint": "O registro está escrevendo sozinho. De novo.",
+     "label": "Descer ao Arquivo dos Nomes",
+     "minutes": 20,
+     "next": "c5_arquivo_nomes",
+     "requiresItem": "chave_arquivo"
+    },
+    {
+     "hint": "Trinta minutos de pedra negra. A luz aponta para baixo.",
+     "label": "Subir ao farol e ao mecanismo",
+     "minutes": 30,
+     "next": "c5_farol"
+    },
+    {
+     "hint": "As correntes e o poço da lua, sob o mar parado.",
+     "label": "Descer à caverna sob o farol",
+     "minutes": 25,
+     "next": "c5_caverna",
+     "requiresItem": "chave_caverna"
+    },
+    {
+     "hint": "Quatro âncoras, três caminhos. Escolha acordado.",
+     "label": "Reunir o que você sabe e decidir",
+     "minutes": 15,
+     "next": "c5_convergencia"
+    },
+    {
+     "hint": "Passar o tempo acordado sobre o vidro. A vigília cobra: cansaço, dívida de sono e, depois de dias, a própria mente.",
+     "label": "Ficar de vigília por três horas",
+     "minutes": 180,
+     "next": "c5_hub"
+    },
+    {
+     "hint": "Perigoso: o reflexo dorme com você — e acorda antes. (sono de 4h)",
+     "label": "Dormir sobre o mar de vidro",
+     "minutes": 240,
+     "next": "c5_acorda_vidro",
+     "sleep": {
+      "hours": 4,
+      "place": "o mar de vidro",
+      "quality": "perigoso"
+     }
+    }
+   ],
+   "id": "c5_hub",
+   "location": "Porto Cinzento e o mar de vidro",
+   "minutes": 15,
+   "scene": "mare-parada",
+   "text": "A vila andava sobre o próprio reflexo. Crianças testavam o mar parado com a ponta do pé; os velhos fingiam não olhar; os relógios de todas as casas marcavam 3h33, com os ponteiros dos segundos descendo de costas. Inês tinha uma teoria, Silas tinha um barco que não boiava mais, Odete tinha café e um caderninho, Anselmo contava um sino que não tocava e Marta, como sempre, esperava a luz cair. Em algum lugar entre o farol, a cidade seca, o arquivo e as correntes estava a resposta — e cada caminho custava minutos que o mar parado, paciente, contava com você."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_leu_tabuas"
+     },
+     "hideIfFlag": "c5_leu_tabuas",
+     "hint": "Vinte minutos de números que terminam todos em 3h33.",
+     "label": "Ler as tábuas da maré parada",
+     "minutes": 20,
+     "next": "c5_tabuas_paradas"
+    },
+    {
+     "effects": {
+      "flag": "c5_ouviu_ancoras"
+     },
+     "hideIfFlag": "c5_ouviu_ancoras",
+     "hint": "Vinte e cinco minutos. A vila inteira, de repente, faz sentido.",
+     "label": "Ouvir a teoria das quatro âncoras",
+     "minutes": 25,
+     "next": "c5_quatro_ancoras"
+    },
+    {
+     "effects": {
+      "flag": "c5_pegou_preparo"
+     },
+     "hideIfFlag": "c5_pegou_preparo",
+     "hint": "Para escrever, descer e abrir o que precisa ser aberto.",
+     "label": "Pedir página, tinta e as chaves que faltam",
+     "minutes": 10,
+     "next": "c5_carta_preparo"
+    },
+    {
+     "label": "Voltar à vila e ao mar de vidro",
+     "minutes": 8,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_ines",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês tinha coberto a mesa com tábuas de maré de dois séculos, todas inúteis: nenhuma previa um mar que para. “Tábuas medem movimento, {nome}. Isto não é movimento.” Ela virou uma folha em branco e desenhou quatro pontos ligados por linhas: farol, cidade, arquivo, correntes. “E se nunca foram quatro coisas? E se a vila inteira é uma máquina só — e a maré parou porque a máquina está esperando uma peça?”",
+   "variants": [
+    {
+     "flag": "cap3_arquivista-dos-nomes",
+     "text": "Inês, aposentada e de botas, tinha coberto a mesa do arquivo com tábuas de dois séculos. “Você guarda os nomes agora, arquivista. Eu guardo as perguntas.” Ela desenhou quatro pontos ligados por linhas: farol, cidade, arquivo, correntes. “E se nunca foram quatro coisas, {nome}? E se a vila é uma máquina só — e o mar parou porque falta uma peça?”"
+    },
+    {
+     "flag": "mem_prometeu_ines",
+     "text": "“Você prometeu não ler os nomes em voz alta e cumpriu — o arquivo anotou, e eu também.” Inês cobriu a mesa com tábuas inúteis e desenhou quatro pontos ligados por linhas: farol, cidade, arquivo, correntes. “Tábuas medem movimento, {nome}. Um mar parado é outra coisa. E se a vila inteira é uma máquina só, esperando uma peça?”"
+    },
+    {
+     "flag": "mem_quebrou_promessa",
+     "text": "Inês não levantou a cabeça das tábuas. “Você leu os nomes em voz alta uma vez, {nome}. O arquivo registrou. Eu também.” Depois, mais baixo, desenhou quatro pontos ligados por linhas: farol, cidade, arquivo, correntes. “Mas o mar parou para todos, inclusive para quem quebra promessas. E se a vila é uma máquina só — e está esperando uma peça?”"
+    }
+   ]
+  },
+  {
+   "id": "c5_inicio",
+   "location": "Capítulo V — A Maré Parada",
+   "minutes": 25,
+   "next": "c5_hub",
+   "onEnter": {
+    "achievement": "mare-parada",
+    "clue": "mare_parada",
+    "codex": "mare-parada",
+    "strain": 5
+   },
+   "scene": "mare-parada",
+   "text": "Três dias depois da maré alta, o mar parou. Você acordou antes do amanhecer com um silêncio errado na janela: nenhuma onda, nenhum casco batendo no cais, nenhuma gaivota. Lá fora, a baía era uma lâmina de vidro escuro refletindo a lua inteira, os barcos imóveis sobre a superfície e as ondas presas no meio do gesto, como tentáculos de pedra. Porto Cinzento inteiro estava na rua, de roupa de dormir, olhando. Ninguém dizia nada. O mar segurava a respiração, {nome} — e a vila, sem perceber, segurava junto.",
+   "variants": [
+    {
+     "flag": "cap4_mare-contida",
+     "text": "Três dias depois de você selar a caverna e conter a maré nas correntes, o mar parou. Nenhuma onda, nenhum casco no cais: a baía era uma lâmina de vidro escuro refletindo a lua, os barcos imóveis, as ondas presas no meio do gesto. As correntes que você selou com sal seguravam bem demais, {nome} — seguravam a maré inteira, e agora ela não subia nem descia. Porto Cinzento estava na rua, de roupa de dormir, olhando o próprio reflexo no mar. Ninguém dizia nada."
+    },
+    {
+     "flag": "cap4_travessia-da-mare",
+     "text": "Você tinha atravessado a maré alta de barco e visto Porto Cinzento secar atrás de vocês. Três dias depois, na volta, o mar parou debaixo do casco: nenhuma onda, nenhum vento, a baía uma lâmina de vidro escuro refletindo a lua inteira. Silas baixou o remo devagar, como quem não quer acordar ninguém. “Ela não baixou atrás da gente, {nome}”, disse ele. “Ela só parou de fingir que se movia.” Lívia, na proa, contou as ondas congeladas até três. E parou."
+    },
+    {
+     "flag": "cap4_ancora-de-porto-cinzento",
+     "text": "Como âncora de Porto Cinzento, você sentiu primeiro: o seu nome, entre os elos das correntes, começou a pesar diferente — como uma corda que de repente não tem nada do outro lado. Três dias depois da maré alta, o mar parou: baía de vidro escuro, barcos imóveis, ondas presas no meio do gesto e a lua refletida inteira, sem tremer. Você desceu do farol com a lanterna e encontrou a vila na rua, de roupa de dormir, olhando para você como quem espera a âncora explicar o mar, {nome}."
+    }
+   ]
+  },
+  {
+   "id": "c5_inscricoes",
+   "location": "A caverna sob o farol",
+   "minutes": 20,
+   "next": "c5_caverna",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "caverna",
+   "speaker": "Inscrições da escada",
+   "text": "As inscrições mudavam quando ninguém olhava, mas a última era sempre a mesma, em caligrafias diferentes: “Quem vigia paga com sono. Quem escreve paga com tinta. Quem canta paga com a voz. Ninguém paga dormindo.” Você leu duas vezes, para ter certeza de que tinha entendido o preço de cada verbo. Eram os três caminhos da maré parada, gravados por quem já tinha escolhido um deles — e não estava mais aqui para contar qual."
+  },
+  {
+   "choices": [
+    {
+     "label": "Descer ao mecanismo",
+     "minutes": 15,
+     "next": "c5_mecanismo",
+     "requiresItem": "chave_mecanismo"
+    },
+    {
+     "label": "Descer e voltar à vila",
+     "minutes": 25,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_lente_parada",
+   "location": "A sala da lente",
+   "minutes": 15,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "lente",
+   "text": "Diante da lente, a vila sobre o vidro era um desenho em nanquim: telhados, canais secos, a cidade submersa com luz nas janelas e o mar refletindo a lua sem tremer. A luz apontava para baixo, para o reflexo, e você entendeu o concurso inteiro de uma vez: a atenção olhava a costa; a costa tinha construído um olho para olhar de volta; e agora os dois olhos estavam abertos, imóveis, esperando o outro piscar. Você desviou os seus a tempo, como Tobias ensinou. Alguém precisava piscar pela vila — ou ensinar a vila a piscar junta."
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "mem_guardou_eco_livia",
+     "hint": "Para a maré não ficar com a voz dela. Dez minutos de cuidado.",
+     "label": "Guardar o eco da voz dela num frasco",
+     "minutes": 10,
+     "next": "c5_livia_eco"
+    },
+    {
+     "label": "Voltar a falar com Silas",
+     "minutes": 5,
+     "next": "c5_silas"
+    }
+   ],
+   "id": "c5_livia",
+   "location": "Sobre o mar de vidro",
+   "minutes": 10,
+   "scene": "porto",
+   "speaker": "Lívia, a filha do pescador",
+   "text": "Lívia andava sobre o mar parado chamando o próprio nome e escutando o eco voltar um instante atrasado, como se a superfície precisasse pensar antes de responder. “Ele devolve minha voz, {nome}, mas devolve errado — mais velha.” Ela falava de Tobias no presente, como sempre. “O tio Tobias também está aí embaixo, esperando? Se estiver, a gente devia chamar. Ele sempre respondeu.”",
+   "variants": [
+    {
+     "flag": "mem_prometeu_livia",
+     "text": "Lívia andava sobre o mar parado chamando o próprio nome e escutando o eco voltar atrasado, mais velho. “Você prometeu que ninguém ficava para trás, {nome}. Eu guardei a promessa.” Ela apontou a superfície de vidro. “Se o tio Tobias está aí embaixo esperando, a gente chama ele também. Promessa é promessa — ninguém fica para trás.”"
+    }
+   ]
+  },
+  {
+   "id": "c5_livia_eco",
+   "location": "Sobre o mar de vidro",
+   "minutes": 10,
+   "next": "c5_silas",
+   "onEnter": {
+    "flag": "mem_guardou_eco_livia",
+    "item": "frasco_eco",
+    "reputation": {
+     "amount": 1,
+     "faction": "pescadores"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Lívia, a filha do pescador",
+   "text": "Você pediu que Lívia dissesse o próprio nome uma última vez, bem perto da boca de um frasco vazio, e tampou o vidro no instante em que o eco voltava. Dentro, algo pequeno e luminoso girava devagar, repetindo a sílaba sem som. “Guarda bem”, disse ela, séria como uma adulta. “Se a maré chamar com a minha voz, você já sabe: não sou eu.” Silas, do barco, fingiu não ouvir — mas apertou o nó da rede com um cuidado novo."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_marta_contou"
+     },
+     "hideIfFlag": "c5_marta_contou",
+     "hint": "Vinte e cinco minutos de versos invertidos sobre o vidro.",
+     "label": "Aprender o coro ao contrário",
+     "minutes": 25,
+     "next": "c5_marta_canto_contrario"
+    },
+    {
+     "hideIfFlag": "c5_marta_presente",
+     "hint": "O culto considera isso um acordo. Como sempre.",
+     "label": "Aceitar vela e sal de Marta",
+     "minutes": 10,
+     "next": "c5_marta_presente"
+    },
+    {
+     "label": "Voltar à vila e ao mar de vidro",
+     "minutes": 12,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_marta",
+   "location": "Rua das Redes, sobre o vidro",
+   "minutes": 15,
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta esperava de pé sobre o mar parado na Rua das Redes, xale preto e pés descalços sobre o vidro, como quem está em casa. “{nome}. O culto canta de costas para a vila há dois séculos, e agora a vila inteira está de costas para o mar, fingindo que ele não parou.” Ela sorriu. “A pergunta continua a mesma, só mudou de roupa: você vigia, escreve ou canta? E cada resposta custa minutos.”",
+   "variants": [
+    {
+     "flag": "mem_cantou_culto",
+     "text": "Marta esperava de pé sobre o mar parado e assentiu ao ver você, como quem reconhece uma voz do coro. “Você cantou com a gente, {nome}. Agora o mar parou no meio da música — talvez esteja esperando o próximo verso.” Ela apontou o vidro sob os pés descalços. “Vigiar, escrever ou cantar ao contrário. O culto pode ensinar o resto.”"
+    },
+    {
+     "flag": "mem_aceitou_amuleto",
+     "text": "Marta esperava de pé sobre o mar parado, xale preto e pés descalços sobre o vidro. “Você aceitou o amuleto uma vez, {nome}. O culto considera isso um acordo — e acordos valem também sobre o vidro.” Ela sorriu. “Vigiar, escrever ou cantar ao contrário. Posso ensinar o que falta.”"
+    },
+    {
+     "flag": "mem_recusou_marta",
+     "text": "Marta esperava de pé sobre o mar parado e mediu você com os olhos. “Você recusou meu presente uma vez, {nome}. Eu lembro. O mar também.” Sob os pés descalços dela, o vidro refletia estrelas erradas. “Mas ele parou para todos. Vigiar, escrever ou cantar — até quem recusa precisa escolher.”"
+    }
+   ]
+  },
+  {
+   "id": "c5_marta_canto_contrario",
+   "location": "Rua das Redes, sobre o vidro",
+   "minutes": 25,
+   "next": "c5_marta",
+   "onEnter": {
+    "clue": "canto_invertido",
+    "knowledge": 1,
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta ensinou o coro ao contrário durante vinte e cinco minutos, de frente para a vila — o que nenhum culto fazia há dois séculos. Cada verso, invertido, deixava de chamar a maré e passava a lembrar-lhe o caminho de volta; cantados juntos sobre o vidro, os versos faziam a superfície vibrar como uma corda de sino. “Cante para as âncoras, se for cantar”, disse ela. “E nunca cante dormindo, {nome}. O mar parado escuta melhor que o mar andando.”"
+  },
+  {
+   "id": "c5_marta_presente",
+   "location": "Rua das Redes, sobre o vidro",
+   "minutes": 10,
+   "next": "c5_hub",
+   "onEnter": {
+    "flag": "c5_marta_presente",
+    "items": [
+     "vela",
+     "sal_grosso"
+    ],
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta colocou em suas mãos uma vela de sebo e um punhado de sal grosso, frios como gelo. “Vela para vigiar o silêncio. Sal para as âncoras.” Depois andou sobre o mar parado até uma casa sem número e fechou a janela duas vezes, de costas para a vila, de frente para o escuro — como sempre."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_viu_engrenagens"
+     },
+     "hideIfFlag": "c5_viu_engrenagens",
+     "hint": "Vinte e cinco minutos de ferro, sal e silêncio.",
+     "label": "Examinar as engrenagens e a peça que falta",
+     "minutes": 25,
+     "next": "c5_engrenagens"
+    },
+    {
+     "label": "Subir à sala da lente",
+     "minutes": 15,
+     "next": "c5_lente_parada"
+    },
+    {
+     "label": "Descer e voltar à vila",
+     "minutes": 25,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_mecanismo",
+   "location": "O mecanismo do farol",
+   "minutes": 20,
+   "onEnter": {
+    "codex": "mecanismo-farol",
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "mecanismo",
+   "text": "A chave de latão escuro girou sem resistência, como se a fechadura estivesse esperando há décadas por exatamente essa mão. Dentro, engrenagens do tamanho de rodas de carroça giravam devagar, ligadas por cabos às correntes da caverna e, por um fio que subia pela parede, ao sino da capela. A lente, você entendeu, era só a parte visível: a máquina inteira — farol, cidade, arquivo, correntes — respirava aqui, num ritmo de três tempos e uma pausa. E na pausa, faltava uma peça."
+  },
+  {
+   "id": "c5_nome_lua",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 15,
+   "next": "c5_arquivo_nomes",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "nomes",
+   "text": "Você estudou a página da lua por quinze minutos, sem tocar a tinta. O espaço em branco tinha exatamente o tamanho de um nome humano — nem maior, nem menor. A máquina das quatro âncoras tinha sido construída para fazer a atenção piscar; mas alguém, em alguma geração, tinha deixado esta página como uma saída de emergência: um nome no lugar da lua, uma carta no lugar de um nome, um coro no lugar de uma carta. Trocas. A vila inteira, você entendeu, era uma economia de trocas contra o abismo — e a conta estava vencendo às 3h33."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_viu_relogios"
+     },
+     "hideIfFlag": "c5_viu_relogios",
+     "hint": "Quinze minutos de ponteiros andando de costas.",
+     "label": "Examinar os relógios parados às 3h33",
+     "minutes": 15,
+     "next": "c5_relogios"
+    },
+    {
+     "hideIfFlag": "c5_odete_presente",
+     "hint": "Quinze minutos de conversa e preparo. Ela não cobra.",
+     "label": "Aceitar café e sal grosso para a noite",
+     "minutes": 15,
+     "next": "c5_odete_presente"
+    },
+    {
+     "hint": "Cama, sal na soleira e Odete de vigia. (sono de 7h)",
+     "label": "Dormir na pensão em segurança",
+     "minutes": 420,
+     "next": "c5_acorda_pensao",
+     "sleep": {
+      "hours": 7,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "label": "Voltar à vila e ao mar de vidro",
+     "minutes": 12,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_odete",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Odete recebia hóspedes na porta da pensão com o caderninho numa mão e uma xícara na outra, enquanto todos os relógios da casa marcavam 3h33 atrás dela. “O mar parou, {nome}, mas a pensão não. Café? Sal? Cama?” A linha de sal na soleira estava refeita e grossa. “Quem dorme sob meu teto acorda com o nome no lugar. É o que eu posso garantir. O resto, a maré decide.”",
+   "variants": [
+    {
+     "flag": "mem_mentiu_odete",
+     "text": "Odete recebia hóspedes na porta da pensão, caderninho na mão e todos os relógios marcando 3h33 atrás dela. “Não precisa inventar motivo desta vez, {nome}. O caderninho lembra da mentira — e de que você voltou.” A linha de sal estava refeita na soleira. “Café? Sal? Cama? O mar parou, mas a pensão não.”"
+    },
+    {
+     "flag": "mem_confessou_odete",
+     "text": "Odete recebia hóspedes na porta da pensão e sorriu ao ver você, com todos os relógios marcando 3h33 atrás dela. “Você confessou uma vez, {nome}. Gente que confessa dorme sob meu teto — mesmo com o mar parado lá fora.” A linha de sal estava refeita e grossa na soleira. “Café? Sal? Cama?”"
+    }
+   ]
+  },
+  {
+   "id": "c5_odete_presente",
+   "location": "Pensão da Dona Odete",
+   "minutes": 15,
+   "next": "c5_odete",
+   "onEnter": {
+    "flag": "c5_odete_presente",
+    "items": [
+     "cafe",
+     "sal_grosso"
+    ]
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Odete embrulhou sal grosso num pano e encheu uma garrafa de café forte, como tinha feito na maré alta. “Sal para as âncoras, café para não dormir na hora errada.” Ela olhou o mar de vidro pela janela. “Seu tio tomava o mesmo café, {nome}. Na última noite, tomou duas garrafas e mesmo assim o relógio parou. Não seja igual a ele em tudo. Volte para tomar a segunda aqui.”"
+  },
+  {
+   "id": "c5_ouvir_vidro",
+   "location": "Sobre o mar de vidro",
+   "minutes": 15,
+   "next": "c5_praia_vidro",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 7
+   },
+   "scene": "mare-parada",
+   "text": "Você deitou a orelha na superfície fria e escutou por quinze minutos. Não havia silêncio: havia um som imenso contido, o ranger de correntes, um sino contando até três e recomeçando, nomes sendo lidos numa sala sem fim — tudo esticado e preso sob o vidro, como uma orquestra atrás de uma porta. E, no meio, uma voz contando os minutos que faltavam. Você levantou a cabeça antes de ela chegar ao seu nome. Algumas contagens, em Porto Cinzento, não se escuta até o fim."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_estudou_lua"
+     },
+     "hideIfFlag": "c5_estudou_lua",
+     "label": "Estudar a página da lua com calma",
+     "minutes": 15,
+     "next": "c5_nome_lua"
+    },
+    {
+     "label": "Voltar ao salão do arquivo",
+     "minutes": 5,
+     "next": "c5_arquivo_nomes"
+    }
+   ],
+   "id": "c5_pagina_final",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "nome_da_lua",
+    "knowledge": 1,
+    "strain": 7
+   },
+   "scene": "nomes",
+   "text": "A última página do registro não tinha nome de pessoa: tinha uma página para a lua, com uma data — hoje, 3h33 — e um espaço em branco onde o nome devia estar. A maré chama pessoas pelo nome; a lua, ela chama pelo reflexo, e o mar de vidro era o maior reflexo que a vila já tinha oferecido. Escrever um nome ali seria dar à maré um endereço novo. Deixar em branco, talvez, fosse a última coisa que a máquina precisava: uma página que ninguém preenche, segurando o minuto aberto pelo avesso."
+  },
+  {
+   "id": "c5_pegadas",
+   "location": "Sobre o mar de vidro",
+   "minutes": 20,
+   "next": "c5_praia_vidro",
+   "onEnter": {
+    "clue": "pegadas_vidro",
+    "knowledge": 1,
+    "strain": 7
+   },
+   "scene": "praia",
+   "text": "As pegadas eram descalças, fundas demais e iam da cidade submersa até a base do farol, em linha reta sobre o vidro. Você as seguiu por vinte minutos — e notou, com o estômago virando, que sob a superfície havia outro par de pegadas andando no sentido contrário, por baixo, passo a passo com as suas, como um reflexo que tivesse decidido andar por conta própria. No fim da linha, as pegadas de cima paravam. As de baixo continuavam sozinhas, em direção à vila. Você voltou sem correr. Correr, sobre o vidro, parecia um convite."
+  },
+  {
+   "choices": [
+    {
+     "label": "Examinar as correntes",
+     "minutes": 25,
+     "next": "c5_correntes"
+    },
+    {
+     "label": "Voltar à entrada da caverna",
+     "minutes": 5,
+     "next": "c5_caverna"
+    }
+   ],
+   "id": "c5_poco",
+   "location": "A caverna sob o farol",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "lua_no_poco",
+    "item": "garrafa_mare",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "caverna",
+   "text": "No poço, a lua se refletia inteira e calma, e o reflexo mostrava a maré como ela era: baixa, distante, apenas mar. Com o oceano parado lá fora, o poço era o único lugar onde a água ainda lembrava de se mover — tremia no ritmo contrário, uma lembrança engarrafada de quando o mar era só mar. Você encheu uma garrafa devagar, sem tocar o reflexo com os dedos. Quem guarda a lembrança do mar, guarda uma das âncoras. Era o que Tobias diria, se não estivesse ocupado segurando um minuto."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c5_seguiu_pegadas"
+     },
+     "hideIfFlag": "c5_seguiu_pegadas",
+     "hint": "Vinte minutos de pegadas — e outras, por baixo, acompanhando.",
+     "label": "Seguir as pegadas sobre o vidro",
+     "minutes": 20,
+     "next": "c5_pegadas"
+    },
+    {
+     "effects": {
+      "flag": "c5_ouviu_vidro"
+     },
+     "hideIfFlag": "c5_ouviu_vidro",
+     "hint": "Quinze minutos escutando o que o mar está segurando.",
+     "label": "Deitar a orelha no vidro e escutar",
+     "minutes": 15,
+     "next": "c5_ouvir_vidro"
+    },
+    {
+     "label": "Ir à cidade submersa, agora seca",
+     "minutes": 20,
+     "next": "c5_cidade"
+    },
+    {
+     "label": "Voltar à vila",
+     "minutes": 15,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_praia_vidro",
+   "location": "Sobre o mar de vidro",
+   "minutes": 20,
+   "scene": "mare-parada",
+   "text": "Você andou vinte minutos sobre o mar parado, e cada passo fazia um som limpo e errado, como pisar num lago congelado em pleno verão. Sob a superfície, a água continuava escura e profunda — o vidro era só uma pele, uma respiração presa entre você e o fundo. Peixes imóveis olhavam para cima sem piscar. Ao longe, a cidade submersa seca esperava com as janelas acesas, e o farol apontava a luz para baixo, para o reflexo, como quem relê uma página que não quer virar."
+  },
+  {
+   "id": "c5_prateleiras",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 25,
+   "next": "c5_arquivo_nomes",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "nomes",
+   "text": "Você andou vinte e cinco minutos entre prateleiras que a lanterna não alcançava o fim. Os nomes recentes estavam escritos em caligrafias diferentes, mas as datas convergiam todas para o mesmo ponto, como rios para um lago: hoje, 3h33. Numa prateleira baixa, um volume fino com o nome da vila na lombada — Porto Cinzento, inteiro, catalogado como uma pessoa. Você não abriu. Alguns livros, aqui, se leem sozinhos à noite, e você não queria ser lido de volta."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "removeItem": "pagina_em_branco"
+     },
+     "hint": "Quarenta minutos de escrita. Quem escreve paga com tinta.",
+     "label": "Escrever e selar a carta para o amanhã",
+     "minutes": 40,
+     "next": "c5_final_carta1"
+    },
+    {
+     "label": "Voltar e escolher outro caminho",
+     "minutes": 10,
+     "next": "c5_convergencia"
+    }
+   ],
+   "id": "c5_preparo_carta",
+   "location": "A preparação da carta",
+   "minutes": 20,
+   "scene": "arquivo",
+   "text": "Você sentou à mesa do arquivo com a página em branco do registro e o tinteiro de maré, e preparou a carta como Inês ensinou: data de amanhã, letra firme, nenhum nome dito em voz alta. Uma carta pesa o mesmo que um nome, Tobias tinha escrito — porque quem escreve se põe no papel no lugar de quem lê. Lá fora, o mar de vidro refletia a lua sem tremer, esperando o envelope. A tinta, na ponta da pena, tremia no ritmo contrário ao das correntes."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "mem_cantou_ao_contrario"
+     },
+     "hint": "Uma hora de canto sobre o vidro. Quem canta paga com a voz.",
+     "label": "Cantar o coro ao contrário",
+     "minutes": 60,
+     "next": "c5_final_coro1"
+    },
+    {
+     "label": "Voltar e escolher outro caminho",
+     "minutes": 10,
+     "next": "c5_convergencia"
+    }
+   ],
+   "id": "c5_preparo_coro",
+   "location": "A preparação do coro",
+   "minutes": 20,
+   "scene": "rua-final",
+   "text": "Você reuniu o coro na rua mais funda da cidade seca, de frente para a vila — o que nenhum culto fazia há dois séculos. Marta distribuiu os versos invertidos como quem distribui remos; os moradores nas portas, de costas, pareciam escutar com os ombros. Cantar ao contrário era pagar com a voz: cada verso lembrava à maré o caminho de volta, e a superfície de vidro vibrava como uma corda de sino esperando o primeiro toque. Anselmo, longe, contava até três por todos."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Duas horas e meia acordado, contando até três. Quem vigia paga com sono.",
+     "label": "Começar a vigília da maré parada",
+     "minutes": 150,
+     "next": "c5_final_vigia1"
+    },
+    {
+     "label": "Voltar e escolher outro caminho",
+     "minutes": 10,
+     "next": "c5_convergencia"
+    }
+   ],
+   "id": "c5_preparo_vigilia",
+   "location": "A preparação da vigília",
+   "minutes": 20,
+   "scene": "mecanismo",
+   "text": "Você preparou a vigília como Tobias teria feito: vela de sebo, sal na soleira, café forte e o relógio de bolso aberto diante dos olhos. Vigiar o mar parado até o minuto faltando se abrir era pagar com sono — o preço mais antigo da vila. Odete deixou uma segunda garrafa de café na porta, sem dizer nada. Anselmo, da capela, prometeu contar os toques por você. A noite caiu sobre o vidro como uma tampa, e a contagem começou."
+  },
+  {
+   "id": "c5_quatro_ancoras",
+   "location": "Arquivo da vila",
+   "minutes": 25,
+   "next": "c5_ines",
+   "onEnter": {
+    "achievement": "quatro-ancoras",
+    "clue": "quatro_ancoras",
+    "codex": "quatro-ancoras",
+    "knowledge": 2,
+    "strain": 6
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "“O farol olha. A cidade guarda. O arquivo nomeia. As correntes seguram.” Inês tocou cada ponto do desenho. “Quatro âncoras de uma máquina construída por gerações que nunca se conheceram, {nome} — cada uma achando que fazia só a sua parte. A máquina não vence a atenção. Ela faz a atenção piscar, e entre uma piscada e outra a costa some da memória dela. O mar parou porque a máquina está no meio de uma piscada — e falta uma peça para terminar.” Ela olhou para você. “A peça, eu suspeito, tem nome.”"
+  },
+  {
+   "id": "c5_relogios",
+   "location": "Pensão da Dona Odete",
+   "minutes": 15,
+   "next": "c5_odete",
+   "onEnter": {
+    "clue": "relogios_333",
+    "flag": "mem_prometeu_acordar_odete",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Você passou quinze minutos diante dos relógios da pensão: todos às 3h33, todos com o ponteiro dos segundos descendo de costas, um tique por vez, como quem desce uma escada no escuro contando os degraus. “Na noite em que Tobias sumiu, eles pararam”, disse Odete atrás de você. “Agora andam para trás. Não sei o que é pior, {nome}: o tempo parado ou o tempo voltando para buscar alguma coisa.” Você prometeu acordá-la antes das 3h33 — fosse lá quando isso fosse — e ela anotou no caderninho, satisfeita."
+  },
+  {
+   "id": "c5_reuniao_vila",
+   "location": "A praça sobre o vidro",
+   "minutes": 30,
+   "next": "c5_convergencia",
+   "onEnter": {
+    "flag": "mem_contou_verdade",
+    "reputation": {
+     "amount": 1,
+     "faction": "pescadores"
+    },
+    "strain": 4
+   },
+   "scene": "mare-parada",
+   "text": "Você reuniu a vila na praça, sobre o reflexo da lua, e contou a verdade inteira durante trinta minutos: as quatro âncoras, a máquina, o minuto faltando e Tobias segurando a porta. Silas ouviu de braços cruzados; Odete anotou tudo no caderninho; Anselmo contou os ouvintes até três e recomeçou; Marta sorriu como quem já sabia; Lívia perguntou se o tio Tobias ia poder jantar em casa depois. Ninguém fugiu. Porto Cinzento, afinal, sempre soube — só precisava de alguém dizer em voz alta, acordado, para a vila inteira lembrar junta.",
+   "variants": [
+    {
+     "flag": "mem_mentiu_silas",
+     "text": "Você reuniu a vila na praça e contou a verdade inteira: as quatro âncoras, a máquina, o minuto faltando e Tobias segurando a porta. Silas ouviu de braços cruzados e, no fim, disse apenas: “Desta vez eu acredito, {nome}. Não estraga.” Odete anotou tudo no caderninho; Anselmo contou os ouvintes até três; Lívia perguntou se o tio Tobias ia poder jantar em casa depois. Ninguém fugiu. A vila lembra de quem mente — e de quem, finalmente, conta."
+    },
+    {
+     "flag": "mem_ajudou_vila_inundada",
+     "text": "Você reuniu a vila na praça — a mesma vila que você ajudou a escorar na maré alta — e contou a verdade inteira: as quatro âncoras, a máquina, o minuto faltando e Tobias segurando a porta. Os telhados lembravam de você, e a praça também: ninguém duvidou, ninguém fugiu. Odete anotou tudo; Anselmo contou até três; Lívia perguntou se o tio Tobias ia poder jantar em casa depois. Porto Cinzento ficou de pé, junto, sobre o vidro."
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "label": "Ir à casa de Tobias",
+     "minutes": 10,
+     "next": "c5_casa_porta"
+    },
+    {
+     "label": "Voltar à entrada da cidade seca",
+     "minutes": 10,
+     "next": "c5_cidade"
+    }
+   ],
+   "id": "c5_rua_ecos",
+   "location": "A rua dos ecos",
+   "minutes": 20,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 7
+   },
+   "scene": "rua-final",
+   "text": "Você andou vinte minutos pela rua mais funda e cada passo voltava como eco um instante atrasado, mais velho, como a voz de Lívia sobre o vidro. Os moradores nas portas não se viraram, mas você reconheceu alguns pelos ombros, pelo xale, pelo jeito de segurar um remo que não estava lá: eram os nomes do registro, guardados aqui embaixo, esperando a máquina terminar a piscada. Um deles, de costas, tinha a postura exata de Tobias. Você não chamou. Chamar um nome aqui, você tinha aprendido, é um verbo com preço."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Cinco minutos. Como nos velhos tempos.",
+     "label": "Conversar sobre o clima e o mar parado",
+     "minutes": 5,
+     "next": "c5_silas_clima"
+    },
+    {
+     "label": "Falar com Lívia sobre o eco dos passos",
+     "minutes": 10,
+     "next": "c5_livia"
+    },
+    {
+     "effects": {
+      "flag": "c5_viu_barco"
+     },
+     "hideIfFlag": "c5_viu_barco",
+     "hint": "Vinte minutos de casco, corda e reflexo.",
+     "label": "Examinar o barco pousado sobre o vidro",
+     "minutes": 20,
+     "next": "c5_barco_vidro"
+    },
+    {
+     "label": "Voltar à vila e ao mar de vidro",
+     "minutes": 12,
+     "next": "c5_hub"
+    }
+   ],
+   "id": "c5_silas",
+   "location": "O cais sobre o vidro",
+   "minutes": 12,
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "O barco de Silas estava pousado sobre o mar parado como sobre uma mesa de vidro, e ele remendava a rede sentado no casco, com os pés balançando sobre o próprio reflexo. Lívia andava em círculos sobre a superfície, testando o eco dos passos. “Barco sem mar é só madeira teimosa, {nome}”, disse Silas. “Mas a gente continua remendando. É o que a vila faz enquanto espera o mundo voltar a se mexer.”",
+   "variants": [
+    {
+     "flag": "mem_ajudou_silas",
+     "text": "O barco de Silas estava pousado sobre o mar parado, e ele remendava a mesma rede que vocês remendaram juntos, sentado no casco. “Quem ajuda no cais, o cais ajuda de volta — mesmo sem mar, {nome}.” Lívia andava sobre o vidro testando o eco dos passos. “Se precisar atravessar isto a pé, a gente vai junto. Madeira teimosa e gente teimosa.”"
+    },
+    {
+     "flag": "mem_mentiu_silas",
+     "text": "Silas remendava a rede sobre o barco pousado no mar de vidro, sem levantar a cabeça. “Mentira nenhuma faz o mar voltar a andar, {nome}. Eu devia saber: acreditei numa sua.” Lívia andava sobre a superfície fingindo não ouvir. Depois de um tempo, ele acrescentou, mais baixo: “Mas você voltou. De novo. Isso também está anotado em algum lugar.”"
+    },
+    {
+     "flag": "mem_confessou_silas",
+     "text": "Silas remendava a rede sobre o barco pousado no mar de vidro e assentiu devagar ao ver você. “Você confessou uma vez, {nome}. Nome de quem confessa pesa menos — até sobre o vidro.” Lívia acenou de cima da superfície. “Se for andar sobre isto, anda com a gente. O mar parado não é lugar para ir sozinho.”"
+    },
+    {
+     "flag": "mem_dobrou_mentira",
+     "text": "Silas remendava a rede sobre o barco pousado no mar parado e mediu você com os olhos. “Você sustentou uma mentira diante de mim uma vez, {nome}. O cais não esquece.” O silêncio do mar de vidro pesou entre vocês. “Mas o mar parou para todos. Se precisar do barco — ou dos meus pés sobre este vidro — pede. A gente resolve o resto depois.”"
+    }
+   ]
+  },
+  {
+   "id": "c5_silas_clima",
+   "location": "O cais sobre o vidro",
+   "minutes": 5,
+   "next": "c5_silas",
+   "onEnter": {
+    "achievement": "conversa-clima"
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“Tempo parado”, disse Silas, olhando um céu limpo sobre o mar de vidro. “Nem fechando, nem abrindo. Só… esperando alguém decidir.” Cinco minutos de conversa sobre o clima, e você aprendeu mais que em uma hora de arquivo. Era assim em Porto Cinzento, mesmo com o mar segurando a respiração."
+  },
+  {
+   "id": "c5_sino_parado",
+   "location": "A capela e o sino parado",
+   "minutes": 10,
+   "next": "c5_anselmo",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "“O sino conta até três para a maré lembrar que há uma ordem”, disse Anselmo, baixinho. “Agora ele não conta nada, e a ordem está… suspensa. Se um dia ele contar até quatro, {nome}, não vai chamar uma pessoa. Vai chamar a vila inteira, pelo nome da vila.” Ele olhou o farol, longe, com a luz apontada para o vidro. “Quatro âncoras, três toques, um minuto faltando. Faça as contas e me diga se dorme bem.”"
+  },
+  {
+   "id": "c5_tabuas_paradas",
+   "location": "Arquivo da vila",
+   "minutes": 20,
+   "next": "c5_ines",
+   "onEnter": {
+    "clue": "relogios_333",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "arquivo",
+   "speaker": "Tábuas da maré parada",
+   "text": "Você leu vinte minutos de tábuas e o padrão era um insulto à aritmética: todos os intervalos encolhiam até um único ponto — 3h33 — e depois nada, uma coluna de traços. Como se dois séculos de marés fossem uma respiração cada vez mais curta, até prender. Na margem da última tábua, uma caligrafia antiga tinha escrito: “Quando parar, não empurre. Escute o que ela está segurando.” Você copiou a frase no diário com a mão firme. Era a primeira instrução sensata em dias."
+  }
+ ],
+ "note": "Cenas deste capítulo (ids com prefixo do capítulo). Os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, rituais e loucura de 120h) estão na exportação do Capítulo I. Textos usam o marcador {nome} para o nome do jogador.",
+ "repository": "RichardLeichter/O-Farol.",
+ "sharedInterludeNodeIds": [],
+ "totals": {
+  "allEndings": 22,
+  "allNodes": 305,
+  "madnessEndingId": "loucura-vigilia-120"
+ }
+}

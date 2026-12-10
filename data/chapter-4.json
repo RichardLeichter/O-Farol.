@@ -1,0 +1,984 @@
+{
+ "chapter": {
+  "description": "A maré subiu e não baixou: as ruas viraram canais, a carta de Tobias voltou pelo mar com data de amanhã e as correntes sob o farol estão cedendo. Ancorar, atravessar ou ficar — três finais.",
+  "endingIds": [
+   "mare-contida",
+   "travessia-da-mare",
+   "ancora-de-porto-cinzento"
+  ],
+  "id": "cap4",
+  "number": 4,
+  "numeral": "Capítulo IV",
+  "scene": "mare-alta",
+  "startNodeId": "c4_inicio",
+  "title": "A Maré Alta"
+ },
+ "creator": "r_leichter",
+ "endings": [
+  {
+   "chapter": 4,
+   "endingId": "ancora-de-porto-cinzento",
+   "nodeId": "c4_final_ancora2",
+   "subtitle": "Você ficou. A maré baixa porque alguém segura o nome dela.",
+   "title": "Final do Capítulo IV — A Âncora de Porto Cinzento"
+  },
+  {
+   "chapter": 4,
+   "endingId": "mare-contida",
+   "nodeId": "c4_final_selo2",
+   "subtitle": "Você ancorou o mar nas correntes. A vila voltou a ter ruas.",
+   "title": "Final do Capítulo IV — A Maré Contida"
+  },
+  {
+   "chapter": 4,
+   "endingId": "travessia-da-mare",
+   "nodeId": "c4_final_barco2",
+   "subtitle": "Você atravessou a maré alta de barco. Ela baixou atrás de vocês.",
+   "title": "Final do Capítulo IV — A Travessia"
+  }
+ ],
+ "game": "A Maré que Sussurra",
+ "gameVersion": "8.0.1",
+ "nodeCount": 37,
+ "nodes": [
+  {
+   "id": "c4_acorda_caverna",
+   "location": "A caverna sob o farol",
+   "minutes": 10,
+   "next": "c4_caverna",
+   "scene": "caverna",
+   "text": "Você acordou junto ao poço com o reflexo da lua ainda tremendo — e a sensação de que algo tinha olhado você dormir do fundo da água, contando até três. As correntes gemiam baixinho. Dormir na caverna era o tipo de ideia que a vila comentava por anos."
+  },
+  {
+   "id": "c4_acorda_farol",
+   "location": "Farol de Pedra Negra",
+   "minutes": 10,
+   "next": "c4_hub",
+   "scene": "farol",
+   "text": "Você acordou na escada de pedra com a luz girando sobre o rosto e a certeza de ter sonhado com correntes. A vila inundada esperava lá embaixo, e a maré tinha ganho mais alguns centímetros."
+  },
+  {
+   "id": "c4_acorda_pensao",
+   "location": "Pensão da Dona Odete",
+   "minutes": 10,
+   "next": "c4_hub",
+   "scene": "pensao",
+   "text": "Você acordou com cheiro de café e o som da água batendo no térreo, um andar abaixo. Odete apontou para a janela: a vila inundada esperava, e a maré tinha ganho mais alguns centímetros durante o seu sono. “Ela não dorme, {nome}. Mas você precisava.”"
+  },
+  {
+   "id": "c4_acorda_telhado",
+   "location": "Porto Cinzento inundado",
+   "minutes": 10,
+   "next": "c4_hub",
+   "scene": "mare-alta",
+   "text": "Você acordou no telhado do arquivo com a roupa úmida de sereno e o sino contando até três sobre a água. A maré tinha subido mais um pouco durante o seu sono — telhado nenhum era cama, e a vila inteira sabia."
+  },
+  {
+   "id": "c4_ajuda_vila",
+   "location": "Porto Cinzento inundado",
+   "minutes": 45,
+   "next": "c4_hub",
+   "onEnter": {
+    "fatigue": 8,
+    "flag": "mem_ajudou_vila_inundada",
+    "reputation": {
+     "amount": 1,
+     "faction": "pescadores"
+    }
+   },
+   "scene": "mare-alta",
+   "text": "Quarenta e cinco minutos escorando portas, carregando sacos de sal de telhado em telhado e amarrando barcos nas janelas certas. Odete serviu café pela janela do segundo andar; Anselmo contou os sacos como contava os toques — até três, recomeçava. No fim, a vila inundada parecia menos uma vítima e mais uma tripulação."
+  },
+  {
+   "choices": [
+    {
+     "label": "Perguntar pelo sino sobre a água",
+     "minutes": 10,
+     "next": "c4_anselmo_sino"
+    },
+    {
+     "effects": {
+      "flag": "c4_pegou_cera"
+     },
+     "hideIfFlag": "c4_pegou_cera",
+     "hint": "O truque de Anselmo há cinquenta anos.",
+     "label": "Pedir cera para os ouvidos",
+     "minutes": 8,
+     "next": "c4_cera"
+    },
+    {
+     "label": "Voltar aos telhados da vila",
+     "minutes": 12,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_anselmo",
+   "location": "A capela inundada",
+   "minutes": 12,
+   "onEnter": {
+    "achievement": "conversa-clima",
+    "codex": "anselmo",
+    "flag": "mem_conversou_clima_anselmo"
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "“Tempo fechando”, disse Anselmo do telhado da capela, olhando um céu limpo sobre a água. “Quando o sino pesa assim na corda, é porque a maré está segurando o fôlego — faz sete dias.” Os dedos contavam nós numa corda invisível. Um, dois, três. Nunca quatro. Abaixo, a praça era um espelho."
+  },
+  {
+   "id": "c4_anselmo_sino",
+   "location": "A capela inundada",
+   "minutes": 10,
+   "next": "c4_anselmo",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "“O sino conta até três para a maré lembrar que há uma ordem”, disse Anselmo, baixinho. “Se ela ficar de vez, um dia conta até quatro — e chama a vila inteira pelo nome de uma vez.” Ele olhou as correntes da falésia, longe. “Selar, atravessar ou ficar, {nome}. Qualquer um serve, desde que alguém escolha acordado.”"
+  },
+  {
+   "id": "c4_barco_preparo",
+   "location": "O barco de Silas",
+   "minutes": 30,
+   "next": "c4_silas",
+   "onEnter": {
+    "codex": "mare-alta",
+    "item": "corda_barco"
+   },
+   "scene": "barco",
+   "text": "Trinta minutos preparando o barco: corda nova, lanterna cheia, provisões embrulhadas em pano encerado e uma linha de sal no fundo do casco, por via das dúvidas. Silas entregou-lhe a corda sobressalente. “Quem atravessa a maré alta precisa de corda para amarrar do outro lado — ou para voltar.” O barco balançava sobre a rua, pronto."
+  },
+  {
+   "id": "c4_carta_volta",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "next": "c4_ines",
+   "onEnter": {
+    "clue": "carta_de_volta",
+    "codex": "carta-de-volta",
+    "items": [
+     "pagina_em_branco",
+     "tinta_mare"
+    ],
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "arquivo",
+   "speaker": "Carta de Tobias, de volta",
+   "text": "A garrafa tinha vindo com a maré alta, selada com cera. Dentro, a letra tremida de Tobias — e a data de amanhã. “{nome}, se a maré não baixar, não a empurre. Ancore-a nas correntes, atravesse-a de barco, ou fique como âncora. Nenhum dos três é fugir. Escolha acordado.” Inês juntou à carta uma página em branco e o tinteiro de maré. “Para o caso de você escolher ficar.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Vinte e cinco minutos elo a elo. Dois séculos de nomes.",
+     "label": "Examinar as correntes com nomes gravados",
+     "minutes": 25,
+     "next": "c4_correntes"
+    },
+    {
+     "hint": "Vinte minutos diante do reflexo. Não responda se ele chamar.",
+     "label": "Olhar o poço da lua e encher uma garrafa",
+     "minutes": 20,
+     "next": "c4_poco"
+    },
+    {
+     "hint": "Vinte minutos de leitura antiga, à luz da lanterna.",
+     "label": "Ler as inscrições da escada de pedra",
+     "minutes": 20,
+     "next": "c4_inscricoes"
+    },
+    {
+     "hint": "Ancorar, atravessar ou ficar. Escolha acordado.",
+     "label": "Decidir o destino da maré",
+     "minutes": 10,
+     "next": "c4_decisao"
+    },
+    {
+     "hint": "Perigoso: o poço reflete quem dorme. (sono de 4h)",
+     "label": "Dormir na caverna, junto ao poço",
+     "minutes": 240,
+     "next": "c4_acorda_caverna",
+     "sleep": {
+      "hours": 4,
+      "place": "a caverna sob o farol",
+      "quality": "perigoso"
+     }
+    },
+    {
+     "label": "Subir de volta aos telhados",
+     "minutes": 20,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_caverna",
+   "location": "A caverna sob o farol",
+   "minutes": 25,
+   "onEnter": {
+    "clue": "correntes_caverna",
+    "codex": "caverna-farol",
+    "strain": 5
+   },
+   "scene": "caverna",
+   "text": "A grade de ferro cedeu com um gemido, e a escada de pedra desceu mais do que a falésia permitia. Embaixo, a caverna: correntes grossas como troncos prendendo a rocha, um barco velho acorrentado à margem e um poço de água imóvel onde a lua se refletia inteira — mesmo com o céu nublado lá fora. O ar cheirava a sal e a ferro velho."
+  },
+  {
+   "id": "c4_cera",
+   "location": "A capela inundada",
+   "minutes": 8,
+   "next": "c4_hub",
+   "onEnter": {
+    "item": "cera_ouvidos",
+    "strain": -5
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "Anselmo tirou do bolso um pedaço de cera amolecida pelo calor da mão. “Quando a água chamar seu nome de um lugar vazio, ponha isto e não responda. Cinquenta anos, {nome}. Com a maré alta, ela chama mais perto.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Descer à caverna sob o farol",
+     "minutes": 25,
+     "next": "c4_caverna"
+    },
+    {
+     "label": "Voltar a falar com Inês",
+     "minutes": 5,
+     "next": "c4_ines"
+    }
+   ],
+   "id": "c4_chave_caverna",
+   "location": "Arquivo da vila",
+   "minutes": 8,
+   "onEnter": {
+    "item": "chave_caverna"
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês tirou de uma gaveta uma chave de ferro maior que a sua mão, com algas secas no anel. “A grade da caverna fica na base da falésia, onde a trilha do farol dobra. Desça devagar, conte os degraus e não durma lá embaixo, {nome}. O poço reflete a lua — e reflete quem olha.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Olhar o poço da lua e encher uma garrafa",
+     "minutes": 20,
+     "next": "c4_poco"
+    },
+    {
+     "label": "Decidir o destino da maré",
+     "minutes": 10,
+     "next": "c4_decisao"
+    },
+    {
+     "label": "Voltar à entrada da caverna",
+     "minutes": 5,
+     "next": "c4_caverna"
+    }
+   ],
+   "id": "c4_correntes",
+   "location": "A caverna sob o farol",
+   "minutes": 25,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "caverna",
+   "text": "Você andou vinte e cinco minutos ao longo das correntes e não chegou ao fim delas. Cada elo tinha um nome gravado — faroleiros, pescadores, uma parteira, três crianças que a vila fingia não lembrar. Alguns elos estavam gastos até a metade. Um deles, o mais novo, tinha o nome de Tobias. O seguinte estava em branco, esperando."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "removeItem": "sal_grosso"
+     },
+     "hint": "Quarenta minutos de sal elo a elo. Quem ancora paga com sal.",
+     "label": "Selar a caverna com sal grosso nas correntes",
+     "minutes": 40,
+     "next": "c4_final_selo1",
+     "requiresItem": "sal_grosso"
+    },
+    {
+     "hint": "O sal lembra o mar de quando ele era só mar.",
+     "label": "Selar a caverna com o amuleto de sal",
+     "minutes": 40,
+     "next": "c4_final_selo1",
+     "requiresItem": "amuleto"
+    },
+    {
+     "hint": "A maré hesitou uma vez diante do poço. Faça-a hesitar de vez.",
+     "label": "Selar a caverna com a vigília da âncora",
+     "minutes": 40,
+     "next": "c4_final_selo1",
+     "requiresFlag": "ritual_ancora_feita"
+    },
+    {
+     "hint": "Uma hora de travessia. Quem atravessa paga com corda.",
+     "label": "Partir de barco com Silas e Lívia",
+     "minutes": 60,
+     "next": "c4_final_barco1",
+     "requiresItem": "corda_barco"
+    },
+    {
+     "hint": "A carta de Tobias como mapa: ancorar, atravessar ou ficar.",
+     "label": "Partir de barco guiado pela carta de volta",
+     "minutes": 60,
+     "next": "c4_final_barco1",
+     "requiresClue": "carta_de_volta"
+    },
+    {
+     "hint": "Com a tinta de maré. Quem fica paga com o nome.",
+     "label": "Ficar como âncora, escrevendo seu nome na pedra",
+     "minutes": 35,
+     "next": "c4_final_ancora1",
+     "requiresItem": "tinta_mare"
+    },
+    {
+     "hint": "Sem tinta: só conhecimento e o elo em branco das correntes.",
+     "label": "Ficar como âncora com o que você aprendeu",
+     "minutes": 35,
+     "next": "c4_final_ancora1",
+     "requiresKnowledge": 9
+    },
+    {
+     "label": "Ainda não — preparar-se mais na vila",
+     "minutes": 15,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_decisao",
+   "location": "A caverna sob o farol",
+   "minutes": 15,
+   "scene": "caverna",
+   "text": "As correntes gemiam, o poço refletia a lua e, lá em cima, a vila inundada esperava sobre os telhados. Ancorar a maré nas correntes, atravessá-la de barco ou ficar como âncora. Tobias escreveu os três verbos numa carta com data de amanhã. Era a sua vez, {nome} — escolha acordado."
+  },
+  {
+   "choices": [
+    {
+     "label": "Subir à sala da lente",
+     "minutes": 20,
+     "next": "c4_lente"
+    },
+    {
+     "hint": "Improvisado: pedra fria e a luz girando sobre você. (sono de 4h)",
+     "label": "Dormir na escada do farol",
+     "minutes": 240,
+     "next": "c4_acorda_farol",
+     "sleep": {
+      "hours": 4,
+      "place": "a escada do farol",
+      "quality": "improvisado"
+     }
+    },
+    {
+     "label": "Voltar aos telhados da vila",
+     "minutes": 25,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_farol",
+   "location": "Farol de Pedra Negra",
+   "minutes": 25,
+   "scene": "farol",
+   "text": "A trilha de pedra negra subia acima da água, e o farol parecia uma ilha com luz. Lá embaixo, Porto Cinzento inundado brilhava de telhados e canais; lá em cima, a lente girava devagar, varrendo a vila como quem relê uma página molhada. A porta de ferro estava entreaberta. Como sempre, ninguém admitia ter aberto."
+  },
+  {
+   "id": "c4_final_ancora1",
+   "location": "A caverna sob o farol",
+   "minutes": 35,
+   "next": "c4_final_ancora2",
+   "scene": "caverna",
+   "text": "Você escreveu seu nome no elo em branco das correntes, letra por letra, durante trinta e cinco minutos. O ferro aceitou. O poço da lua ficou liso, as correntes pararam de gemer e, lá em cima, a água começou a baixar das ruas — porque agora havia alguém segurando a maré pelo nome. Tobias tinha feito o mesmo, uma geração atrás. A diferença é que você escolheu sabendo o preço."
+  },
+  {
+   "ending": {
+    "id": "ancora-de-porto-cinzento",
+    "subtitle": "Você ficou. A maré baixa porque alguém segura o nome dela.",
+    "title": "Final do Capítulo IV — A Âncora de Porto Cinzento"
+   },
+   "id": "c4_final_ancora2",
+   "location": "Farol de Pedra Negra",
+   "minutes": 15,
+   "scene": "farol",
+   "text": "Porto Cinzento voltou a ter ruas, e você voltou a ter uma função: âncora. Nas noites calmas, escreve cartas longas e bem-humoradas do farol. Nas outras, desce à caverna, acende a vela e vigia o poço da lua, com o seu nome entre os elos das correntes. A vila dorme sem sussurros, {nome} — porque alguém fica acordado por ela. E quando a maré sussurra o seu nome, agora, é você quem responde. Até três. Nunca até quatro."
+  },
+  {
+   "id": "c4_final_barco1",
+   "location": "O barco de Silas",
+   "minutes": 60,
+   "next": "c4_final_barco2",
+   "scene": "barco",
+   "text": "Vocês partiram sobre a rua inundada e depois sobre o mar aberto, uma hora de travessia com a lanterna acesa e a linha de sal no fundo do casco. Silas remava sem olhar para trás; Lívia contava as ondas como Anselmo contava os toques. Atrás, a maré alta hesitou na boca da baía — e, sem ninguém para ancorar, começou devagar a baixar, seguindo o barco como quem segue uma carta de volta.",
+   "variants": [
+    {
+     "flag": "mem_prometeu_livia",
+     "text": "Vocês partiram sobre a rua inundada e depois sobre o mar aberto, uma hora de travessia com a lanterna acesa. Lívia ia na proa, porque você tinha prometido: ninguém ficaria para trás. Silas remava sem olhar para trás. Atrás, a maré alta hesitou na boca da baía — e, sem ninguém para ancorar, começou devagar a baixar, seguindo o barco como quem segue uma promessa cumprida."
+    }
+   ]
+  },
+  {
+   "ending": {
+    "id": "travessia-da-mare",
+    "subtitle": "Você atravessou a maré alta de barco. Ela baixou atrás de vocês.",
+    "title": "Final do Capítulo IV — A Travessia"
+   },
+   "id": "c4_final_barco2",
+   "location": "O mar aberto",
+   "minutes": 15,
+   "scene": "barco",
+   "text": "Do mar aberto, Porto Cinzento era um desenho em nanquim sobre papel de mapa: farol, falésias, telhados secando ao sol. A maré tinha baixado atrás de vocês, e a vila voltava a ser vila. Silas apontou o horizonte com o queixo. “Para onde, capitão?” Lívia já tinha escolhido a direção com o dedo. Você, {nome}, escolheu acordado — e pela primeira vez, a maré sussurrava atrás, não na frente."
+  },
+  {
+   "id": "c4_final_selo1",
+   "location": "A caverna sob o farol",
+   "minutes": 40,
+   "next": "c4_final_selo2",
+   "scene": "caverna",
+   "text": "Você selou a caverna elo a elo, durante quarenta minutos que pareceram uma maré inteira. O sal chiou sobre o ferro, o poço da lua ficou liso como vidro e as correntes, pela primeira vez em sete dias, pararam de gemer. Lá em cima, sobre os telhados, alguém começou a gritar — não de medo. A água estava baixando.",
+   "variants": [
+    {
+     "flag": "ritual_ancora_feita",
+     "text": "Você repetiu a vigília da âncora diante das correntes, e a maré hesitou — depois recuou, elo a elo, como quem ouve o próprio nome dito de trás para a frente. O poço da lua ficou liso como vidro. Lá em cima, sobre os telhados, alguém começou a gritar — não de medo. A água estava baixando."
+    }
+   ]
+  },
+  {
+   "ending": {
+    "id": "mare-contida",
+    "subtitle": "Você ancorou o mar nas correntes. A vila voltou a ter ruas.",
+    "title": "Final do Capítulo IV — A Maré Contida"
+   },
+   "id": "c4_final_selo2",
+   "location": "Porto Cinzento, ao amanhecer",
+   "minutes": 15,
+   "scene": "mare-alta",
+   "text": "Ao amanhecer, as ruas voltaram a ser ruas: molhadas, cheias de algas e de vizinhos varrendo a soleira como se nada tivesse acontecido. Silas desamarrou o barco da janela; Odete refez a linha de sal no térreo; Lívia pescou um último peixe da chaminé, por esporte. A maré voltou a baixar, {nome} — contida nas correntes, com o seu sal entre os elos. Em noites de lua cheia, as correntes gemem baixinho. Você conta até três. Nunca até quatro."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Tábuas de maré, a chave da caverna e uma carta que voltou pelo mar.",
+     "label": "Falar com Inês no arquivo",
+     "minutes": 10,
+     "next": "c4_ines",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Inês fechou o arquivo por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "O barco dele é o único que ainda sai — e volta.",
+     "label": "Ir ao cais inundado falar com Silas e Lívia",
+     "minutes": 12,
+     "next": "c4_silas"
+    },
+    {
+     "hint": "Café, sal e a cama mais segura acima da água.",
+     "label": "Ir à pensão da Dona Odete",
+     "minutes": 12,
+     "next": "c4_odete",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Dona Odete já trancou a pensão por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Cinco minutos na capela inundada. O sino conta sobre a água.",
+     "label": "Conversar com Anselmo sobre o clima",
+     "minutes": 5,
+     "next": "c4_anselmo",
+     "requiresHour": {
+      "from": 5,
+      "reason": "Anselmo já recolheu o sino por hoje (volta às 05:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Ela só aparece quando a luz cai — agora, de barco.",
+     "label": "Procurar Marta na Rua das Redes",
+     "minutes": 15,
+     "next": "c4_marta",
+     "requiresHour": {
+      "from": 18,
+      "reason": "Marta só aparece na Rua das Redes depois das 18:00.",
+      "to": 5
+     }
+    },
+    {
+     "hint": "Vinte e cinco minutos de trilha e escada de pedra. A grade pede a chave de Inês.",
+     "label": "Descer à caverna sob o farol",
+     "minutes": 25,
+     "next": "c4_caverna",
+     "requiresItem": "chave_caverna"
+    },
+    {
+     "hint": "Trinta minutos de pedra negra acima da água.",
+     "label": "Subir ao farol olhar a lente",
+     "minutes": 30,
+     "next": "c4_farol"
+    },
+    {
+     "hint": "Passar o tempo acordado sobre os telhados inundados. A vigília cobra: cansaço, dívida de sono e, depois de dias, a própria mente.",
+     "label": "Ficar de vigília por três horas",
+     "minutes": 180,
+     "next": "c4_hub"
+    },
+    {
+     "hint": "Perigoso: telha molhada, água subindo e o sino por perto. (sono de 4h)",
+     "label": "Dormir no telhado do arquivo",
+     "minutes": 240,
+     "next": "c4_acorda_telhado",
+     "sleep": {
+      "hours": 4,
+      "place": "o telhado do arquivo",
+      "quality": "perigoso"
+     }
+    }
+   ],
+   "id": "c4_hub",
+   "location": "Porto Cinzento inundado",
+   "minutes": 15,
+   "scene": "mare-alta",
+   "text": "Do telhado do arquivo, a vila era um mapa de telhas e canais: barcos amarrados nas janelas, linhas de sal refeitas nos beirais, o sino da capela contando até três sobre a água. Cada caminho custava minutos de remo, de bota ou de telhado — e a maré, paciente, ganhava centímetros. Na próxima madrugada, às 3h33, ela decidiria se ficava."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c4_leu_tabuas"
+     },
+     "hideIfFlag": "c4_leu_tabuas",
+     "hint": "Vinte minutos de leitura lenta. Números também sussurram.",
+     "label": "Ler as tábuas da maré que não baixa",
+     "minutes": 20,
+     "next": "c4_tabuas_altas"
+    },
+    {
+     "effects": {
+      "flag": "c4_pegou_chave"
+     },
+     "hideIfFlag": "c4_pegou_chave",
+     "label": "Pedir a chave da grade da caverna",
+     "minutes": 8,
+     "next": "c4_chave_caverna"
+    },
+    {
+     "effects": {
+      "flag": "c4_viu_carta"
+     },
+     "hideIfFlag": "c4_viu_carta",
+     "hint": "Quinze minutos. A letra é de Tobias; a data, de amanhã.",
+     "label": "Ver a carta devolvida pelo mar",
+     "minutes": 15,
+     "next": "c4_carta_volta"
+    },
+    {
+     "label": "Voltar aos telhados da vila",
+     "minutes": 8,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_ines",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "“A maré não baixa há sete dias, {nome}.” Inês espalhou as tábuas novas sobre a mesa, longe da água que já lambia o rodapé. “Sob o farol há uma caverna com correntes que seguram o mar há dois séculos. Elas estão cedendo. Você pode ler as tábuas, pegar a chave da grade — ou ver a carta que o mar devolveu ontem.”",
+   "variants": [
+    {
+     "flag": "cap3_arquivista-dos-nomes",
+     "text": "“A maré não baixa há sete dias, arquivista.” Inês disse o título com um sorriso cansado e espalhou as tábuas novas sobre a mesa. “Sob o farol há uma caverna com correntes que seguram o mar há dois séculos. Elas estão cedendo. Leia as tábuas, pegue a chave da grade — ou veja a carta que o mar devolveu ontem. Ela é do Tobias. De novo.”"
+    },
+    {
+     "flag": "mem_prometeu_ines",
+     "text": "“Você prometeu não ler os nomes em voz alta, e cumpriu — o arquivo anotou.” Inês espalhou as tábuas novas sobre a mesa, longe da água no rodapé. “Agora a maré subiu e não baixa, {nome}. Sob o farol há uma caverna com correntes que seguram o mar. Elas estão cedendo. Leia as tábuas, pegue a chave — ou veja a carta que o mar devolveu.”"
+    }
+   ]
+  },
+  {
+   "id": "c4_inicio",
+   "location": "Capítulo IV — A Maré Alta",
+   "minutes": 20,
+   "next": "c4_hub",
+   "onEnter": {
+    "achievement": "mare-alta",
+    "codex": "mare-alta"
+   },
+   "scene": "mare-alta",
+   "text": "Uma semana depois do Arquivo dos Nomes, a maré fez o contrário do costume: subiu — e não baixou. As ruas de Porto Cinzento viraram canais, os telhados viraram calçadas e os barcos passaram a amarrar nas janelas. Inês encontrou você sobre o telhado do arquivo, com as tábuas de maré debaixo do braço. “Ela não está vindo, {nome}. Ela já chegou. A pergunta é se fica.”",
+   "variants": [
+    {
+     "flag": "cap3_nome-apagado",
+     "text": "Uma semana depois que você apagou o próprio nome, a maré subiu e não baixou. A vila inundada não lembrava de você — mas Inês lembrava, porque arquivistas lembram do que o arquivo esquece. Ela encontrou você sobre o telhado do arquivo, com as tábuas de maré debaixo do braço. “Apagar um nome não apaga a maré, {nome}. Ela subiu para procurar o que perdeu.”"
+    },
+    {
+     "flag": "cap3_arquivista-dos-nomes",
+     "text": "Como arquivista dos nomes, você foi o primeiro a notar: as páginas do registro estavam úmidas, e a água rasa do salão subia um dedo por dia. Uma semana depois, a maré tinha tomado as ruas. Inês, aposentada e de botas, encontrou você sobre o telhado do arquivo. “O registro é seu, {nome}. A água, infelizmente, também.”"
+    },
+    {
+     "flag": "cap3_coro-dos-nomes",
+     "text": "Depois do coro dos nomes, Porto Cinzento dormiu sem sussurros — até a maré subir e não baixar. As ruas viraram canais, e os nomes devolvidos às casas agora moravam em telhados. Inês encontrou você sobre o arquivo, com as tábuas de maré debaixo do braço. “Você chamou todos de volta, {nome}. Talvez a maré tenha vindo junto.”"
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "label": "Decidir o destino da maré",
+     "minutes": 10,
+     "next": "c4_decisao"
+    },
+    {
+     "label": "Voltar à entrada da caverna",
+     "minutes": 5,
+     "next": "c4_caverna"
+    }
+   ],
+   "id": "c4_inscricoes",
+   "location": "A caverna sob o farol",
+   "minutes": 20,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "caverna",
+   "speaker": "Inscrições da escada",
+   "text": "As inscrições mudavam quando ninguém olhava, mas a última era sempre a mesma, em caligrafias diferentes: “Quem ancora a maré paga com sal. Quem atravessa paga com corda. Quem fica paga com o nome. Ninguém paga dormindo.” Você leu duas vezes, para ter certeza de que tinha entendido o preço de cada verbo."
+  },
+  {
+   "choices": [
+    {
+     "label": "Descer à caverna sob o farol",
+     "minutes": 30,
+     "next": "c4_caverna",
+     "requiresItem": "chave_caverna"
+    },
+    {
+     "label": "Descer e voltar aos telhados",
+     "minutes": 30,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_lente",
+   "location": "A sala da lente",
+   "minutes": 20,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "lente",
+   "text": "Diante da lente, você viu a vila inundada de cima: canais, telhados, barcos — e, sob a falésia, um brilho pálido onde a caverna guardava o poço da lua. A luz não procurava navios; procurava a maré, volta após volta, como quem conta até três e recomeça. Você desviou os olhos a tempo, como Tobias ensinou."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "mem_prometeu_livia",
+      "reputation": {
+       "amount": 1,
+       "faction": "pescadores"
+      }
+     },
+     "hideIfFlag": "mem_prometeu_livia",
+     "hint": "Cinco minutos. Uma promessa que a vila vai anotar.",
+     "label": "Prometer que ninguém fica para trás",
+     "minutes": 5,
+     "next": "c4_livia_promessa"
+    },
+    {
+     "label": "Voltar a falar com Silas",
+     "minutes": 5,
+     "next": "c4_silas"
+    }
+   ],
+   "id": "c4_livia",
+   "location": "O cais inundado",
+   "minutes": 10,
+   "scene": "porto",
+   "speaker": "Lívia, a filha do pescador",
+   "text": "Lívia desceu da chaminé com um peixe minúsculo e uma pergunta enorme. “Se você partir de barco, {nome}, eu vou junto? O pai diz que a maré escolhe quem fica. Eu prefiro escolher eu.” Ela falava de Tobias no presente, como sempre. “Ele também partiu sem avisar. Não faz igual.”"
+  },
+  {
+   "id": "c4_livia_promessa",
+   "location": "O cais inundado",
+   "minutes": 5,
+   "next": "c4_silas",
+   "scene": "porto",
+   "speaker": "Lívia, a filha do pescador",
+   "text": "“Prometo”, você disse. Lívia assentiu como quem guarda uma moeda no bolso e voltou para a chaminé, pescando sobre a rua inundada. Silas fingiu não ouvir — mas apertou o nó da rede com um cuidado novo. A vila tinha anotado."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c4_marta_contou"
+     },
+     "hideIfFlag": "c4_marta_contou",
+     "hint": "Vinte minutos de versos ao contrário. Cantado errado, chama duas vezes.",
+     "label": "Aprender o canto invertido do culto",
+     "minutes": 20,
+     "next": "c4_marta_canto"
+    },
+    {
+     "hideIfFlag": "c4_marta_presente",
+     "hint": "O culto considera isso um acordo. Como sempre.",
+     "label": "Aceitar vela e sal de Marta",
+     "minutes": 10,
+     "next": "c4_marta_presente"
+    },
+    {
+     "label": "Voltar aos telhados da vila",
+     "minutes": 12,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_marta",
+   "location": "Rua das Redes inundada",
+   "minutes": 15,
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta esperava num barco estreito na Rua das Redes, xale preto e pés descalços na água do fundo. “{nome}. A maré subiu e o culto canta de costas para a vila, como sempre — mas agora a vila está dentro do mar.” Ela sorriu. “A pergunta é se você ancora, atravessa ou fica. E cada resposta custa minutos.”",
+   "variants": [
+    {
+     "flag": "mem_cantou_culto",
+     "text": "Marta esperava num barco estreito na Rua das Redes e assentiu ao ver você, como quem reconhece uma voz do coro. “Você cantou com a gente, {nome}. Agora a maré subiu e não baixa — talvez tenha gostado da música.” Ela apontou a água. “Ancorar, atravessar ou ficar. O culto pode ensinar o canto ao contrário.”"
+    },
+    {
+     "flag": "mem_aceitou_amuleto",
+     "text": "Marta esperava num barco estreito na Rua das Redes, xale preto e pés descalços na água do fundo. “Você aceitou o amuleto uma vez, {nome}. O culto considera isso um acordo — e acordos valem também com a água nos tornozelos.” Ela sorriu. “Ancorar, atravessar ou ficar. Posso ensinar o canto ao contrário.”"
+    },
+    {
+     "flag": "mem_recusou_marta",
+     "text": "Marta esperava num barco estreito na Rua das Redes e mediu você com os olhos. “Você recusou meu presente uma vez, {nome}. Eu lembro. A maré também.” A água batia no casco em intervalos regulares. “Mas ela subiu para todos. Ancorar, atravessar ou ficar — até quem recusa precisa escolher.”"
+    }
+   ]
+  },
+  {
+   "id": "c4_marta_canto",
+   "location": "Rua das Redes inundada",
+   "minutes": 20,
+   "next": "c4_marta",
+   "onEnter": {
+    "clue": "canto_invertido",
+    "knowledge": 1,
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta ensinou o canto ao contrário, verso por verso, durante vinte minutos: em vez de chamar a maré para perto, cada linha a lembrava do caminho de volta. “Cante para as correntes, se for selar. Cante para a água, se for atravessar. Mas nunca cante dormindo, {nome}.”"
+  },
+  {
+   "id": "c4_marta_presente",
+   "location": "Rua das Redes inundada",
+   "minutes": 10,
+   "next": "c4_hub",
+   "onEnter": {
+    "flag": "c4_marta_presente",
+    "items": [
+     "vela",
+     "sal_grosso"
+    ],
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta colocou em suas mãos uma vela de sebo e um punhado de sal grosso, frios como gelo. “Vela para vigiar o poço da lua. Sal para as correntes.” Depois remou para uma casa sem número e fechou a janela duas vezes, sobre a água."
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "c4_odete_presente",
+     "hint": "Quinze minutos de conversa e preparo. Ela não cobra — desta vez.",
+     "label": "Aceitar café e sal grosso para a noite",
+     "minutes": 15,
+     "next": "c4_odete_presente"
+    },
+    {
+     "hint": "Cama no segundo andar, sal nos beirais e Odete de vigia. (sono de 7h)",
+     "label": "Dormir na pensão em segurança",
+     "minutes": 420,
+     "next": "c4_acorda_pensao",
+     "sleep": {
+      "hours": 7,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "label": "Voltar aos telhados da vila",
+     "minutes": 12,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_odete",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Odete recebia hóspedes pela janela do segundo andar, com uma escada de corda e o caderninho seco numa caixa de lata. “A água tomou o térreo, {nome}, mas não tomou a pensão.” A linha de sal agora corria pelos beirais, grossa como uma corda. “Café? Sal? Cama? A maré cobra em minutos; eu, nem isso.”",
+   "variants": [
+    {
+     "flag": "cap3_nome-apagado",
+     "text": "Odete recebia hóspedes pela janela do segundo andar e olhou para você sem reconhecimento — o caderninho não tinha seu nome, e a memória dela obedecia ao caderninho. “Forasteiro”, disse, servindo café mesmo assim. “A água tomou o térreo, mas não tomou a pensão. Café? Sal? Cama? Quem chega pela água, a casa recebe.”"
+    },
+    {
+     "flag": "mem_mentiu_odete",
+     "text": "Odete recebia hóspedes pela janela do segundo andar, caderninho seco numa caixa de lata. “Não precisa inventar motivo desta vez, {nome}. O caderninho lembra da mentira — e de que você voltou.” A linha de sal corria pelos beirais. “Café? Sal? Cama? A maré cobra em minutos; eu, nem isso.”"
+    },
+    {
+     "flag": "mem_confessou_odete",
+     "text": "Odete recebia hóspedes pela janela do segundo andar e sorriu ao ver você. “Você confessou uma vez, {nome}. Gente que confessa pode dormir sob meu teto — mesmo com o térreo debaixo d'água.” A linha de sal corria pelos beirais, grossa como uma corda."
+    }
+   ]
+  },
+  {
+   "id": "c4_odete_presente",
+   "location": "Pensão da Dona Odete",
+   "minutes": 15,
+   "next": "c4_odete",
+   "onEnter": {
+    "flag": "c4_odete_presente",
+    "items": [
+     "cafe",
+     "sal_grosso"
+    ]
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Odete embrulhou sal grosso num pano e encheu uma garrafa de café forte, passando tudo pela janela. “Sal para as correntes, se for selar. Café para não dormir na hora errada.” Ela olhou a água na rua. “Seu tio tomava o mesmo café, {nome}. Na última noite, tomou duas garrafas. Não seja igual a ele em tudo.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Examinar as correntes com nomes gravados",
+     "minutes": 25,
+     "next": "c4_correntes"
+    },
+    {
+     "label": "Decidir o destino da maré",
+     "minutes": 10,
+     "next": "c4_decisao"
+    },
+    {
+     "label": "Voltar à entrada da caverna",
+     "minutes": 5,
+     "next": "c4_caverna"
+    }
+   ],
+   "id": "c4_poco",
+   "location": "A caverna sob o farol",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "lua_no_poco",
+    "item": "garrafa_mare",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "caverna",
+   "text": "No poço, a lua se refletia inteira e calma, e o reflexo mostrava a maré como ela era: baixa, distante, apenas mar. Você encheu uma garrafa devagar, sem tocar o reflexo com os dedos. A água guardada tremia no ritmo contrário ao da maré lá fora — uma lembrança engarrafada de quando o mar era só mar."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Cinco minutos. Como nos velhos tempos de ontem.",
+     "label": "Conversar sobre o clima e a maré",
+     "minutes": 5,
+     "next": "c4_silas_clima"
+    },
+    {
+     "label": "Falar com Lívia sobre o barco",
+     "minutes": 10,
+     "next": "c4_livia"
+    },
+    {
+     "hideIfFlag": "mem_ajudou_vila_inundada",
+     "hint": "Quarenta e cinco minutos de trabalho. Os telhados lembram.",
+     "label": "Ajudar a escorar as casas e carregar sal",
+     "minutes": 45,
+     "next": "c4_ajuda_vila"
+    },
+    {
+     "effects": {
+      "flag": "c4_barco_pronto"
+     },
+     "hideIfFlag": "c4_barco_pronto",
+     "hint": "Trinta minutos de corda, lanterna e provisões.",
+     "label": "Preparar o barco de Silas para atravessar",
+     "minutes": 30,
+     "next": "c4_barco_preparo"
+    },
+    {
+     "label": "Voltar aos telhados da vila",
+     "minutes": 12,
+     "next": "c4_hub"
+    }
+   ],
+   "id": "c4_silas",
+   "location": "O cais inundado",
+   "minutes": 12,
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "Silas remendava a rede sentado no telhado do galpão, com o barco amarrado na janela e Lívia pescando de cima da chaminé. “A maré subiu e esqueceu o caminho de volta”, disse ele. “Meu barco ainda sai, {nome}. A pergunta é quem vai nele — e quem fica segurando a corda.”",
+   "variants": [
+    {
+     "flag": "cap3_nome-apagado",
+     "text": "Silas remendava a rede no telhado do galpão e olhou para você como quem olha um estranho simpático — o nome apagado tinha levado o rosto junto. Lívia, porém, acenou da chaminé. “O barco ainda sai”, disse Silas, por educação. “Se a maré não baixar, alguém vai ter que atravessar. Pode ser você, forasteiro.”"
+    },
+    {
+     "flag": "mem_ajudou_silas",
+     "text": "Silas remendava a rede no telhado do galpão — a mesma que vocês remendaram juntos — com o barco amarrado na janela e Lívia pescando da chaminé. “Quem ajuda no cais, o cais ajuda de volta, {nome}”, disse ele. “A maré subiu e não baixa. Meu barco ainda sai. Se for atravessar, você não vai sozinho.”"
+    },
+    {
+     "flag": "mem_mentiu_silas",
+     "text": "Silas remendava a rede no telhado do galpão, sem levantar a cabeça. “Mentira nenhuma faz a maré baixar, {nome}. Eu devia saber: acreditei numa sua.” Lívia pescava da chaminé, fingindo não ouvir. “Mas o barco ainda sai. E você voltou, de novo. Isso também está anotado em algum lugar.”"
+    },
+    {
+     "flag": "mem_confessou_silas",
+     "text": "Silas remendava a rede no telhado do galpão e assentiu devagar ao ver você. “Você confessou uma vez, {nome}. Nome de quem confessa pesa menos — até na água.” Lívia acenou da chaminé. “A maré não baixa. Meu barco ainda sai. Se for atravessar, atravessa com a gente.”"
+    }
+   ]
+  },
+  {
+   "id": "c4_silas_clima",
+   "location": "O cais inundado",
+   "minutes": 5,
+   "next": "c4_silas",
+   "onEnter": {
+    "achievement": "conversa-clima"
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“Tempo fechando”, disse Silas, olhando um céu limpo sobre a água. “Mar alto é mar ficando. Hoje ele fica.” Cinco minutos de conversa sobre o clima, e você aprendeu mais que em uma hora de arquivo. Era assim em Porto Cinzento, mesmo inundado."
+  },
+  {
+   "id": "c4_tabuas_altas",
+   "location": "Arquivo da vila",
+   "minutes": 20,
+   "next": "c4_ines",
+   "onEnter": {
+    "clue": "mare_que_nao_baixa",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "arquivo",
+   "speaker": "Tábuas da maré alta",
+   "text": "As tábuas novas de Inês não seguiam a lua nem o relógio: seguiam uma decisão. Cada dia, a água ganhava centímetros nas ruas, como se o mar estivesse se mudando para dentro da vila, mobília e tudo. Na última linha, a caligrafia de Inês tremia: “Se ninguém ancorar, atravessar ou ficar, a maré fica por nós.”"
+  }
+ ],
+ "note": "Cenas deste capítulo (ids com prefixo do capítulo). Os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, rituais e loucura de 120h) estão na exportação do Capítulo I. Textos usam o marcador {nome} para o nome do jogador.",
+ "repository": "RichardLeichter/O-Farol.",
+ "sharedInterludeNodeIds": [],
+ "totals": {
+  "allEndings": 22,
+  "allNodes": 305,
+  "madnessEndingId": "loucura-vigilia-120"
+ }
+}

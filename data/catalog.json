@@ -1,0 +1,1905 @@
+{
+ "achievements": [
+  {
+   "description": "Encontre sua primeira pista em Porto Cinzento.",
+   "id": "primeira-pista",
+   "title": "Primeira pista"
+  },
+  {
+   "description": "Reúna 6 pistas numa única partida.",
+   "id": "colecionador",
+   "title": "Diário cheio"
+  },
+  {
+   "description": "Atravesse a meia-noite sem dormir.",
+   "id": "noite-inteira",
+   "title": "Noite inteira acordado"
+  },
+  {
+   "description": "Durma num lugar inapropriado e arque com as consequências.",
+   "id": "sono-perigoso",
+   "title": "Sono em lugar errado"
+  },
+  {
+   "description": "Receba um sonho profético ao dormir.",
+   "id": "sonho-profetico",
+   "title": "Sonho da maré"
+  },
+  {
+   "description": "Alcance o nível mais grave de alucinação por falta de sono.",
+   "id": "alucinacao-grave",
+   "title": "A voz responde"
+  },
+  {
+   "description": "Fique 120 horas contínuas acordado e perca-se na própria loucura (final especial; não desbloqueia capítulo).",
+   "id": "cinco-dias-acordado",
+   "title": "Cinco dias de vigília"
+  },
+  {
+   "description": "Alcance reputação 3 com alguma facção de Porto Cinzento.",
+   "id": "reputacao",
+   "title": "Nome conhecido na vila"
+  },
+  {
+   "description": "Complete o Capítulo I pela primeira vez.",
+   "id": "primeiro-final",
+   "title": "Primeiro final"
+  },
+  {
+   "description": "Descubra os cinco finais do Capítulo I.",
+   "id": "todos-finais",
+   "title": "Todos os finais"
+  },
+  {
+   "description": "Desbloqueie todos os registros do Codex.",
+   "id": "codex-completo",
+   "title": "Arquivo completo"
+  },
+  {
+   "description": "Realize um ritual usando itens do inventário pelo diário.",
+   "id": "primeiro-ritual",
+   "title": "Primeiro ritual"
+  },
+  {
+   "description": "Confesse uma mentira para quem você enganou — e arque com a reação.",
+   "id": "confessou-mentira",
+   "title": "Verdade tardia"
+  },
+  {
+   "description": "Chegue ao Capítulo II: A Cidade Submersa.",
+   "id": "cidade-submersa",
+   "title": "A cidade submersa"
+  },
+  {
+   "description": "Complete o Capítulo II pela primeira vez.",
+   "id": "final-cap2",
+   "title": "Final do Capítulo II"
+  },
+  {
+   "description": "Descubra os três finais do Capítulo II.",
+   "id": "todos-finais-cap2",
+   "title": "Todos os finais da cidade"
+  },
+  {
+   "description": "Chegue ao Capítulo III: O Arquivo dos Nomes.",
+   "id": "arquivo-dos-nomes",
+   "title": "O Arquivo dos Nomes"
+  },
+  {
+   "description": "Complete o Capítulo III pela primeira vez.",
+   "id": "final-cap3",
+   "title": "Final do Capítulo III"
+  },
+  {
+   "description": "Descubra os três finais do Capítulo III.",
+   "id": "todos-finais-cap3",
+   "title": "Todos os finais dos nomes"
+  },
+  {
+   "description": "Visite 8 lugares diferentes de Porto Cinzento e arredores.",
+   "id": "album-lugares",
+   "title": "Álbum de lugares"
+  },
+  {
+   "description": "Converse com alguém sobre o clima — a ação mais curta da vila.",
+   "id": "conversa-clima",
+   "title": "Cinco minutos de conversa"
+  },
+  {
+   "description": "Chegue ao Capítulo IV: A Maré Alta.",
+   "id": "mare-alta",
+   "title": "A maré alta"
+  },
+  {
+   "description": "Complete o Capítulo IV pela primeira vez.",
+   "id": "final-cap4",
+   "title": "Final do Capítulo IV"
+  },
+  {
+   "description": "Descubra os três finais do Capítulo IV.",
+   "id": "todos-finais-cap4",
+   "title": "Todos os finais da maré alta"
+  },
+  {
+   "description": "Chegue ao Capítulo V, depois de concluir o Capítulo IV.",
+   "id": "mare-parada",
+   "title": "O mar segurou a respiração"
+  },
+  {
+   "description": "Descubra como farol, cidade, arquivo e correntes se ligam.",
+   "id": "quatro-ancoras",
+   "title": "As quatro âncoras"
+  },
+  {
+   "description": "Complete o Capítulo V pela primeira vez.",
+   "id": "final-cap5",
+   "title": "Final do Capítulo V"
+  },
+  {
+   "description": "Descubra os três desfechos do Capítulo V.",
+   "id": "todos-finais-cap5",
+   "title": "Todos os desfechos da maré parada"
+  },
+  {
+   "description": "Chegue ao Capítulo VI, depois de concluir o Capítulo V.",
+   "id": "olho-nao-pisca",
+   "title": "A última noite"
+  },
+  {
+   "description": "Complete o Capítulo VI e feche a história de Porto Cinzento.",
+   "id": "final-cap6",
+   "title": "O fim da história"
+  },
+  {
+   "description": "Descubra os quatro finais do Capítulo VI.",
+   "id": "todos-finais-cap6",
+   "title": "Todos os finais do abismo"
+  }
+ ],
+ "chapters": [
+  {
+   "description": "Uma carta úmida, uma vila que não está nos mapas e uma luz que gira para o lado errado. Cinco finais aguardam quem ousar subir a escada.",
+   "endingIds": [
+    "fuga",
+    "guardiao",
+    "olho",
+    "loucura",
+    "sino"
+   ],
+   "id": "cap1",
+   "number": 1,
+   "numeral": "Capítulo I",
+   "scene": "hero",
+   "startNodeId": "carta1",
+   "title": "O Farol de Pedra Negra"
+  },
+  {
+   "description": "A maré recuou além do possível e a cidade antiga apareceu no fundo exposto. A vila lembra de cada favor e de cada mentira sua — e a casa de Tobias espera na rua mais funda. Três finais.",
+   "endingIds": [
+    "cidade-selada",
+    "vigia-submerso",
+    "sino-submerso"
+   ],
+   "id": "cap2",
+   "number": 2,
+   "numeral": "Capítulo II",
+   "scene": "cidade",
+   "startNodeId": "c2_inicio",
+   "title": "A Cidade Submersa"
+  },
+  {
+   "description": "Sob o arquivo da vila há um salão de nomes: todos que a maré já chamou — e os que ela ainda vai chamar, com datas. O seu nome está lá, com horário marcado para esta noite. Três finais.",
+   "endingIds": [
+    "nome-apagado",
+    "arquivista-dos-nomes",
+    "coro-dos-nomes"
+   ],
+   "id": "cap3",
+   "number": 3,
+   "numeral": "Capítulo III",
+   "scene": "nomes",
+   "startNodeId": "c3_inicio",
+   "title": "O Arquivo dos Nomes"
+  },
+  {
+   "description": "A maré subiu e não baixou: as ruas viraram canais, a carta de Tobias voltou pelo mar com data de amanhã e as correntes sob o farol estão cedendo. Ancorar, atravessar ou ficar — três finais.",
+   "endingIds": [
+    "mare-contida",
+    "travessia-da-mare",
+    "ancora-de-porto-cinzento"
+   ],
+   "id": "cap4",
+   "number": 4,
+   "numeral": "Capítulo IV",
+   "scene": "mare-alta",
+   "startNodeId": "c4_inicio",
+   "title": "A Maré Alta"
+  },
+  {
+   "description": "O mar parou como vidro, os relógios voltaram às 3h33 e os fios do farol, da cidade submersa, do arquivo e das correntes se revelam uma só máquina. O capítulo mais longo até aqui — três desfechos levam à última noite.",
+   "endingIds": [
+    "vigia-da-mare-parada",
+    "carta-para-o-amanha",
+    "coro-ao-contrario"
+   ],
+   "id": "cap5",
+   "number": 5,
+   "numeral": "Capítulo V",
+   "scene": "mare-parada",
+   "startNodeId": "c5_inicio",
+   "title": "A Maré Parada"
+  },
+  {
+   "description": "A última noite de Porto Cinzento: o céu de olhos, o sino que conta até quatro e a verdade sobre Tobias e o intervalo. Quatro finais fecham a história — escolha acordado.",
+   "endingIds": [
+    "amanhecer-comum",
+    "novo-intervalo",
+    "nome-ao-mar",
+    "olho-que-nao-pisca"
+   ],
+   "id": "cap6",
+   "number": 6,
+   "numeral": "Capítulo VI",
+   "scene": "olho-final",
+   "startNodeId": "c6_inicio",
+   "title": "O Olho que Não Pisca"
+  }
+ ],
+ "clues": [
+  {
+   "detail": "Úmida, sem selo, com cheiro de querosene. Tobias pediu: não acenda a luz, feche a porta por fora, não responda à maré.",
+   "id": "carta",
+   "name": "A carta de Tobias"
+  },
+  {
+   "detail": "A luz girou ao contrário três voltas e parou apontada para a vila. A porta estava fechada por dentro; Tobias, em lugar nenhum.",
+   "id": "ultima_noite",
+   "name": "A última noite do faroleiro"
+  },
+  {
+   "detail": "Escamas negras crescendo para dentro da madeira do barco, mornas ao toque, como pálpebras prestes a abrir.",
+   "id": "escamas",
+   "name": "Escamas no casco do barco"
+  },
+  {
+   "detail": "“A lente não amplia a luz. Ela concentra o olhar. Quem fica diante dela vira uma fechadura.”",
+   "id": "diario",
+   "name": "O diário de Tobias"
+  },
+  {
+   "detail": "As marés de Tobias não seguem a lua: os intervalos encolhem ano a ano, como uma respiração acelerando.",
+   "id": "tabuas",
+   "name": "Tábuas de maré impossíveis"
+  },
+  {
+   "detail": "Dois séculos de faroleiros com os olhos riscados. Atrás da moldura de Tobias, uma lista — seu nome era o último.",
+   "id": "retratos",
+   "name": "Retratos de olhos riscados"
+  },
+  {
+   "detail": "O canto da praia não é uma oração: é uma contagem regressiva. O farol precisa de um novo olho.",
+   "id": "canto",
+   "name": "O canto da maré baixa"
+  },
+  {
+   "detail": "“A lente é uma fechadura. O faroleiro é a chave.” Tobias sabia que você viria.",
+   "id": "mecanismo",
+   "name": "O mecanismo da lente"
+  },
+  {
+   "detail": "Todos os relógios da pensão pararam às 3h33 na noite em que Tobias sumiu. Dona Odete não deixa ninguém dar corda neles.",
+   "id": "relogio_parado",
+   "name": "O relógio parado às 3h33"
+  },
+  {
+   "detail": "Inês registra todos que a maré já chamou pelo nome, com datas. Algumas datas ainda não chegaram.",
+   "id": "lista_nomes",
+   "name": "A lista de nomes do arquivo"
+  },
+  {
+   "detail": "O sino da capela toca sozinho quando a maré recua além do possível. Quem ouve deve contar os toques — e nunca passar de três.",
+   "id": "sino",
+   "name": "O sino que toca sozinho"
+  },
+  {
+   "detail": "Pegadas descalças e fundas demais na areia exposta, indo da água até a vila. Nenhuma voltando.",
+   "id": "pegadas",
+   "name": "Pegadas na areia exposta"
+  },
+  {
+   "detail": "Uma linha de sal enegrecido na soleira indica que algo tentou entrar durante a noite — e foi lembrado de que o mar já foi só mar.",
+   "id": "sal_negro",
+   "name": "Sal negro na soleira"
+  },
+  {
+   "detail": "Uma fotografia encharcada de um faroleiro antigo diante da lente. Atrás dele, na chama, um olho aberto.",
+   "id": "foto_molhada",
+   "name": "A fotografia molhada"
+  },
+  {
+   "detail": "Em Porto Cinzento, quem fica acordado depois do sino vê mais — e é visto de volta. Dormir é uma forma de esconderijo.",
+   "id": "vigilia",
+   "name": "A regra da vigília"
+  },
+  {
+   "detail": "Quando a maré recua além do possível, ruas inteiras aparecem no fundo exposto. As casas ainda têm cortinas. Algumas janelas têm luz.",
+   "id": "ruas_submersas",
+   "name": "As ruas da cidade submersa"
+  },
+  {
+   "detail": "“A cidade não afundou. Ela foi guardada. Quem desce precisa deixar um nome na porta — ou levar um de volta.”",
+   "id": "diario_final",
+   "name": "A última página do diário"
+  },
+  {
+   "detail": "A capela submersa tem um sino menor, do tamanho de uma xícara. Ele toca quando algo anda nas ruas — e cala quando algo escuta.",
+   "id": "sino_submerso",
+   "name": "O sino da capela submersa"
+  },
+  {
+   "detail": "Na porta da casa de Tobias, na cidade submersa, há nomes riscados de dentro para fora. O último risco ainda estava fresco.",
+   "id": "nome_na_porta",
+   "name": "O nome riscado na porta"
+  },
+  {
+   "detail": "O índice não lista livros: lista pessoas, em ordem de chamada. Cada nome tem uma data — a noite em que a maré o disse pela primeira vez. Algumas datas ainda não chegaram.",
+   "id": "indice_nomes",
+   "name": "O índice do Arquivo dos Nomes"
+  },
+  {
+   "detail": "Ao lado do seu nome, uma data e um horário: hoje, 3h33. A tinta ainda estava úmida, como se o arquivo tivesse acabado de decidir.",
+   "id": "data_do_nome",
+   "name": "A data ao lado do seu nome"
+  },
+  {
+   "detail": "A página de Tobias foi riscada e reescrita dezenas de vezes, em caligrafias diferentes. A última linha, na letra dele: “Quem risca um nome precisa escrever outro no lugar. Eu escolhi o meu.”",
+   "id": "pagina_tobias",
+   "name": "A página de Tobias, riscada e reescrita"
+  },
+  {
+   "detail": "Ler os nomes em voz alta não os liberta: os reúne. Anselmo jura que o sino toca sozinho para não deixar o coro começar — três toques de aviso, nunca o quarto.",
+   "id": "coro_nomes",
+   "name": "O coro dos nomes lidos em voz alta"
+  },
+  {
+   "detail": "As tábuas novas de Inês mostram o impossível: a maré subiu e esqueceu de baixar. Cada dia, a água nas ruas ganha alguns centímetros — como se o mar estivesse se mudando para dentro da vila.",
+   "id": "mare_que_nao_baixa",
+   "name": "A maré que não baixa"
+  },
+  {
+   "detail": "A carta de Tobias voltou pelo mar, dentro de uma garrafa selada com cera. A letra é a dele, mas a data é de amanhã: “Se a maré não baixar, não a empurre. Ancore-a, atravesse-a ou fique.”",
+   "id": "carta_de_volta",
+   "name": "A carta devolvida pelo mar"
+  },
+  {
+   "detail": "Correntes grossas como troncos prendem a rocha sob o farol, elo a elo, com nomes gravados no ferro. Não seguram um barco: seguram a própria maré, há dois séculos.",
+   "id": "correntes_caverna",
+   "name": "As correntes da caverna"
+  },
+  {
+   "detail": "No poço da caverna, a lua se reflete mesmo com o céu nublado — e o reflexo mostra a maré como ela era: baixa, distante, apenas mar. Encher uma garrafa ali é guardar essa lembrança.",
+   "id": "lua_no_poco",
+   "name": "A lua no poço da caverna"
+  },
+  {
+   "detail": "Marta ensina o canto ao contrário: em vez de chamar a maré para perto, cada verso a lembra do caminho de volta. Cantado errado, porém, ele chama duas vezes.",
+   "id": "canto_invertido",
+   "name": "O canto invertido do culto"
+  },
+  {
+   "detail": "Três dias depois da maré alta, o mar parou: superfície lisa como vidro, barcos imóveis, ondas congeladas no meio do gesto. Não é calma. É uma respiração presa — de algo grande demais para caber na baía.",
+   "id": "mare_parada",
+   "name": "A maré parada como vidro"
+  },
+  {
+   "detail": "Todos os relógios de Porto Cinzento voltaram a marcar 3h33, mas os ponteiros dos segundos andam para trás, devagar, como quem desce uma escada de costas. Só o seu relógio de bolso — e o do jogo — ainda contam o tempo para a frente.",
+   "id": "relogios_333",
+   "name": "Todos os relógios às 3h33"
+  },
+  {
+   "detail": "Farol, cidade submersa, arquivo dos nomes e correntes da caverna não são quatro lugares: são quatro âncoras de uma única máquina, construída por gerações para fazer uma atenção imensa piscar — e esquecer a costa entre uma piscada e outra.",
+   "id": "quatro_ancoras",
+   "name": "As quatro âncoras de Porto Cinzento"
+  },
+  {
+   "detail": "Pegadas descalças sobre o mar parado, indo da cidade submersa até o farol. Sob o vidro da superfície, outras pegadas andam no sentido contrário, por baixo, acompanhando as suas.",
+   "id": "pegadas_vidro",
+   "name": "Pegadas sobre o mar de vidro"
+  },
+  {
+   "detail": "No mecanismo sob a lente falta uma engrenagem do tamanho de um prato. No lugar dela, sal cristalizado em forma de dentes. Alguém tirou a peça para parar a máquina — ou a máquina a cuspiu para não terminar o que começou.",
+   "id": "engrenagem_faltando",
+   "name": "A engrenagem que falta no mecanismo"
+  },
+  {
+   "detail": "Entre 3h33 e 3h34 há um minuto que não pertence a relógio nenhum. Tobias não sumiu: ele ficou segurando esse minuto aberto, como quem segura uma porta contra o vento. Quem entra no intervalo pode fechar a porta — ou ficar segurando.",
+   "id": "intervalo_333",
+   "name": "O intervalo entre 3h33 e 3h34"
+  },
+  {
+   "detail": "No registro dos nomes há uma página para a lua, com uma data e um espaço em branco. A maré chama pessoas pelo nome; a lua, ela chama pelo reflexo. Escrever um nome ali seria dar à maré um endereço novo.",
+   "id": "nome_da_lua",
+   "name": "O nome que a lua não tem"
+  },
+  {
+   "detail": "A última carta de Tobias não foi escrita para você: foi escrita para quem estivesse segurando o intervalo. “Se você está lendo isto, eu já virei um minuto. Não me tire daqui sem pôr outra coisa no lugar. E, aconteça o que acontecer, escolha acordado.”",
+   "id": "ultima_carta_tobias",
+   "name": "A última carta de Tobias"
+  },
+  {
+   "detail": "Na última noite, as estrelas sobre Porto Cinzento piscaram em intervalos regulares — todas, menos uma. Não era o céu que tinha olhos. Era a atenção, finalmente olhando de frente, sem precisar do mar para isso.",
+   "id": "ceu_de_olhos",
+   "name": "O céu de olhos"
+  },
+  {
+   "detail": "Anselmo contou a vida inteira até três. Na última noite, o sino tocou a quarta vez — e o som não chamou ninguém pelo nome. Chamou todo mundo, de uma vez, pelo nome da vila.",
+   "id": "sino_quatro",
+   "name": "O quarto toque do sino"
+  }
+ ],
+ "codex": [
+  {
+   "body": "Vila de pescadores encravada entre falésias, onde as casas se inclinam como se escutassem o mar. Não aparece em mapas recentes. Quem nasce aqui aprende cedo: depois do sino da meia-noite, não se responde a vozes vindas da água.",
+   "category": "Lugares",
+   "id": "porto-cinzento",
+   "title": "Porto Cinzento"
+  },
+  {
+   "body": "Erguido sobre rocha vulcânica, o farol não guia navios — nenhum navio passa por estas águas há décadas. Sua luz gira para dentro, para a vila, como um olho que vigia os próprios sonhos dos moradores.",
+   "category": "Lugares",
+   "id": "farol",
+   "title": "O Farol de Pedra Negra"
+  },
+  {
+   "body": "Faroleiro de Pedra Negra por quarenta anos e tio do protagonista. Escrevia cartas longas e bem-humoradas — até a última, curta e tremida, pedindo que ninguém acendesse a luz em seu lugar.",
+   "category": "Pessoas",
+   "id": "tobias",
+   "title": "Tobias Vane"
+  },
+  {
+   "body": "Círculo de sal grosso e cinza desenhado ao redor da lente do farol. Os antigos diziam que o sal lembra o mar de quando ele ainda era apenas mar — e que certas coisas não suportam essa lembrança.",
+   "category": "Rituais",
+   "id": "selo-de-sal",
+   "title": "O Selo de Sal"
+  },
+  {
+   "body": "Moradores que descem à praia nas noites sem lua para cantar de costas para a vila, de frente para o escuro. Não adoram um deus: negociam. Cada canto compra uma noite de peixes — e cobra outra coisa em troca.",
+   "category": "Facções",
+   "id": "culto",
+   "title": "O Culto da Maré Baixa"
+  },
+  {
+   "body": "Em certas noites, a maré recua além do possível e o fundo exposto sussurra nomes. Quem escuta o próprio nome deve tapar os ouvidos e voltar para casa sem olhar para trás. Nem todos voltam.",
+   "category": "Fenômenos",
+   "id": "mare",
+   "title": "A Maré que Sussurra"
+  },
+  {
+   "body": "Não é um deus, nem um monstro. É uma atenção. Algo imenso e antigo que, de tempos em tempos, volta o olhar para a costa — e a costa, por instinto, constrói faróis para olhar de volta e não piscar primeiro.",
+   "category": "Entidades",
+   "id": "olho",
+   "title": "O Olho Submerso"
+  },
+  {
+   "body": "A única hospedagem de Porto Cinzento. Odete serve café forte, tranca as portas duas vezes e mantém uma linha de sal em cada soleira. Dormir sob o teto dela é o sono mais seguro da vila — o que, aqui, é um elogio modesto.",
+   "category": "Lugares",
+   "id": "pensao",
+   "title": "A Pensão da Dona Odete"
+  },
+  {
+   "body": "O sino toca sozinho quando a maré recua além do possível. Três toques avisam; o quarto, dizem, chama alguém pelo nome. O sineiro Anselmo jura que nunca ouviu o quarto. Ele também dorme com cera nos ouvidos.",
+   "category": "Fenômenos",
+   "id": "sino",
+   "title": "O Sino da Capela"
+  },
+  {
+   "body": "Quem não dorme em Porto Cinzento atravessa estágios que a vila reconhece: 18–24h de cansaço; 24–48h de sussurros; 48–72h de figuras na borda da visão e moradores desconfiados; 72–96h de vozes que respondem e microssonos que roubam tempo; 96–120h de colapso iminente. Aos 120h — cinco dias — a vigília vira morada: um final especial de loucura, que não conclui capítulo nenhum. Dormir também tem regra: sono completo só com cansaço real e recarga de 12h; cochilo curto só depois de horas acordado, uma vez por período longo, com ressaca ao acordar. Café e rituais empurram o limite cobrando dívida maior depois — nunca apagam a conta.",
+   "category": "Fenômenos",
+   "id": "vigilia",
+   "title": "A Vigília e as Alucinações"
+  },
+  {
+   "body": "Dormir em lugar seguro não garante descanso: os sonhos aqui são cartas que a maré escreve. Alguns revelam o que os arquivos escondem. Outros cobram o favor depois, em noites futuras.",
+   "category": "Fenômenos",
+   "id": "sonhos",
+   "title": "Sonhos da Maré"
+  },
+  {
+   "body": "Filha de Silas, remenda redes e faz perguntas que os adultos evitam. É a única pessoa da vila que fala de Tobias no presente — como se ele só estivesse atrasado para o jantar.",
+   "category": "Pessoas",
+   "id": "livia",
+   "title": "Lívia, a filha do pescador"
+  },
+  {
+   "body": "Porto Cinzento já foi maior. Quando a maré recua além do possível, a parte antiga da vila aparece no fundo exposto: ruas, uma capela, casas com cortinas. Os moradores fingem que ela não existe. As pegadas na lama contam outra história.",
+   "category": "Lugares",
+   "id": "cidade-submersa",
+   "title": "A Cidade Submersa"
+  },
+  {
+   "body": "Na rua mais funda da cidade submersa fica a casa onde Tobias nasceu. A porta tem nomes riscados de dentro para fora. Dizem que quem entra precisa deixar um nome — ou levar um de volta.",
+   "category": "Lugares",
+   "id": "casa-tobias",
+   "title": "A Casa de Tobias"
+  },
+  {
+   "body": "Selos de sal, vigílias de vela, oferendas de moedas antigas: os rituais de Porto Cinzento usam o que cabe no bolso. Cada um consome tempo do relógio — e a maré presta atenção em quem ritualiza.",
+   "category": "Rituais",
+   "id": "rituais-vila",
+   "title": "Rituais da Vila"
+  },
+  {
+   "body": "Em Porto Cinzento, ninguém esquece um favor — nem uma mentira. Silas, Odete, Inês e Marta guardam cada palavra sua, e cobram ou recompensam quando a maré baixa. O diário registra o que a vila lembra de você.",
+   "category": "Fenômenos",
+   "id": "memoria-vila",
+   "title": "A Memória da Vila"
+  },
+  {
+   "body": "Sob o arquivo da vila há um salão que não consta da planta: estantes até onde a lanterna alcança, um registro gigante sobre a mesa e água rasa no chão refletindo tudo. Ali ficam os nomes que a maré já chamou — e os que ela ainda vai chamar, com datas.",
+   "category": "Lugares",
+   "id": "arquivo-nomes",
+   "title": "O Arquivo dos Nomes"
+  },
+  {
+   "body": "Guardiã dos registros de Porto Cinzento e, em segredo, do Arquivo dos Nomes. Inês cataloga pessoas como quem cataloga livros: com carinho, precisão e a certeza de que alguns volumes se leem sozinhos à noite.",
+   "category": "Pessoas",
+   "id": "ines",
+   "title": "Inês, a arquivista"
+  },
+  {
+   "body": "Toca o sino da capela há cinquenta anos e dorme com cera nos ouvidos. Anselmo conta os toques como quem conta respirações: três avisam, o quarto chama. Ele nunca ouviu o quarto. Ele também nunca dorme sem a cera.",
+   "category": "Pessoas",
+   "id": "anselmo",
+   "title": "Anselmo, o sineiro"
+  },
+  {
+   "body": "Quem anda por Porto Cinzento carrega os lugares consigo: o cais, a pensão, o farol, as ruas submersas. O álbum guarda cada lugar visitado em desenho de nanquim sobre papel de mapa — porque, aqui, lembrar de um lugar é uma forma de ele lembrar de você.",
+   "category": "Fenômenos",
+   "id": "album-lugares",
+   "title": "O Álbum de Lugares"
+  },
+  {
+   "body": "Depois do Arquivo dos Nomes, a maré fez o contrário do costume: subiu e não baixou. As ruas viraram canais, os telhados viraram calçadas e a vila aprendeu a viver com água nos tornozelos — enquanto decide se ancora o mar, atravessa-o ou fica.",
+   "category": "Fenômenos",
+   "id": "mare-alta",
+   "title": "A Maré Alta"
+  },
+  {
+   "body": "Sob a rocha do farol há uma caverna de escadas de pedra, correntes com nomes gravados e um poço onde a lua se reflete mesmo sem céu. Os antigos diziam que o farol não foi construído sobre a caverna: foi construído para tampá-la.",
+   "category": "Lugares",
+   "id": "caverna-farol",
+   "title": "A Caverna sob o Farol"
+  },
+  {
+   "body": "Depois de subir e não baixar, a maré fez o que nenhuma tábua previa: parou. Superfície de vidro, barcos imóveis, ondas presas no meio do gesto. Os pescadores dizem que o mar está segurando a respiração. Ninguém pergunta de quem é o pulmão.",
+   "category": "Fenômenos",
+   "id": "mare-parada",
+   "title": "A Maré Parada"
+  },
+  {
+   "body": "O farol olha, a cidade guarda, o arquivo nomeia e as correntes seguram. Quatro âncoras de uma só máquina, erguida por gerações que nunca se conheceram — cada uma achando que construía apenas a sua parte. A máquina não foi feita para vencer a atenção. Foi feita para fazê-la piscar.",
+   "category": "Fenômenos",
+   "id": "quatro-ancoras",
+   "title": "As Quatro Âncoras"
+  },
+  {
+   "body": "Sob a sala da lente, engrenagens do tamanho de rodas de carroça giram ligadas às correntes da caverna e ao sino da capela por cabos que ninguém admite ter instalado. A lente não é a máquina. É só a parte que se vê de longe.",
+   "category": "Lugares",
+   "id": "mecanismo-farol",
+   "title": "O Mecanismo do Farol"
+  },
+  {
+   "body": "Entre 3h33 e 3h34 existe um minuto fora dos relógios, onde o tempo da vila fica guardado como água numa represa. Faroleiros antigos chamavam-no de intervalo. Quem o segura, segura Porto Cinzento inteiro — e não pode dormir.",
+   "category": "Fenômenos",
+   "id": "intervalo",
+   "title": "O Intervalo"
+  },
+  {
+   "body": "Tobias Vane não morreu nem fugiu. Na última noite, ele entrou no intervalo e ficou segurando a porta entre o minuto e o mundo, para a atenção não passar. As cartas que voltam pelo mar são ele, escrevendo de dentro de um minuto que nunca termina de passar.",
+   "category": "Pessoas",
+   "id": "tobias-intervalo",
+   "title": "Tobias, o Minuto"
+  },
+  {
+   "body": "A atenção voltou o olhar para a costa uma vez, há dois séculos, e a costa respondeu construindo um farol para olhar de volta. Desde então é um concurso de quem pisca primeiro. A vila inteira — ruas, nomes, correntes, sino — é o esforço de gerações para não perder.",
+   "category": "Entidades",
+   "id": "olho-nao-pisca",
+   "title": "O Olho que Não Pisca"
+  },
+  {
+   "body": "Cartas jogadas ao mar em Porto Cinzento às vezes voltam, seladas em garrafas, com datas que ainda não chegaram. A de Tobias voltou com um conselho de três verbos: ancorar, atravessar ou ficar. Nenhum deles é fugir.",
+   "category": "Fenômenos",
+   "id": "carta-de-volta",
+   "title": "A Carta de Volta"
+  }
+ ],
+ "creator": "r_leichter",
+ "difficulties": [
+  {
+   "description": "Para viver a narrativa: dormir exige menos cansaço, a dívida e as alucinações crescem devagar e a recuperação é melhor. O final de loucura continua existindo aos 5 dias acordado.",
+   "id": "historia",
+   "label": "História",
+   "params": {
+    "awakeHallucination": [
+     30,
+     60,
+     84
+    ],
+    "coffeeDebt": 0.6,
+    "coffeeRelief": 1.3,
+    "cooldownScale": 0.7,
+    "debtRate": 0.5,
+    "eventChance": 0.5,
+    "fatigueRate": 0.7,
+    "hallucinationScore": 0.7,
+    "lucidityDrain": 0.5,
+    "recovery": 1.35,
+    "ritualRestore": 1.3,
+    "sleepReqScale": 0.75
+   }
+  },
+  {
+   "description": "O balanceamento oficial da v7: sono com recarga, estágios de privação com avisos e o final de loucura aos 120h. É o modo padrão dos perfis existentes.",
+   "id": "mare",
+   "label": "Maré",
+   "params": {
+    "awakeHallucination": [
+     24,
+     48,
+     72
+    ],
+    "coffeeDebt": 1,
+    "coffeeRelief": 1,
+    "cooldownScale": 1,
+    "debtRate": 1,
+    "eventChance": 1,
+    "fatigueRate": 1,
+    "hallucinationScore": 1,
+    "lucidityDrain": 1,
+    "recovery": 1,
+    "ritualRestore": 1,
+    "sleepReqScale": 1
+   }
+  },
+  {
+   "description": "Para quem quer sofrer com gosto: dívida e alucinações mais rápidas, recuperação menor, eventos de sono mais prováveis e café/rituais menos eficazes. Avisos continuam justos.",
+   "id": "abismo",
+   "label": "Abismo",
+   "params": {
+    "awakeHallucination": [
+     20,
+     40,
+     60
+    ],
+    "coffeeDebt": 1.5,
+    "coffeeRelief": 0.7,
+    "cooldownScale": 1.2,
+    "debtRate": 1.5,
+    "eventChance": 1.3,
+    "fatigueRate": 1.25,
+    "hallucinationScore": 1.25,
+    "lucidityDrain": 1.5,
+    "recovery": 0.75,
+    "ritualRestore": 0.7,
+    "sleepReqScale": 1.15
+   }
+  }
+ ],
+ "dreamNodeIds": [
+  "sonho_biblioteca",
+  "sonho_tobias",
+  "sonho"
+ ],
+ "endings": [
+  {
+   "chapter": 1,
+   "endingId": "fuga",
+   "nodeId": "final_fuga2",
+   "subtitle": "Você fechou a porta. Ela continua lá.",
+   "title": "Final I — A Luz Apagada"
+  },
+  {
+   "chapter": 1,
+   "endingId": "guardiao",
+   "nodeId": "final_guardiao2",
+   "subtitle": "Alguém precisa olhar de volta. Agora é você.",
+   "title": "Final II — O Novo Guardião"
+  },
+  {
+   "chapter": 1,
+   "endingId": "olho",
+   "nodeId": "final_olho2",
+   "subtitle": "Você sabe. Agora não consegue mais não saber.",
+   "title": "Final III — O Olho Aberto"
+  },
+  {
+   "chapter": 1,
+   "endingId": "loucura",
+   "nodeId": "final_loucura",
+   "subtitle": "Sua clareza se apagou. A maré, não.",
+   "title": "Final IV — A Maré Interior"
+  },
+  {
+   "chapter": 1,
+   "endingId": "sino",
+   "nodeId": "final_sino2",
+   "subtitle": "Você chamou a maré pelo nome errado. Ela recuou.",
+   "title": "Final V — O Quarto Toque"
+  },
+  {
+   "chapter": 2,
+   "endingId": "cidade-selada",
+   "nodeId": "c2_final_selo2",
+   "subtitle": "Você guardou a cidade. Sem deixar seu nome na porta.",
+   "title": "Final do Capítulo II — A Rua Fechada"
+  },
+  {
+   "chapter": 2,
+   "endingId": "sino-submerso",
+   "nodeId": "c2_final_sino2",
+   "subtitle": "Você chamou a cidade pelo nome errado. Ela recuou.",
+   "title": "Final do Capítulo II — O Quarto Toque, de Novo"
+  },
+  {
+   "chapter": 2,
+   "endingId": "vigia-submerso",
+   "nodeId": "c2_final_vigia2",
+   "subtitle": "Seu nome está na porta. A cidade dorme sob a sua vigia.",
+   "title": "Final do Capítulo II — O Vigia da Cidade"
+  },
+  {
+   "chapter": 3,
+   "endingId": "nome-apagado",
+   "nodeId": "c3_final_apagado2",
+   "subtitle": "Seu nome é só seu outra vez. A vila esqueceu — Inês, não.",
+   "title": "Final do Capítulo III — A Página em Branco"
+  },
+  {
+   "chapter": 3,
+   "endingId": "arquivista-dos-nomes",
+   "nodeId": "c3_final_arquivista2",
+   "subtitle": "Você guarda os nomes agora. Inclusive o seu.",
+   "title": "Final do Capítulo III — O Arquivista dos Nomes"
+  },
+  {
+   "chapter": 3,
+   "endingId": "coro-dos-nomes",
+   "nodeId": "c3_final_coro2",
+   "subtitle": "Você leu todos em voz alta. E todos responderam.",
+   "title": "Final do Capítulo III — O Coro dos Nomes"
+  },
+  {
+   "chapter": 4,
+   "endingId": "ancora-de-porto-cinzento",
+   "nodeId": "c4_final_ancora2",
+   "subtitle": "Você ficou. A maré baixa porque alguém segura o nome dela.",
+   "title": "Final do Capítulo IV — A Âncora de Porto Cinzento"
+  },
+  {
+   "chapter": 4,
+   "endingId": "mare-contida",
+   "nodeId": "c4_final_selo2",
+   "subtitle": "Você ancorou o mar nas correntes. A vila voltou a ter ruas.",
+   "title": "Final do Capítulo IV — A Maré Contida"
+  },
+  {
+   "chapter": 4,
+   "endingId": "travessia-da-mare",
+   "nodeId": "c4_final_barco2",
+   "subtitle": "Você atravessou a maré alta de barco. Ela baixou atrás de vocês.",
+   "title": "Final do Capítulo IV — A Travessia"
+  },
+  {
+   "chapter": 5,
+   "endingId": "carta-para-o-amanha",
+   "nodeId": "c5_final_carta2",
+   "subtitle": "Você pagou com tinta. O amanhã foi avisado.",
+   "title": "Desfecho do Capítulo V — A Carta para o Amanhã"
+  },
+  {
+   "chapter": 5,
+   "endingId": "coro-ao-contrario",
+   "nodeId": "c5_final_coro2",
+   "subtitle": "Você pagou com a voz. A vila aprendeu a virar de frente.",
+   "title": "Desfecho do Capítulo V — O Coro ao Contrário"
+  },
+  {
+   "chapter": 5,
+   "endingId": "vigia-da-mare-parada",
+   "nodeId": "c5_final_vigia2",
+   "subtitle": "Você pagou com sono. Agora há duas mãos segurando o minuto.",
+   "title": "Desfecho do Capítulo V — O Vigia da Maré Parada"
+  },
+  {
+   "chapter": 6,
+   "endingId": "amanhecer-comum",
+   "nodeId": "c6_final_amanhecer3",
+   "subtitle": "Você apagou a luz. A atenção piscou — e a vila virou comum.",
+   "title": "Final — O Amanhecer Comum"
+  },
+  {
+   "chapter": 6,
+   "endingId": "nome-ao-mar",
+   "nodeId": "c6_final_nome3",
+   "subtitle": "Você deu o seu nome. A vila acordou comum — sem você nela.",
+   "title": "Final — O Nome ao Mar"
+  },
+  {
+   "chapter": 6,
+   "endingId": "novo-intervalo",
+   "nodeId": "c6_final_intervalo3",
+   "subtitle": "Você ficou segurando o minuto. Tobias desceu para o jantar.",
+   "title": "Final — O Novo Intervalo"
+  },
+  {
+   "chapter": 6,
+   "endingId": "olho-que-nao-pisca",
+   "nodeId": "c6_final_olho3",
+   "subtitle": "Você olhou de volta. O abismo piscou primeiro.",
+   "title": "Final — O Olho que Não Pisca"
+  },
+  {
+   "chapter": null,
+   "endingId": "loucura-vigilia-120",
+   "nodeId": "final_loucura_vigilia",
+   "subtitle": "Você se perdeu na própria loucura. Este final não conclui o capítulo nem desbloqueia o seguinte.",
+   "title": "Final especial — Cinco Dias de Vigília"
+  }
+ ],
+ "factions": [
+  {
+   "id": "pescadores",
+   "name": "Pescadores do cais"
+  },
+  {
+   "id": "arquivo",
+   "name": "Arquivo da vila"
+  },
+  {
+   "id": "culto",
+   "name": "Culto da Maré Baixa"
+  }
+ ],
+ "game": "A Maré que Sussurra",
+ "gameVersion": "8.0.1",
+ "hallucinations": {
+  "labels": [
+   "Mente descansada",
+   "Sussurros leves",
+   "Figuras na borda da visão",
+   "A voz responde"
+  ],
+  "whispers": [
+   "…{nome}…",
+   "Você ouviu isso? Ninguém mais ouviu.",
+   "A sombra na parede demorou a acompanhar você.",
+   "Alguém respirou no ritmo do seu coração.",
+   "Seu nome, sussurrado de um lugar vazio.",
+   "A luz piscou só para você."
+  ]
+ },
+ "items": [
+  {
+   "id": "amuleto",
+   "name": "Amuleto de sal"
+  },
+  {
+   "id": "chave",
+   "name": "Chave de latão"
+  },
+  {
+   "id": "lanterna",
+   "name": "Lanterna de vigia"
+  },
+  {
+   "id": "chave_pensao",
+   "name": "Chave do quarto da pensão"
+  },
+  {
+   "id": "vela",
+   "name": "Vela de sebo"
+  },
+  {
+   "id": "moeda",
+   "name": "Moeda antiga do fundo do mar"
+  },
+  {
+   "id": "cafe",
+   "name": "Café forte da Dona Odete"
+  },
+  {
+   "id": "sal_grosso",
+   "name": "Sal grosso consagrado"
+  },
+  {
+   "id": "sino_menor",
+   "name": "Sino menor da capela"
+  },
+  {
+   "id": "mapa_submerso",
+   "name": "Mapa das ruas submersas"
+  },
+  {
+   "id": "chave_ferro",
+   "name": "Chave de ferro da casa"
+  },
+  {
+   "id": "chave_arquivo",
+   "name": "Chave do Arquivo dos Nomes"
+  },
+  {
+   "id": "pagina_em_branco",
+   "name": "Página em branco do registro"
+  },
+  {
+   "id": "tinta_mare",
+   "name": "Tinta de maré de Inês"
+  },
+  {
+   "id": "cera_ouvidos",
+   "name": "Cera para os ouvidos"
+  },
+  {
+   "id": "chave_caverna",
+   "name": "Chave da grade da caverna"
+  },
+  {
+   "id": "corda_barco",
+   "name": "Corda do barco de Silas"
+  },
+  {
+   "id": "garrafa_mare",
+   "name": "Garrafa com água do poço da lua"
+  },
+  {
+   "id": "chave_mecanismo",
+   "name": "Chave do mecanismo do farol"
+  },
+  {
+   "id": "engrenagem_sal",
+   "name": "Engrenagem de sal"
+  },
+  {
+   "id": "frasco_eco",
+   "name": "Frasco com um eco guardado"
+  }
+ ],
+ "memories": [
+  {
+   "flag": "mem_ajudou_silas",
+   "text": "Você remendou a rede com Silas e Lívia no cais. Os pescadores lembram."
+  },
+  {
+   "flag": "mem_mentiu_silas",
+   "text": "Você inventou um recado de Tobias para Silas. Ele acreditou — e a vila anotou."
+  },
+  {
+   "flag": "mem_confessou_silas",
+   "text": "Você confessou a mentira a Silas. Doeu, mas o cais respeita quem confessa."
+  },
+  {
+   "flag": "mem_dobrou_mentira",
+   "text": "Você sustentou a mentira diante de Silas. O cais não esquece."
+  },
+  {
+   "flag": "mem_mentiu_odete",
+   "text": "Você mentiu para Dona Odete sobre o motivo da visita. Está no caderninho dela."
+  },
+  {
+   "flag": "mem_confessou_odete",
+   "text": "Você confessou a mentira a Dona Odete. Ela riscou uma linha no caderninho."
+  },
+  {
+   "flag": "mem_aceitou_amuleto",
+   "text": "Você aceitou o amuleto de sal de Marta. O culto considera isso um acordo."
+  },
+  {
+   "flag": "mem_recusou_marta",
+   "text": "Você recusou o presente de Marta na Rua das Redes. Ela lembra."
+  },
+  {
+   "flag": "catalogou",
+   "text": "Você ajudou Inês a catalogar os registros do arquivo. Ela confia nas suas mãos."
+  },
+  {
+   "flag": "mem_cantou_culto",
+   "text": "Você cantou com o Culto da Maré Baixa, de costas para a vila."
+  },
+  {
+   "flag": "mem_respondeu_voz",
+   "text": "Você respondeu à voz que chamou seu nome. Algo registrou a sua voz."
+  },
+  {
+   "flag": "mem_dormiu_rua",
+   "text": "Você dormiu em lugar inapropriado em Porto Cinzento. A vila comentou."
+  },
+  {
+   "flag": "mem_vigilia_longa",
+   "text": "Você passou dias acordado e a vila percebeu: olhares desviados, portas fechadas mais cedo, conversas que param quando você chega."
+  },
+  {
+   "flag": "mem_vigilia_120",
+   "text": "Você ficou cinco dias acordado em Porto Cinzento. A vila ainda conta essa história baixinho, como aviso."
+  },
+  {
+   "flag": "ritual_rua_selada",
+   "text": "Você realizou o ritual de fechar a rua submersa com sal e mapa."
+  },
+  {
+   "flag": "mem_prometeu_ines",
+   "text": "Você prometeu a Inês que não leria os nomes em voz alta. Ela anotou a promessa no índice."
+  },
+  {
+   "flag": "mem_quebrou_promessa",
+   "text": "Você quebrou a promessa feita a Inês e leu os nomes em voz alta. O arquivo registrou."
+  },
+  {
+   "flag": "mem_conversou_clima_anselmo",
+   "text": "Você conversou sobre o clima com Anselmo na capela. Ele contou os toques enquanto falava."
+  },
+  {
+   "flag": "ritual_nomes_feita",
+   "text": "Você fez a vigília dos nomes à luz da vela, sem dizer nenhum em voz alta."
+  },
+  {
+   "flag": "mem_ajudou_vila_inundada",
+   "text": "Você ajudou a escorar casas e carregar sal na vila inundada. Os telhados lembram."
+  },
+  {
+   "flag": "mem_prometeu_livia",
+   "text": "Você prometeu a Lívia que, se partisse de barco, ela iria junto — e que ninguém ficaria para trás."
+  },
+  {
+   "flag": "ritual_ancora_feita",
+   "text": "Você fez a vigília da âncora com a água do poço da lua. A maré ouviu — e hesitou."
+  },
+  {
+   "flag": "mem_contou_verdade",
+   "text": "Você contou à vila a verdade sobre a maré parada. Porto Cinzento ouviu — e ficou de pé."
+  },
+  {
+   "flag": "mem_escondeu_verdade",
+   "text": "Você escondeu da vila o que sabia sobre a maré parada. O silêncio também foi anotado."
+  },
+  {
+   "flag": "mem_prometeu_acordar_odete",
+   "text": "Você prometeu a Dona Odete que a acordaria antes das 3h33. Ela guarda promessas no caderninho."
+  },
+  {
+   "flag": "mem_guardou_eco_livia",
+   "text": "Você guardou o eco da voz de Lívia num frasco, para a maré não ficar com ele."
+  },
+  {
+   "flag": "mem_cantou_ao_contrario",
+   "text": "Você cantou o coro ao contrário com o Culto da Maré Baixa, de frente para a vila."
+  },
+  {
+   "flag": "ritual_silencio_feita",
+   "text": "Você fez a vigília do silêncio e ouviu o que o mar parado estava segurando."
+  },
+  {
+   "flag": "ritual_quatro_ancoras_feita",
+   "text": "Você selou as quatro âncoras com sal e a engrenagem. A máquina inteira ouviu."
+  },
+  {
+   "flag": "mem_recusou_olhar",
+   "text": "Você recusou olhar de volta na última noite. A vila lembra de quem desvia os olhos por ela."
+  }
+ ],
+ "note": "Catálogo completo do conteúdo do jogo (sem nenhum dado de jogador): capítulos, lugares do álbum, Codex, conquistas, pistas, itens, facções, memórias dos NPCs, rituais, eventos de sono, sonhos, os 22 finais, NPCs/retratos, dificuldades e textos de alucinação. As cenas em si são exportadas por exportStoryChapter (capítulos 1 a 6).",
+ "npcs": [
+  {
+   "description": "Retrato em nanquim preto sobre papel envelhecido de Silas, pescador idoso de barba grisalha e gorro de lã",
+   "expressions": [
+    "neutra",
+    "tensa",
+    "estranha"
+   ],
+   "name": "Silas, o pescador",
+   "portraitFiles": {
+    "estranha": "retrato-silas-estranha.webp",
+    "neutra": "retrato-silas-neutra.webp",
+    "tensa": "retrato-silas-tensa.webp"
+   },
+   "speakerKey": "Silas"
+  },
+  {
+   "description": "Retrato em nanquim preto sobre papel envelhecido de Dona Odete, senhora de coque apertado e avental, segurando o caderninho",
+   "expressions": [
+    "neutra",
+    "tensa",
+    "estranha"
+   ],
+   "name": "Dona Odete",
+   "portraitFiles": {
+    "estranha": "retrato-odete-estranha.webp",
+    "neutra": "retrato-odete-neutra.webp",
+    "tensa": "retrato-odete-tensa.webp"
+   },
+   "speakerKey": "Odete"
+  },
+  {
+   "description": "Retrato em nanquim preto sobre papel envelhecido de Inês, arquivista de óculos redondos segurando um registro antigo",
+   "expressions": [
+    "neutra",
+    "tensa",
+    "estranha"
+   ],
+   "name": "Inês, a arquivista",
+   "portraitFiles": {
+    "estranha": "retrato-ines-estranha.webp",
+    "neutra": "retrato-ines-neutra.webp",
+    "tensa": "retrato-ines-tensa.webp"
+   },
+   "speakerKey": "Inês"
+  },
+  {
+   "description": "Retrato em nanquim preto sobre papel envelhecido de Marta, viúva de xale escuro com amuleto de sal",
+   "expressions": [
+    "neutra",
+    "tensa",
+    "estranha"
+   ],
+   "name": "Marta, a viúva",
+   "portraitFiles": {
+    "estranha": "retrato-marta-estranha.webp",
+    "neutra": "retrato-marta-neutra.webp",
+    "tensa": "retrato-marta-tensa.webp"
+   },
+   "speakerKey": "Marta"
+  },
+  {
+   "description": "Retrato em nanquim preto sobre papel envelhecido de Anselmo, sineiro muito velho de barba branca e cera nos ouvidos",
+   "expressions": [
+    "neutra",
+    "tensa",
+    "estranha"
+   ],
+   "name": "Anselmo, o sineiro",
+   "portraitFiles": {
+    "estranha": "retrato-anselmo-estranha.webp",
+    "neutra": "retrato-anselmo-neutra.webp",
+    "tensa": "retrato-anselmo-tensa.webp"
+   },
+   "speakerKey": "Anselmo"
+  },
+  {
+   "description": "Retrato em nanquim preto sobre papel envelhecido de Lívia, jovem de trança escura remendando uma rede",
+   "expressions": [
+    "neutra",
+    "tensa",
+    "estranha"
+   ],
+   "name": "Lívia, a filha do pescador",
+   "portraitFiles": {
+    "estranha": "retrato-livia-estranha.webp",
+    "neutra": "retrato-livia-neutra.webp",
+    "tensa": "retrato-livia-tensa.webp"
+   },
+   "speakerKey": "Lívia"
+  }
+ ],
+ "places": [
+  {
+   "chapter": "Capítulo I",
+   "description": "Vila de pescadores entre falésias, casas tortas inclinadas como quem escuta o mar. Não aparece em mapas recentes — e prefere assim.",
+   "id": "porto-cinzento",
+   "name": "Porto Cinzento",
+   "nodeIds": [
+    "chegada",
+    "noite",
+    "c2_final_selo2",
+    "c2_final_sino2"
+   ],
+   "scene": "hero"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "Onde Silas remenda a mesma rede há anos e o barco encalhado cresce escamas para dentro da madeira. Conversas aqui duram cinco minutos — ou uma vida.",
+   "id": "cais",
+   "name": "O Cais",
+   "nodeIds": [
+    "silas1",
+    "silas_tio",
+    "silas_farol",
+    "silas_clima",
+    "barco1",
+    "barco_tocar",
+    "silas_mentira",
+    "silas_rede",
+    "acorda_cais",
+    "c2_silas",
+    "c2_silas_confissao",
+    "c2_silas_dobra",
+    "c2_sino_ganho",
+    "c3_silas",
+    "c3_silas_clima",
+    "c4_silas",
+    "c4_silas_clima",
+    "c4_livia",
+    "c4_livia_promessa",
+    "c5_silas",
+    "c5_silas_clima",
+    "c5_livia",
+    "c5_livia_eco",
+    "c6_silas",
+    "c6_livia"
+   ],
+   "scene": "porto"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "Rua estreita de casas sem número, onde Marta espera quem chega sabendo o nome da pessoa antes dela dizer.",
+   "id": "rua-redes",
+   "name": "Rua das Redes",
+   "nodeIds": [
+    "rua",
+    "marta",
+    "marta_nome",
+    "vigilia_rua",
+    "vigilia_farol",
+    "c3_marta",
+    "c4_marta",
+    "c4_marta_canto",
+    "c4_marta_presente"
+   ],
+   "scene": "porto"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "Café forte, portas trancadas duas vezes e uma linha de sal em cada soleira. O sono mais seguro da vila — o que é um elogio modesto.",
+   "id": "pensao",
+   "name": "Pensão da Dona Odete",
+   "nodeIds": [
+    "pensao1",
+    "pensao_mentira",
+    "pensao_relogios",
+    "pensao_cafe",
+    "acorda",
+    "c2_acorda",
+    "c2_odete",
+    "c2_odete_confissao",
+    "c2_odete_sal",
+    "ritual_cafe",
+    "c3_odete",
+    "c3_acorda_pensao",
+    "c4_odete",
+    "c4_odete_presente",
+    "c4_acorda_pensao",
+    "c5_odete",
+    "c5_relogios",
+    "c5_odete_presente",
+    "c5_acorda_pensao",
+    "c6_odete",
+    "c6_pensao_relogios",
+    "c6_acorda_pensao"
+   ],
+   "scene": "pensao"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "Papel velho, vela e Inês atrás da mesa. Diários, tábuas de maré e retratos de olhos riscados — os mortos aqui têm pressa.",
+   "id": "arquivo",
+   "name": "Arquivo da Vila",
+   "nodeIds": [
+    "arquivo_porta",
+    "arquivo_busca",
+    "diario",
+    "tabuas",
+    "retratos",
+    "arquivo_mais",
+    "gaveta",
+    "livro",
+    "ines_sono",
+    "ines_lista",
+    "catalogar",
+    "acorda_arquivo",
+    "c2_ines",
+    "c2_ines_mapa",
+    "c2_ines_casa",
+    "c3_hub",
+    "c3_ines",
+    "c3_indice",
+    "c3_data",
+    "c3_catalogo",
+    "c3_acorda_arquivo",
+    "c4_ines",
+    "c4_tabuas_altas",
+    "c4_chave_caverna",
+    "c4_carta_volta",
+    "c5_ines",
+    "c5_tabuas_paradas",
+    "c5_quatro_ancoras",
+    "c5_carta_preparo",
+    "c6_ines",
+    "c6_ines_pagina"
+   ],
+   "scene": "arquivo"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "Areia exposta pela maré impossível, poças refletindo estrelas erradas e pegadas fundas demais indo da água até a vila. Nenhuma voltando.",
+   "id": "praia",
+   "name": "A Praia do Canto",
+   "nodeIds": [
+    "procissao",
+    "procissao_fim",
+    "canto_junto",
+    "pegadas_praia",
+    "ritual_oferenda",
+    "c6_praia_vidro",
+    "c6_pegadas_volta"
+   ],
+   "scene": "praia"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "Sobre rocha vulcânica, a luz gira para dentro, para a vila, como um olho que vigia os sonhos dos moradores. Nenhum navio passa por aqui há décadas.",
+   "id": "farol",
+   "name": "Farol de Pedra Negra",
+   "nodeIds": [
+    "farol_base",
+    "janela",
+    "bater",
+    "acorda_farol",
+    "evento_outro_lugar",
+    "c3_farol",
+    "c4_farol",
+    "c4_acorda_farol",
+    "c4_final_ancora2",
+    "c5_farol",
+    "c5_acorda_farol",
+    "c6_trilha",
+    "c6_final_amanhecer3"
+   ],
+   "scene": "farol"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "Degraus gastos por dois séculos de faroleiros e inscrições que mudam quando ninguém olha. Contar os degraus é uma forma de oração.",
+   "id": "escada-farol",
+   "name": "A Escada do Farol",
+   "nodeIds": [
+    "escada",
+    "inscricoes",
+    "acorda_escada"
+   ],
+   "scene": "farol"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "A lente não amplia a luz: concentra o olhar. Quem fica diante dela vira uma fechadura — e sente a chave girando.",
+   "id": "sala-lente",
+   "name": "A Sala da Lente",
+   "nodeIds": [
+    "lampada",
+    "voz",
+    "final_fuga1",
+    "final_guardiao1",
+    "final_sino1",
+    "ritual_vigilia",
+    "c3_lente",
+    "c4_lente",
+    "c5_lente_parada",
+    "c6_lente",
+    "c6_tobias_intervalo",
+    "c6_final_intervalo2"
+   ],
+   "scene": "lente"
+  },
+  {
+   "chapter": "Capítulo II",
+   "description": "Quando a maré recuou além do possível e não voltou, o fundo virou lama, poças e ruas. A vila inteira fingiu que não estava acordada.",
+   "id": "praia-exposta",
+   "name": "A Praia Exposta",
+   "nodeIds": [
+    "c2_praia",
+    "c2_acorda_praia",
+    "c2_marta",
+    "c2_marta_presente",
+    "c2_marta_culto"
+   ],
+   "scene": "cidade"
+  },
+  {
+   "chapter": "Capítulo II",
+   "description": "A parte antiga de Porto Cinzento, guardada sob o mar: ruas, casas com cortinas e janelas com luz. Ela não afundou. Foi guardada.",
+   "id": "cidade-submersa",
+   "name": "A Cidade Submersa",
+   "nodeIds": [
+    "c2_inicio",
+    "c2_ruas",
+    "c2_acorda_rua",
+    "c2_escolha",
+    "c2_final_selo1",
+    "c2_final_sino1",
+    "c2_final_vigia2",
+    "ritual_fechar_rua"
+   ],
+   "scene": "cidade"
+  },
+  {
+   "chapter": "Capítulos II, III e IV",
+   "description": "Três toques avisam; o quarto chama alguém pelo nome. Anselmo dorme com cera nos ouvidos e jura que nunca ouviu o quarto.",
+   "id": "capela",
+   "name": "A Capela e o Sino",
+   "nodeIds": [
+    "c2_capela",
+    "c3_anselmo",
+    "c3_anselmo_sino",
+    "c4_anselmo",
+    "c4_anselmo_sino",
+    "c4_cera",
+    "c5_anselmo",
+    "c5_sino_parado",
+    "c5_cera",
+    "c6_anselmo",
+    "c6_capela",
+    "c6_sino_quatro"
+   ],
+   "scene": "capela"
+  },
+  {
+   "chapter": "Capítulo II",
+   "description": "Na rua mais funda da cidade submersa, a casa onde Tobias nasceu. A porta tem nomes riscados de dentro para fora.",
+   "id": "casa-tobias",
+   "name": "A Casa de Tobias",
+   "nodeIds": [
+    "c2_casa_porta",
+    "c2_sala",
+    "c2_diario",
+    "c2_espelho",
+    "c2_final_vigia1",
+    "c5_casa_porta",
+    "c5_casa_sala",
+    "c5_espelho_casa",
+    "c6_casa_tobias",
+    "c6_diario_ultimo"
+   ],
+   "scene": "casa"
+  },
+  {
+   "chapter": "Capítulo III",
+   "description": "Salão sob o arquivo, estantes sem fim e um registro gigante: todos que a maré já chamou — e os que ela ainda vai chamar, com datas.",
+   "id": "arquivo-nomes",
+   "name": "O Arquivo dos Nomes",
+   "nodeIds": [
+    "c3_inicio",
+    "c3_sala",
+    "c3_prateleiras",
+    "c3_pagina_tobias",
+    "c3_nome",
+    "c3_revelacao",
+    "c3_preparo",
+    "c3_decisao",
+    "ritual_nomes",
+    "c3_final_apagado1",
+    "c3_final_arquivista1",
+    "c3_final_coro1",
+    "c5_arquivo_nomes",
+    "c5_prateleiras",
+    "c5_pagina_final",
+    "c5_nome_lua",
+    "c6_arquivo_nomes",
+    "c6_registro_final"
+   ],
+   "scene": "nomes"
+  },
+  {
+   "chapter": "Capítulo IV",
+   "description": "A maré subiu e não baixou: ruas viraram canais, telhados viraram calçadas e a vila inteira anda de barco, de bota ou de teimosia.",
+   "id": "vila-inundada",
+   "name": "Porto Cinzento Inundado",
+   "nodeIds": [
+    "c4_inicio",
+    "c4_hub",
+    "c4_ajuda_vila",
+    "c4_acorda_telhado",
+    "c4_final_selo2"
+   ],
+   "scene": "mare-alta"
+  },
+  {
+   "chapter": "Capítulo IV",
+   "description": "Escadas de pedra, correntes com nomes gravados e um poço onde a lua se reflete mesmo sem céu. O farol foi construído para tampá-la.",
+   "id": "caverna-farol",
+   "name": "A Caverna sob o Farol",
+   "nodeIds": [
+    "ritual_ancora",
+    "c4_caverna",
+    "c4_correntes",
+    "c4_poco",
+    "c4_inscricoes",
+    "c4_decisao",
+    "c4_acorda_caverna",
+    "c4_final_selo1",
+    "c4_final_ancora1",
+    "c5_caverna",
+    "c5_correntes",
+    "c5_poco",
+    "c5_inscricoes",
+    "c5_acorda_caverna",
+    "c6_caverna",
+    "c6_correntes_finais",
+    "c6_poco_final"
+   ],
+   "scene": "caverna"
+  },
+  {
+   "chapter": "Capítulo IV",
+   "description": "Um barco de pesca, uma lanterna e o mar escuro até onde a vista alcança. Quem embarca em Porto Cinzento nunca sabe se está saindo ou entrando.",
+   "id": "barco-silas",
+   "name": "O Barco de Silas",
+   "nodeIds": [
+    "c4_barco_preparo",
+    "c4_final_barco1",
+    "c4_final_barco2",
+    "c5_barco_vidro"
+   ],
+   "scene": "barco"
+  },
+  {
+   "chapter": "Capítulos V e VI",
+   "description": "O mar parado como uma lâmina de vidro escuro, barcos imóveis e pegadas andando sobre a superfície — e outras, por baixo, acompanhando as suas.",
+   "id": "mare-parada",
+   "name": "O Mar de Vidro",
+   "nodeIds": [
+    "c5_inicio",
+    "c5_hub",
+    "c5_praia_vidro",
+    "c5_pegadas",
+    "c5_ouvir_vidro",
+    "c5_acorda_vidro",
+    "c5_convergencia",
+    "c5_reuniao_vila",
+    "c6_inicio",
+    "c6_hub",
+    "c6_reuniao",
+    "c6_subida_inicio"
+   ],
+   "scene": "mare-parada"
+  },
+  {
+   "chapter": "Capítulos V e VI",
+   "description": "Engrenagens do tamanho de rodas de carroça sob a lente, ligadas às correntes da caverna e ao sino da capela. A lente é só a parte que se vê de longe.",
+   "id": "mecanismo-farol",
+   "name": "O Mecanismo do Farol",
+   "nodeIds": [
+    "c5_escada",
+    "c5_mecanismo",
+    "c5_engrenagens",
+    "ritual_silencio",
+    "ritual_quatro_ancoras",
+    "c6_escada",
+    "c6_inscricoes_finais",
+    "c6_mecanismo",
+    "c6_engrenagem_final",
+    "c6_acorda_escada"
+   ],
+   "scene": "mecanismo"
+  },
+  {
+   "chapter": "Capítulos V e VI",
+   "description": "A rua mais funda da cidade submersa, seca sob o mar parado, com moradores imóveis nas portas — de costas para você, de frente para o escuro.",
+   "id": "rua-dos-ecos",
+   "name": "A Rua dos Ecos",
+   "nodeIds": [
+    "c5_cidade",
+    "c5_rua_ecos",
+    "c5_capela_submersa",
+    "c5_acorda_rua",
+    "c6_cidade_ecos",
+    "c6_rua_ecos",
+    "c6_moradores",
+    "c6_acorda_ecos"
+   ],
+   "scene": "rua-final"
+  },
+  {
+   "chapter": "Capítulo VI",
+   "description": "Onde a luz do farol encontra a atenção imensa e o céu inteiro pisca em intervalos — menos uma estrela. O concurso de quem pisca primeiro termina aqui.",
+   "id": "olho-final",
+   "name": "Diante do Olho",
+   "nodeIds": [
+    "c6_abismo",
+    "c6_decisao",
+    "c6_preparo_amanhecer",
+    "c6_preparo_intervalo",
+    "c6_preparo_nome",
+    "c6_preparo_olho",
+    "c6_final_amanhecer1",
+    "c6_final_amanhecer2",
+    "c6_final_intervalo1",
+    "c6_final_intervalo3",
+    "c6_final_nome1",
+    "c6_final_nome2",
+    "c6_final_nome3",
+    "c6_final_olho1",
+    "c6_final_olho2",
+    "c6_final_olho3"
+   ],
+   "scene": "olho-final"
+  },
+  {
+   "chapter": "Capítulo I",
+   "description": "Não é um deus, nem um monstro: é uma atenção. Algo imenso e antigo que, de tempos em tempos, volta o olhar para a costa.",
+   "id": "abismo",
+   "name": "Do Outro Lado",
+   "nodeIds": [
+    "final_olho1",
+    "final_olho2",
+    "final_loucura",
+    "final_loucura_vigilia",
+    "c6_revelacao",
+    "c6_ceu_olhos"
+   ],
+   "scene": "abismo"
+  }
+ ],
+ "repository": "RichardLeichter/O-Farol.",
+ "rituals": [
+  {
+   "description": "Trace um círculo de sal com o amuleto e respire até a mente assentar. Restaura clareza — menos, se a vigília já passou de dois dias. Uma vez por dia.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "fatigue": 4,
+    "strain": -12
+   },
+   "id": "selo-menor",
+   "minutes": 20,
+   "name": "Selo de Sal Menor",
+   "nodeId": "ritual_selo",
+   "repeat": "dia",
+   "requiresItems": [
+    "amuleto"
+   ]
+  },
+  {
+   "description": "Acenda a vela de sebo e vigie a chama sem piscar, como os antigos faroleiros. Só à noite (22h–5h). Ensina — e cobra.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "fatigue": 8,
+    "flag": "ritual_vigilia_feita",
+    "knowledge": 1,
+    "sleepDebt": 8,
+    "strain": 6
+   },
+   "id": "vigilia-vela",
+   "minutes": 45,
+   "name": "Vigília da Vela",
+   "nightOnly": true,
+   "nodeId": "ritual_vigilia",
+   "onceFlag": "ritual_vigilia_feita",
+   "repeat": "uma-vez",
+   "requiresClue": "vigilia",
+   "requiresItems": [
+    "vela"
+   ]
+  },
+  {
+   "consumesItems": [
+    "moeda"
+   ],
+   "description": "Devolva a moeda do fundo do mar à maré, com as palavras certas. O culto nota quem paga suas dívidas.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "knowledge": 1,
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    }
+   },
+   "id": "oferenda-moeda",
+   "minutes": 15,
+   "name": "Oferenda da Moeda Antiga",
+   "nodeId": "ritual_oferenda",
+   "repeat": "sempre",
+   "requiresItems": [
+    "moeda"
+   ]
+  },
+  {
+   "consumesItems": [
+    "cafe"
+   ],
+   "description": "Beba o café amargo como remédio. Espanta o cansaço por algumas horas, com retorno cada vez menor (máx. 3 por vigília, 4h entre doses) — e aumenta a dívida de sono. Nunca apaga a conta.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "fatigue": -28,
+    "strain": 2
+   },
+   "id": "cafe-forte",
+   "minutes": 10,
+   "name": "Café Forte da Dona Odete",
+   "nodeId": "ritual_cafe",
+   "repeat": "sempre",
+   "requiresItems": [
+    "cafe"
+   ]
+  },
+  {
+   "consumesItems": [
+    "sal_grosso"
+   ],
+   "description": "Com sal grosso consagrado e o mapa das ruas, desenhe o selo que fecha a rua mais funda da cidade. Consome o sal.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "flag": "ritual_rua_selada",
+    "knowledge": 2,
+    "strain": 8
+   },
+   "id": "fechar-a-rua",
+   "minutes": 60,
+   "name": "Fechar a Rua Submersa",
+   "nodeId": "ritual_fechar_rua",
+   "onceFlag": "ritual_rua_selada",
+   "repeat": "uma-vez",
+   "requiresItems": [
+    "sal_grosso",
+    "mapa_submerso"
+   ]
+  },
+  {
+   "description": "Com a vela acesa e o índice dos nomes aberto, vigie as páginas sem dizer nenhum nome em voz alta. Só à noite (22h–5h), depois de conhecer o índice. Ensina — e cobra.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "fatigue": 8,
+    "flag": "ritual_nomes_feita",
+    "knowledge": 2,
+    "sleepDebt": 8,
+    "strain": 6
+   },
+   "id": "vigilia-nomes",
+   "minutes": 40,
+   "name": "Vigília dos Nomes",
+   "nightOnly": true,
+   "nodeId": "ritual_nomes",
+   "onceFlag": "ritual_nomes_feita",
+   "repeat": "uma-vez",
+   "requiresClue": "indice_nomes",
+   "requiresItems": [
+    "vela"
+   ]
+  },
+  {
+   "consumesItems": [
+    "garrafa_mare"
+   ],
+   "description": "Com a vela acesa e a garrafa da água do poço da lua, vigie o reflexo até a maré hesitar. Só à noite (22h–5h), depois de ver a lua no poço. Permite selar a caverna sem gastar sal. Consome a garrafa.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "fatigue": 8,
+    "flag": "ritual_ancora_feita",
+    "knowledge": 2,
+    "sleepDebt": 8,
+    "strain": 6
+   },
+   "id": "vigilia-ancora",
+   "minutes": 50,
+   "name": "Vigília da Âncora",
+   "nightOnly": true,
+   "nodeId": "ritual_ancora",
+   "onceFlag": "ritual_ancora_feita",
+   "repeat": "uma-vez",
+   "requiresClue": "lua_no_poco",
+   "requiresItems": [
+    "vela",
+    "garrafa_mare"
+   ]
+  },
+  {
+   "consumesItems": [
+    "frasco_eco"
+   ],
+   "description": "Com a vela acesa e o frasco do eco aberto, escute o que o mar parado está segurando. Só à noite (22h–5h), depois de ver a maré parada. Consome o frasco. Ensina — e cobra.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "fatigue": 8,
+    "flag": "ritual_silencio_feita",
+    "knowledge": 2,
+    "sleepDebt": 8,
+    "strain": 6
+   },
+   "id": "vigilia-silencio",
+   "minutes": 45,
+   "name": "Vigília do Silêncio",
+   "nightOnly": true,
+   "nodeId": "ritual_silencio",
+   "onceFlag": "ritual_silencio_feita",
+   "repeat": "uma-vez",
+   "requiresClue": "mare_parada",
+   "requiresItems": [
+    "vela",
+    "frasco_eco"
+   ]
+  },
+  {
+   "consumesItems": [
+    "sal_grosso"
+   ],
+   "description": "Com sal grosso e a engrenagem de sal, desenhe o selo que liga farol, cidade, arquivo e correntes numa só linha. Depois de conhecer as quatro âncoras. Consome o sal.",
+   "effects": {
+    "achievement": "primeiro-ritual",
+    "flag": "ritual_quatro_ancoras_feita",
+    "knowledge": 2,
+    "strain": 8
+   },
+   "id": "selo-quatro-ancoras",
+   "minutes": 60,
+   "name": "Selo das Quatro Âncoras",
+   "nodeId": "ritual_quatro_ancoras",
+   "onceFlag": "ritual_quatro_ancoras_feita",
+   "repeat": "uma-vez",
+   "requiresClue": "quatro_ancoras",
+   "requiresItems": [
+    "sal_grosso",
+    "engrenagem_sal"
+   ]
+  }
+ ],
+ "sleepEvents": [
+  {
+   "id": "roubo",
+   "nodeId": "evento_roubo",
+   "qualities": [
+    "improvisado",
+    "perigoso"
+   ],
+   "requiresItem": "lanterna",
+   "weight": 3
+  },
+  {
+   "id": "observado",
+   "nodeId": "evento_observado",
+   "qualities": [
+    "improvisado",
+    "perigoso"
+   ],
+   "weight": 4
+  },
+  {
+   "id": "mare-sobe",
+   "nodeId": "evento_mare",
+   "qualities": [
+    "perigoso"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "visita",
+   "nodeId": "evento_visita",
+   "qualities": [
+    "improvisado",
+    "perigoso"
+   ],
+   "weight": 2
+  },
+  {
+   "id": "pescador",
+   "nodeId": "evento_pescador",
+   "qualities": [
+    "improvisado",
+    "perigoso"
+   ],
+   "weight": 3
+  },
+  {
+   "id": "outro-lugar",
+   "nodeId": "evento_outro_lugar",
+   "qualities": [
+    "perigoso"
+   ],
+   "weight": 2
+  }
+ ],
+ "totals": {
+  "achievements": 31,
+  "clues": 38,
+  "codex": 29,
+  "endings": 22,
+  "items": 21,
+  "nodes": 305,
+  "places": 22,
+  "rituals": 9
+ }
+}

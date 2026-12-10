@@ -1,0 +1,807 @@
+{
+ "chapter": {
+  "description": "A maré recuou além do possível e a cidade antiga apareceu no fundo exposto. A vila lembra de cada favor e de cada mentira sua — e a casa de Tobias espera na rua mais funda. Três finais.",
+  "endingIds": [
+   "cidade-selada",
+   "vigia-submerso",
+   "sino-submerso"
+  ],
+  "id": "cap2",
+  "number": 2,
+  "numeral": "Capítulo II",
+  "scene": "cidade",
+  "startNodeId": "c2_inicio",
+  "title": "A Cidade Submersa"
+ },
+ "creator": "r_leichter",
+ "endings": [
+  {
+   "chapter": 2,
+   "endingId": "cidade-selada",
+   "nodeId": "c2_final_selo2",
+   "subtitle": "Você guardou a cidade. Sem deixar seu nome na porta.",
+   "title": "Final do Capítulo II — A Rua Fechada"
+  },
+  {
+   "chapter": 2,
+   "endingId": "sino-submerso",
+   "nodeId": "c2_final_sino2",
+   "subtitle": "Você chamou a cidade pelo nome errado. Ela recuou.",
+   "title": "Final do Capítulo II — O Quarto Toque, de Novo"
+  },
+  {
+   "chapter": 2,
+   "endingId": "vigia-submerso",
+   "nodeId": "c2_final_vigia2",
+   "subtitle": "Seu nome está na porta. A cidade dorme sob a sua vigia.",
+   "title": "Final do Capítulo II — O Vigia da Cidade"
+  }
+ ],
+ "game": "A Maré que Sussurra",
+ "gameVersion": "8.0.1",
+ "nodeCount": 31,
+ "nodes": [
+  {
+   "id": "c2_acorda",
+   "location": "A pensão",
+   "minutes": 12,
+   "next": "c2_praia",
+   "scene": "pensao",
+   "text": "Você acordou com o sino contando até três — e parando, educado, antes do quarto. Lá fora, a cidade submersa continuava exposta, paciente. A maré não tinha voltado. Ela estava esperando você decidir."
+  },
+  {
+   "id": "c2_acorda_praia",
+   "location": "A praia exposta",
+   "minutes": 15,
+   "next": "c2_praia",
+   "scene": "cidade",
+   "text": "Você acordou na areia exposta com a roupa úmida e pegadas descalças ao redor do seu lugar de dormir — um círculo completo, aberto só para o lado da cidade. Algo tinha andado em volta de você a noite inteira, decidindo."
+  },
+  {
+   "id": "c2_acorda_rua",
+   "location": "Casa vazia, cidade submersa",
+   "minutes": 15,
+   "next": "c2_ruas",
+   "scene": "casa",
+   "text": "Você acordou numa cama que não era sua, sob um cobertor de algas secas que alguém tinha arrumado sobre você com cuidado. Na mesinha, uma xícara de água do mar. A casa tinha decidido que você era visita — e visita, aqui, é um título perigoso."
+  },
+  {
+   "choices": [
+    {
+     "label": "Seguir para a casa de Tobias",
+     "minutes": 15,
+     "next": "c2_casa_porta"
+    },
+    {
+     "label": "Voltar às ruas submersas",
+     "minutes": 15,
+     "next": "c2_ruas"
+    },
+    {
+     "label": "Voltar para a praia exposta",
+     "minutes": 12,
+     "next": "c2_praia"
+    }
+   ],
+   "id": "c2_capela",
+   "location": "Capela submersa",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "sino_submerso",
+    "flag": "visitou_capela_submersa",
+    "item": "moeda",
+    "strain": 5
+   },
+   "scene": "capela",
+   "text": "A capela submersa tinha bancos virados para a parede do fundo, como se a congregação preferisse não ver quem entrava. Na caixa de ofertas, moedas antigas do fundo do mar, ainda molhadas. No alto, o sino maior estava coberto de cracas — e, mesmo assim, você teve a certeza de que ele tinha acabado de calar."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "entrou_com_sal",
+      "removeItem": "sal_grosso",
+      "strain": -4
+     },
+     "hint": "Ritual rápido: o sal marca a fronteira. Consome o sal.",
+     "label": "Selar a soleira com sal grosso e entrar",
+     "minutes": 20,
+     "next": "c2_sala",
+     "requiresItem": "sal_grosso"
+    },
+    {
+     "effects": {
+      "flag": "entrou_com_sino",
+      "strain": 4
+     },
+     "hint": "Três avisam. Nunca passe de três.",
+     "label": "Tocar o sino menor três vezes e entrar",
+     "minutes": 10,
+     "next": "c2_sala",
+     "requiresItem": "sino_menor"
+    },
+    {
+     "effects": {
+      "flag": "entrou_sem_protecao",
+      "strain": 12
+     },
+     "hint": "A casa vai notar. A casa sempre nota.",
+     "label": "Entrar sem proteção",
+     "minutes": 5,
+     "next": "c2_sala"
+    },
+    {
+     "label": "Voltar às ruas submersas",
+     "minutes": 15,
+     "next": "c2_ruas"
+    }
+   ],
+   "id": "c2_casa_porta",
+   "location": "Casa de Tobias",
+   "minutes": 15,
+   "onEnter": {
+    "clue": "nome_na_porta",
+    "codex": "casa-tobias"
+   },
+   "scene": "cidade",
+   "text": "A casa de Tobias ficava na rua mais funda, com a porta entreaberta e nomes riscados na madeira — de dentro para fora, gerações de faroleiros. O último risco ainda estava fresco, e a madeira ao redor dele, úmida. De dentro vinha cheiro de vela e de papel velho. E, muito baixo, o som de alguém virando páginas."
+  },
+  {
+   "id": "c2_diario",
+   "location": "Casa de Tobias — a sala",
+   "minutes": 20,
+   "next": "c2_sala",
+   "onEnter": {
+    "clue": "diario_final",
+    "flag": "leu_diario_final",
+    "knowledge": 2,
+    "strain": 6
+   },
+   "scene": "casa",
+   "speaker": "Diário de Tobias, última página",
+   "text": "“A cidade não afundou. Ela foi guardada — por nós, faroleiros, nome a nome na porta. Quem desce precisa deixar um nome, ou levar um de volta. Eu tentei não fazer nenhuma das duas coisas por quarenta anos. Se você está lendo isto, {nome}, a conta chegou para você. Escolha com o relógio a seu favor: sal e mapa fecham a rua; o sino chama; ficar é vigiar. Não há escolha sem preço. Há escolha com preço que você aceita pagar.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "O ritual já foi feito: sal, mapa e uma hora de concentração.",
+     "label": "Completar o fechamento da rua selada",
+     "minutes": 45,
+     "next": "c2_final_selo1",
+     "requiresFlag": "ritual_rua_selada"
+    },
+    {
+     "hint": "Conhecimento também é um ritual — se for suficiente.",
+     "label": "Selar a rua com o que você aprendeu",
+     "minutes": 35,
+     "next": "c2_final_selo1",
+     "requiresKnowledge": 9
+    },
+    {
+     "hint": "Chamar a cidade pelo nome errado, como no farol.",
+     "label": "Tocar o sino menor — e passar de três",
+     "minutes": 10,
+     "next": "c2_final_sino1",
+     "requiresItem": "sino_menor"
+    },
+    {
+     "hint": "Deixar seu nome na porta, como os faroleiros antes de você.",
+     "label": "Ficar como vigia da cidade submersa",
+     "minutes": 30,
+     "next": "c2_final_vigia1"
+    },
+    {
+     "label": "Ainda não — voltar à sala",
+     "minutes": 5,
+     "next": "c2_sala"
+    }
+   ],
+   "id": "c2_escolha",
+   "location": "A rua mais funda",
+   "minutes": 15,
+   "scene": "abismo",
+   "text": "Lá fora, as luzes nas janelas da cidade submersa tremiam no ritmo de uma respiração enorme. A maré, ao longe, começava a lembrar o caminho de volta. Era hora de decidir, {nome}: fechar a rua, vigiar a cidade, ou chamar pelo sino — cada caminho com seu preço, como Tobias escreveu."
+  },
+  {
+   "id": "c2_espelho",
+   "location": "Casa de Tobias — a sala",
+   "minutes": 15,
+   "next": "c2_sala",
+   "onEnter": {
+    "flag": "viu_espelho",
+    "knowledge": 1,
+    "strain": 10
+   },
+   "scene": "casa",
+   "text": "Sob o pano, o espelho mostrava a sala como ela era há cem anos: seca, iluminada, com uma família de faroleiros jantando sem olhar para a janela. Um deles levantou a cabeça e olhou direto para você — com os seus olhos. Você cobriu o espelho depressa, com as mãos tremendo.",
+   "variants": [
+    {
+     "flag": "mem_respondeu_voz",
+     "text": "Sob o pano, o espelho mostrava a sala seca e iluminada, cem anos atrás. A família de faroleiros jantava sem olhar para a janela — até que um deles levantou a cabeça, com os seus olhos, e sussurrou seu nome com a sua voz, a mesma que você uma vez respondeu. Você cobriu o espelho com as duas mãos, como quem fecha uma boca."
+    }
+   ]
+  },
+  {
+   "id": "c2_final_selo1",
+   "location": "A rua mais funda",
+   "minutes": 15,
+   "next": "c2_final_selo2",
+   "scene": "cidade",
+   "text": "Você fechou a rua nome a nome, esquina a esquina, enquanto a maré voltava ao longe como um animal chamado de volta ao curral. As luzes das janelas apagaram uma a uma — com alívio, não com raiva. Na porta da casa de Tobias, o risco fresco secou. Nenhum nome novo foi riscado naquela noite."
+  },
+  {
+   "ending": {
+    "id": "cidade-selada",
+    "subtitle": "Você guardou a cidade. Sem deixar seu nome na porta.",
+    "title": "Final do Capítulo II — A Rua Fechada"
+   },
+   "id": "c2_final_selo2",
+   "location": "Porto Cinzento, ao amanhecer",
+   "minutes": 15,
+   "scene": "porto",
+   "text": "Ao amanhecer, o mar cobria de novo o fundo exposto, e Porto Cinzento fingia, com prática secular, que nada acontecera. Mas Silas assentiu para você no cais, Odete serviu café sem anotar nada, e Inês arquivou o mapa numa gaveta nova — com o seu nome nela. A cidade dorme. E, desta vez, você também."
+  },
+  {
+   "id": "c2_final_sino1",
+   "location": "A rua mais funda",
+   "minutes": 15,
+   "next": "c2_final_sino2",
+   "scene": "abismo",
+   "text": "Você tocou o sino menor uma, duas, três vezes — e, de propósito, uma quarta. O som não saiu do sino: saiu da cidade inteira, de cada janela, de cada poça, como um nome dito ao contrário. As luzes recuaram rua a rua, e a maré voltou de uma vez, cobrindo tudo com pressa de quem foi chamado pelo nome errado."
+  },
+  {
+   "ending": {
+    "id": "sino-submerso",
+    "subtitle": "Você chamou a cidade pelo nome errado. Ela recuou.",
+    "title": "Final do Capítulo II — O Quarto Toque, de Novo"
+   },
+   "id": "c2_final_sino2",
+   "location": "Porto Cinzento, ao amanhecer",
+   "minutes": 15,
+   "scene": "porto",
+   "text": "Encontraram você dormindo na lama da praia, com o sino menor na mão e cera nos ouvidos que ninguém colocou ali. A cidade submersa tinha voltado para debaixo do mar. Mas, em noites de maré baixa, você ouve um sino distante contar até três — e sabe que, se um dia ele contar até quatro, é o seu nome que ele está chamando."
+  },
+  {
+   "id": "c2_final_vigia1",
+   "location": "Casa de Tobias",
+   "minutes": 15,
+   "next": "c2_final_vigia2",
+   "scene": "casa",
+   "text": "Você riscou seu nome na porta, de dentro para fora, como os faroleiros antes de você. A casa suspirou — janelas, tábuas, a vela na mesa — e a cidade submersa, rua a rua, acalmou a respiração. Alguém precisava vigiar. Agora era você, {nome}, dos dois lados da maré."
+  },
+  {
+   "ending": {
+    "id": "vigia-submerso",
+    "subtitle": "Seu nome está na porta. A cidade dorme sob a sua vigia.",
+    "title": "Final do Capítulo II — O Vigia da Cidade"
+   },
+   "id": "c2_final_vigia2",
+   "location": "A cidade submersa",
+   "minutes": 15,
+   "scene": "cidade",
+   "text": "Porto Cinzento dormiu uma noite inteira pela primeira vez em décadas. Você ficou — não preso, mas de vigia, escrevendo cartas longas e bem-humoradas nas noites calmas, e descendo às ruas quando a maré recua. Nas janelas da cidade, uma luz nova tremia no ritmo certo. Era a sua."
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "pegou_mapa",
+     "hint": "Com ele — e sal grosso — dá para ritualizar o fechamento da rua.",
+     "label": "Pedir o mapa das ruas submersas",
+     "minutes": 20,
+     "next": "c2_ines_mapa"
+    },
+    {
+     "hideIfFlag": "ouviu_casa_tobias",
+     "label": "Perguntar sobre a casa de Tobias",
+     "minutes": 12,
+     "next": "c2_ines_casa"
+    },
+    {
+     "label": "Voltar para a praia exposta",
+     "minutes": 12,
+     "next": "c2_praia"
+    }
+   ],
+   "id": "c2_ines",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês tinha desdobrado sobre a mesa um mapa que não devia existir: as ruas da cidade submersa, desenhadas com precisão de cartógrafo e anotações nas margens na letra de Tobias. “Ele mapeou a cidade durante quarenta anos, de memória e de sonho”, disse ela.",
+   "variants": [
+    {
+     "flag": "catalogou",
+     "speaker": "Inês, a arquivista",
+     "text": "“Você catalogou comigo quando ninguém cataloga”, disse Inês, desdobrando um mapa impossível sobre a mesa: as ruas da cidade submersa, com anotações de Tobias nas margens. “Então é justo que leve o mapa. Ele mapeou a cidade durante quarenta anos, de memória e de sonho. A rua mais funda é a dele, {nome}.”"
+    }
+   ]
+  },
+  {
+   "id": "c2_ines_casa",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "next": "c2_praia",
+   "onEnter": {
+    "clue": "nome_na_porta",
+    "codex": "casa-tobias",
+    "flag": "ouviu_casa_tobias"
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "“A casa onde Tobias nasceu fica na rua mais funda. A porta tem nomes riscados de dentro para fora — faroleiros, todos.” Inês baixou a voz. “Dizem que quem entra precisa deixar um nome na porta, ou levar um de volta. Tobias passou a vida tentando não fazer nenhuma das duas coisas.”"
+  },
+  {
+   "id": "c2_ines_mapa",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "next": "c2_praia",
+   "onEnter": {
+    "flag": "pegou_mapa",
+    "item": "mapa_submerso",
+    "knowledge": 1
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês enrolou o mapa e amarrou com barbante encerado. “Se for fazer o ritual de fechar a rua, faça com o relógio a seu favor: sal, mapa e uma hora inteira de concentração.” Ela hesitou. “E, {nome}… se encontrar a última página do diário dele, leia. Depois queime. Nessa ordem.”"
+  },
+  {
+   "id": "c2_inicio",
+   "location": "Capítulo II — A Cidade Submersa",
+   "minutes": 20,
+   "next": "c2_praia",
+   "onEnter": {
+    "achievement": "cidade-submersa",
+    "clue": "ruas_submersas",
+    "codex": "cidade-submersa"
+   },
+   "scene": "cidade",
+   "text": "Na noite seguinte, a maré recuou além do possível — e não voltou. No fundo exposto, onde devia haver só lama e conchas, havia ruas. Casas tortas com algas nos telhados, uma capela de torre fina, poças refletindo estrelas erradas. Porto Cinzento já foi maior, {nome}. E a parte que faltava acabou de aparecer.",
+   "variants": [
+    {
+     "flag": "cap1_fuga",
+     "text": "Você tinha apagado a chama e partido — mas a estrada só andava em círculos, e ao entardecer você estava de volta ao cais. Naquela noite, a maré recuou além do possível e não voltou: no fundo exposto havia ruas, casas com algas nos telhados, uma capela. A porta que você fechou, {nome}, tinha outra fechadura — embaixo do mar."
+    },
+    {
+     "flag": "cap1_guardiao",
+     "text": "Como novo guardião do farol, você viu primeiro: a maré recuou além do possível e não voltou. No fundo exposto havia ruas inteiras, casas com algas nos telhados, uma capela de torre fina. A luz girava para o lado certo — mas apontava, insistente, para a cidade que apareceu embaixo do mar, {nome}."
+    },
+    {
+     "flag": "cap1_olho",
+     "text": "Depois de olhar dentro do olho, você passou a ver a vila em camadas. Na noite em que a maré recuou além do possível, a camada de baixo apareceu para todos: ruas no fundo exposto, casas com algas, uma capela. Você já conhecia aquelas ruas dos sonhos, {nome}. Agora elas conheciam você."
+    },
+    {
+     "flag": "cap1_sino",
+     "text": "O quarto toque tinha feito a maré recuar — recuar demais. Na noite seguinte ela não voltou, e no fundo exposto havia ruas: casas tortas com algas nos telhados, uma capela, poças com estrelas erradas. Anselmo jurou que nunca tinha visto aquilo. O sino, porém, tocou uma vez, baixinho, como quem reconhece um endereço, {nome}."
+    },
+    {
+     "flag": "cap1_loucura",
+     "text": "A maré interior tinha cedido — mas, na noite em que o mar recuou além do possível, sua mente encontrou um lugar onde a loucura fazia sentido: ruas no fundo exposto, casas com algas nos telhados, uma capela esperando. Talvez você não estivesse louco, {nome}. Talvez só estivesse ouvindo a cidade antes dos outros."
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "pegou_presente_marta",
+     "hint": "Luz própria e proteção para as ruas.",
+     "label": "Aceitar a vela e o sal de Marta",
+     "minutes": 10,
+     "next": "c2_marta_presente"
+    },
+    {
+     "hideIfFlag": "ouviu_culto_cidade",
+     "label": "Perguntar o que o culto negocia com a cidade",
+     "minutes": 15,
+     "next": "c2_marta_culto"
+    },
+    {
+     "label": "Voltar para a praia exposta",
+     "minutes": 12,
+     "next": "c2_praia"
+    }
+   ],
+   "id": "c2_marta",
+   "location": "A lama da praia",
+   "minutes": 15,
+   "scene": "praia",
+   "speaker": "Marta, a viúva",
+   "text": "Marta estava descalça na lama, com algas nos tornozelos, olhando a cidade submersa como quem olha a própria rua. “Ela sempre esteve aí”, disse. “Vocês é que fingiam que o mar era só mar.”",
+   "variants": [
+    {
+     "flag": "mem_recusou_marta",
+     "speaker": "Marta, a viúva",
+     "text": "“Você recusou meu presente na Rua das Redes”, disse Marta, descalça na lama, sem rancor e sem esquecer. “Quem recusa presente aqui, recebe visita depois. A cidade é a visita, {nome}.” Ela estendeu a mão de novo, paciente como a maré. “Quer proteção agora? Ainda dá tempo de aceitar.”"
+    },
+    {
+     "flag": "mem_aceitou_amuleto",
+     "speaker": "Marta, a viúva",
+     "text": "“Você aceitou o amuleto”, disse Marta, descalça na lama. “O culto considera isso um acordo, e acordo aqui se cumpre dos dois lados.” Ela tirou do bolso uma vela de sebo e um saquinho de sal. “Leva. A cidade respeita quem chega com sal e luz própria.”"
+    }
+   ]
+  },
+  {
+   "id": "c2_marta_culto",
+   "location": "A lama da praia",
+   "minutes": 15,
+   "next": "c2_praia",
+   "onEnter": {
+    "codex": "memoria-vila",
+    "flag": "ouviu_culto_cidade",
+    "knowledge": 1,
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    }
+   },
+   "scene": "praia",
+   "speaker": "Marta, a viúva",
+   "text": "“A gente não adora a cidade, {nome}. A gente negocia com ela.” Marta apontou as janelas com luz lá embaixo. “Cada canto compra uma noite de peixes e uma rua que continua dormindo. Mas alguém andou fechando portas no farol — e a cidade acordou curiosa.” Ela sorriu, triste. “Curiosidade, aqui, é uma forma de fome.”"
+  },
+  {
+   "id": "c2_marta_presente",
+   "location": "A lama da praia",
+   "minutes": 15,
+   "next": "c2_praia",
+   "onEnter": {
+    "codex": "rituais-vila",
+    "flag": "pegou_presente_marta",
+    "items": [
+     "vela",
+     "sal_grosso",
+     "amuleto"
+    ]
+   },
+   "scene": "praia",
+   "speaker": "Marta, a viúva",
+   "text": "Marta colocou na sua mão uma vela de sebo e um saquinho de sal grosso, e — se você ainda não tinha — o amuleto de sal prensado, frio como gelo. “Agora você está equipado como um morador”, disse ela. “Só falta se comportar como um: não responda a nomes, não conte sinos além de três, e volte antes que a maré lembre o caminho.”"
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "mem_confessou_odete",
+     "hint": "Ela risca uma linha no caderninho. Talvez.",
+     "label": "Confessar a mentira a Odete",
+     "minutes": 15,
+     "next": "c2_odete_confissao",
+     "requiresFlag": "mem_mentiu_odete"
+    },
+    {
+     "hideIfFlag": "pegou_sal_odete",
+     "hint": "Proteção para descer; café para vigiar.",
+     "label": "Pedir sal grosso e café",
+     "minutes": 15,
+     "next": "c2_odete_sal"
+    },
+    {
+     "hint": "Sono seguro de 7h, sob o teto da Dona Odete.",
+     "label": "Dormir na pensão em segurança",
+     "minutes": 420,
+     "next": "c2_acorda",
+     "sleep": {
+      "hours": 7,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "label": "Voltar para a praia exposta",
+     "minutes": 12,
+     "next": "c2_praia"
+    }
+   ],
+   "id": "c2_odete",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Odete estava na porta da pensão com uma tigela de sal grosso e o caderninho debaixo do braço. “A cidade apareceu, então”, disse, como quem comenta o tempo. “Quem desce sem sal, volta sem sombra. Já vi acontecer.”",
+   "variants": [
+    {
+     "flag": "mem_mentiu_odete",
+     "speaker": "Dona Odete",
+     "text": "Odete abriu o caderninho numa página marcada. “Vender a casa”, leu em voz alta. “Está anotado, {nome}, com data e hora.” Ela fechou o caderninho devagar. “Não guardo rancor. Guardo registro. É diferente — e dura mais. Quer sal grosso pra descer? Primeiro a gente acerta as contas.”"
+    }
+   ]
+  },
+  {
+   "id": "c2_odete_confissao",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "next": "c2_praia",
+   "onEnter": {
+    "achievement": "confessou-mentira",
+    "flag": "mem_confessou_odete",
+    "items": [
+     "sal_grosso",
+     "cafe"
+    ]
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Você confessou: não veio vender casa nenhuma; veio fechar a porta do farol, como Tobias pediu. Odete ouviu sem interromper, depois riscou uma linha no caderninho com a unha. “Pronto. Uma linha a menos.” Ela encheu um saquinho de sal grosso consagrado e serviu café forte. “Desce protegido, {nome}. E volta com a sua sombra.”"
+  },
+  {
+   "id": "c2_odete_sal",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "next": "c2_praia",
+   "onEnter": {
+    "flag": "pegou_sal_odete",
+    "items": [
+     "sal_grosso",
+     "cafe"
+    ]
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Odete encheu um saquinho de sal grosso consagrado — “consagrado” significando, aparentemente, que ela tinha xingado o mar enquanto enchia — e serviu café forte numa xícara lascada. “Sal na soleira, sal no bolso, sal na rua se precisar fechar caminho. E se ouvir seu nome lá embaixo, {nome}, não responda.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Eles lembram de tudo que você fez — e disse — no cais.",
+     "label": "Falar com Silas e Lívia no cais",
+     "minutes": 15,
+     "next": "c2_silas"
+    },
+    {
+     "hint": "O caderninho dela tem seu nome na capa.",
+     "label": "Falar com Dona Odete na pensão",
+     "minutes": 12,
+     "next": "c2_odete",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Dona Odete já trancou a pensão por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Ela trouxe mapas que não deviam existir.",
+     "label": "Falar com Inês, a arquivista",
+     "minutes": 15,
+     "next": "c2_ines",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Inês recolheu os mapas e fechou o arquivo (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Descalça na lama, como quem está em casa.",
+     "label": "Falar com Marta, a viúva",
+     "minutes": 18,
+     "next": "c2_marta"
+    },
+    {
+     "hint": "Sal grosso protege. Sem ele, a cidade cobra.",
+     "label": "Descer às ruas submersas",
+     "minutes": 25,
+     "next": "c2_ruas"
+    },
+    {
+     "hint": "Passar o tempo acordado na praia exposta. A vigília cobra: cansaço, dívida de sono e, depois de dias, a própria mente.",
+     "label": "Ficar de vigília por três horas",
+     "minutes": 180,
+     "next": "c2_praia"
+    },
+    {
+     "hint": "Cama, sal na soleira e Odete de vigia. (sono de 7h)",
+     "label": "Dormir na pensão em segurança",
+     "minutes": 420,
+     "next": "c2_acorda",
+     "sleep": {
+      "hours": 7,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "hint": "Perigoso: a cidade submersa anda à noite. (sono de 5h)",
+     "label": "Dormir na areia exposta",
+     "minutes": 300,
+     "next": "c2_acorda_praia",
+     "sleep": {
+      "hours": 5,
+      "place": "a areia exposta",
+      "quality": "perigoso"
+     }
+    }
+   ],
+   "id": "c2_praia",
+   "location": "A praia exposta",
+   "minutes": 15,
+   "scene": "cidade",
+   "text": "A vila inteira estava acordada, fingindo que não. Silas e Lívia no cais, Odete na porta da pensão com o caderninho, Inês com uma lanterna e uma pilha de mapas, Marta descalça na lama, sorrindo como quem esperava visita. A cidade submersa respirava devagar lá embaixo. O relógio, como sempre, estava andando."
+  },
+  {
+   "choices": [
+    {
+     "hint": "A porta tem nomes riscados de dentro para fora.",
+     "label": "Ir à casa de Tobias, na rua mais funda",
+     "minutes": 25,
+     "next": "c2_casa_porta"
+    },
+    {
+     "hideIfFlag": "visitou_capela_submersa",
+     "hint": "A torre fina, o sino menor, as moedas dos mortos.",
+     "label": "Explorar a capela submersa",
+     "minutes": 20,
+     "next": "c2_capela"
+    },
+    {
+     "hint": "Perigoso: as casas daqui têm opinião sobre hóspedes. (sono de 4h)",
+     "label": "Dormir numa casa vazia da rua",
+     "minutes": 240,
+     "next": "c2_acorda_rua",
+     "sleep": {
+      "hours": 4,
+      "place": "uma casa vazia da cidade submersa",
+      "quality": "perigoso"
+     }
+    },
+    {
+     "label": "Voltar para a praia exposta",
+     "minutes": 12,
+     "next": "c2_praia"
+    }
+   ],
+   "id": "c2_ruas",
+   "location": "Ruas submersas",
+   "minutes": 25,
+   "onEnter": {
+    "strain": 6
+   },
+   "scene": "cidade",
+   "text": "Você desceu para as ruas da cidade submersa. A lama sugava as botas; as casas inclinadas tinham cortinas, e algumas janelas tinham luz — luz de vela, tremendo no ritmo de uma respiração. Placas de rua enferrujadas apontavam para lugares que a vila de cima tinha esquecido de propósito.",
+   "variants": [
+    {
+     "flag": "ritual_rua_selada",
+     "text": "Você desceu para as ruas submersas sob o selo que desenhou: a linha de sal brilhava fraca na lama, e as janelas estavam escuras, dormindo. A cidade parecia menor agora — uma rua fechada, um nome guardado. Ainda assim, a casa de Tobias esperava na rua mais funda, {nome}."
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "leu_diario_final",
+     "hint": "Inês disse: leia. Depois queime. Nessa ordem.",
+     "label": "Ler a última página do diário",
+     "minutes": 20,
+     "next": "c2_diario"
+    },
+    {
+     "hideIfFlag": "viu_espelho",
+     "hint": "Espelhos aqui são janelas com memória.",
+     "label": "Descobrir o espelho coberto",
+     "minutes": 15,
+     "next": "c2_espelho"
+    },
+    {
+     "hint": "A maré está contando. O relógio também.",
+     "label": "Decidir o destino da cidade submersa",
+     "minutes": 10,
+     "next": "c2_escolha"
+    },
+    {
+     "label": "Sair para as ruas submersas",
+     "minutes": 10,
+     "next": "c2_ruas"
+    }
+   ],
+   "id": "c2_sala",
+   "location": "Casa de Tobias — a sala",
+   "minutes": 15,
+   "scene": "casa",
+   "text": "A sala tinha marcas de água nas paredes até a altura do peito, uma mesa torta com vela e diário aberto, e um espelho alto coberto com um pano. A janela redonda mostrava a lua e o mar que devia estar ali — mas não estava. O diário aberto esperava na última página."
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "mem_confessou_silas",
+     "hint": "Verdade tardia ainda é verdade. Vai doer.",
+     "label": "Confessar a mentira a Silas",
+     "minutes": 15,
+     "next": "c2_silas_confissao",
+     "requiresFlag": "mem_mentiu_silas"
+    },
+    {
+     "hideIfFlag": "mem_confessou_silas",
+     "hint": "“Ele mandou, sim.” O cais vai lembrar disso também.",
+     "label": "Sustentar a mentira",
+     "minutes": 10,
+     "next": "c2_silas_dobra",
+     "requiresFlag": "mem_mentiu_silas"
+    },
+    {
+     "hideIfFlag": "pegou_sino_menor",
+     "hint": "Ele toca quando algo anda nas ruas submersas.",
+     "label": "Pedir o sino menor da capela",
+     "minutes": 10,
+     "next": "c2_sino_ganho"
+    },
+    {
+     "label": "Voltar para a praia exposta",
+     "minutes": 12,
+     "next": "c2_praia"
+    }
+   ],
+   "id": "c2_silas",
+   "location": "O cais",
+   "minutes": 10,
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "Silas olhava a cidade submersa como quem olha um parente que voltou da guerra. “Meu avô nasceu naquela rua”, disse. Lívia remendava a rede sem olhar. “A rede aguenta mais um inverno”, ela murmurou. “Foi o que você disse que o Tobias mandou dizer.”",
+   "variants": [
+    {
+     "flag": "mem_mentiu_silas",
+     "speaker": "Lívia",
+     "text": "“A rede aguenta mais um inverno.” Lívia repetiu a frase sem levantar os olhos. “Meu pai contou pra vila inteira que o Tobias mandou esse recado. Só que o Tobias nunca mandou recado nenhum, {nome}. Ele odiava recados. Dizia que palavra importante se diz olhando no olho.” Silas, ao lado, ficou muito quieto."
+    },
+    {
+     "flag": "mem_ajudou_silas",
+     "speaker": "Silas, o pescador",
+     "text": "“Você remendou rede com a gente quando podia ter ido embora”, disse Silas, sem tirar os olhos da cidade submersa. “Isso aqui não se esquece.” Lívia assentiu. “Meu avô nasceu naquela rua, {nome}. Se for descer, desça com proteção — e leve o sino menor da capela. Ele avisa quando algo anda.”"
+    }
+   ]
+  },
+  {
+   "id": "c2_silas_confissao",
+   "location": "O cais",
+   "minutes": 10,
+   "next": "c2_praia",
+   "onEnter": {
+    "achievement": "confessou-mentira",
+    "clue": "sino_submerso",
+    "flag": "mem_confessou_silas",
+    "items": [
+     "sino_menor"
+    ],
+    "reputation": {
+     "amount": 1,
+     "faction": "pescadores"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "Você confessou: o recado era inventado. Silas ficou um longo tempo olhando a cidade submersa. “Mentiu pra me consolar”, disse por fim. “É o tipo de mentira que a maré perdoa e o homem demora.” Ele tirou do bolso um sino menor, do tamanho de uma xícara. “Leva. Se ele tocar sozinho, para. Se calar de repente, corre.”"
+  },
+  {
+   "id": "c2_silas_dobra",
+   "location": "O cais",
+   "minutes": 10,
+   "next": "c2_praia",
+   "onEnter": {
+    "flag": "mem_dobrou_mentira",
+    "reputation": {
+     "amount": -2,
+     "faction": "pescadores"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Lívia",
+   "text": "“Ele mandou, sim”, você sustentou. Lívia finalmente levantou os olhos — e neles não havia raiva, só uma decepção antiga, de quem já viu a vila inteira fazer isso. “Então tá”, disse ela, voltando à rede. Silas não disse nada. O silêncio do cais, naquela noite, tinha o seu nome."
+  },
+  {
+   "id": "c2_sino_ganho",
+   "location": "O cais",
+   "minutes": 10,
+   "next": "c2_praia",
+   "onEnter": {
+    "clue": "sino_submerso",
+    "flag": "pegou_sino_menor",
+    "item": "sino_menor"
+   },
+   "scene": "porto",
+   "speaker": "Lívia",
+   "text": "Lívia desamarrou do poste um sino menor, do tamanho de uma xícara, ainda com areia dentro. “É da capela submersa. Meu avô trouxe de lá.” Ela colocou na sua mão com cuidado. “Ele toca quando algo anda nas ruas. E cala quando algo escuta. Aprende a diferença depressa, {nome}.”"
+  }
+ ],
+ "note": "Cenas deste capítulo (ids com prefixo do capítulo). Os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, rituais e loucura de 120h) estão na exportação do Capítulo I. Textos usam o marcador {nome} para o nome do jogador.",
+ "repository": "RichardLeichter/O-Farol.",
+ "sharedInterludeNodeIds": [],
+ "totals": {
+  "allEndings": 22,
+  "allNodes": 305,
+  "madnessEndingId": "loucura-vigilia-120"
+ }
+}

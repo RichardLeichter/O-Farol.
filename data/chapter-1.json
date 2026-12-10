@@ -1,0 +1,1763 @@
+{
+ "chapter": {
+  "description": "Uma carta úmida, uma vila que não está nos mapas e uma luz que gira para o lado errado. Cinco finais aguardam quem ousar subir a escada.",
+  "endingIds": [
+   "fuga",
+   "guardiao",
+   "olho",
+   "loucura",
+   "sino"
+  ],
+  "id": "cap1",
+  "number": 1,
+  "numeral": "Capítulo I",
+  "scene": "hero",
+  "startNodeId": "carta1",
+  "title": "O Farol de Pedra Negra"
+ },
+ "creator": "r_leichter",
+ "endings": [
+  {
+   "chapter": 1,
+   "endingId": "fuga",
+   "nodeId": "final_fuga2",
+   "subtitle": "Você fechou a porta. Ela continua lá.",
+   "title": "Final I — A Luz Apagada"
+  },
+  {
+   "chapter": 1,
+   "endingId": "guardiao",
+   "nodeId": "final_guardiao2",
+   "subtitle": "Alguém precisa olhar de volta. Agora é você.",
+   "title": "Final II — O Novo Guardião"
+  },
+  {
+   "chapter": 1,
+   "endingId": "olho",
+   "nodeId": "final_olho2",
+   "subtitle": "Você sabe. Agora não consegue mais não saber.",
+   "title": "Final III — O Olho Aberto"
+  },
+  {
+   "chapter": 1,
+   "endingId": "loucura",
+   "nodeId": "final_loucura",
+   "subtitle": "Sua clareza se apagou. A maré, não.",
+   "title": "Final IV — A Maré Interior"
+  },
+  {
+   "chapter": 1,
+   "endingId": "sino",
+   "nodeId": "final_sino2",
+   "subtitle": "Você chamou a maré pelo nome errado. Ela recuou.",
+   "title": "Final V — O Quarto Toque"
+  }
+ ],
+ "game": "A Maré que Sussurra",
+ "gameVersion": "8.0.1",
+ "nodeCount": 85,
+ "nodes": [
+  {
+   "id": "acorda",
+   "location": "A pensão",
+   "minutes": 10,
+   "next": "farol_base",
+   "scene": "pensao",
+   "text": "Você acordou com o sino da meia-noite e areia molhada nos pés, embora tivesse trancado a porta. Na janela, a luz do farol parou apontada para o seu quarto. Não havia mais amanhã para adiar."
+  },
+  {
+   "choices": [
+    {
+     "label": "Seguir o canto até a praia",
+     "minutes": 20,
+     "next": "procissao"
+    },
+    {
+     "hint": "Sono seguro de 6h, sob o teto da Dona Odete.",
+     "label": "Ir à pensão dormir de verdade",
+     "minutes": 360,
+     "next": "acorda",
+     "sleep": {
+      "hours": 6,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "label": "Subir direto ao farol",
+     "minutes": 25,
+     "next": "farol_base"
+    }
+   ],
+   "id": "acorda_arquivo",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "scene": "arquivo",
+   "text": "Você acordou na poltrona com o pescoço duro e a sensação de ter sido lido enquanto dormia. Inês colocou uma xícara ao seu lado sem dizer nada. Lá fora, a noite já era dona da rua — e o canto subia da praia."
+  },
+  {
+   "choices": [
+    {
+     "label": "Subir ao farol agora",
+     "minutes": 25,
+     "next": "farol_base"
+    },
+    {
+     "label": "Seguir o canto até a praia",
+     "minutes": 20,
+     "next": "procissao"
+    },
+    {
+     "hint": "Sono seguro de 6h, sob o teto da Dona Odete.",
+     "label": "Procurar a pensão e dormir em segurança",
+     "minutes": 360,
+     "next": "acorda",
+     "sleep": {
+      "hours": 6,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    }
+   ],
+   "id": "acorda_cais",
+   "location": "O cais",
+   "minutes": 10,
+   "scene": "porto",
+   "text": "Você acordou encostado no barco encalhado, com a roupa úmida e o coração disparado, sem saber quanto tempo o escuro tinha ficado olhando. A luz do farol girava para o lado errado, cada vez mais depressa."
+  },
+  {
+   "choices": [
+    {
+     "label": "Continuar subindo até a sala da lente",
+     "minutes": 15,
+     "next": "lampada"
+    },
+    {
+     "label": "Voltar a examinar a escada",
+     "minutes": 15,
+     "next": "escada"
+    }
+   ],
+   "id": "acorda_escada",
+   "location": "A escada do farol",
+   "minutes": 10,
+   "onEnter": {
+    "flag": "cochilou_escada",
+    "strain": 5
+   },
+   "scene": "farol",
+   "text": "Você acordou num degrau que não lembrava de ter alcançado, com contagens de dias riscadas na parede na altura dos seus olhos — e a última contagem, fresca, tinha o seu nome ao lado. A escada parecia mais longa do que antes."
+  },
+  {
+   "id": "acorda_farol",
+   "location": "Farol de Pedra Negra",
+   "minutes": 10,
+   "next": "farol_base",
+   "onEnter": {
+    "flag": "descansou_farol"
+   },
+   "scene": "farol",
+   "text": "Você acordou encostado na pedra negra com a nuca gelada, como se algo tivesse respirado sobre ela por horas. A porta do farol continuava fechada. A luz, acima, girava devagar — paciente, como quem esperou você acordar."
+  },
+  {
+   "id": "alucinacao_fala",
+   "location": "Na borda da visão",
+   "minutes": 10,
+   "next": "__return__",
+   "onEnter": {
+    "clue": "vigilia",
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "abismo",
+   "speaker": "A figura",
+   "text": "“Você está acordado há tempo demais, {nome}. É assim que a gente entra: pela vigília.” A figura tinha o rosto do seu tio, mas os olhos eram poças refletindo estrelas erradas. Quando piscou, sumiu — deixando uma certeza nova e indesejada na sua cabeça."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "strain": 5
+     },
+     "hint": "Ele pediu: se a maré sussurrar seu nome, não responda.",
+     "label": "Tapar os ouvidos e não responder",
+     "minutes": 5,
+     "next": "__return__"
+    },
+    {
+     "hint": "Saber tem preço. Sempre teve.",
+     "label": "Responder à voz",
+     "minutes": 5,
+     "next": "alucinacao_resposta"
+    }
+   ],
+   "id": "alucinacao_grave",
+   "location": "A voz",
+   "minutes": 10,
+   "onEnter": {
+    "achievement": "alucinacao-grave"
+   },
+   "scene": "abismo",
+   "speaker": "A voz do seu tio",
+   "text": "“{nome}.” A voz vinha de dentro da sua própria cabeça, com o ritmo exato do seu coração. As paredes respiravam devagar. Uma escolha que não existia brilhava na sua mente, insistente: responder. O sono que você não dormiu estava cobrando a conta."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "strain": 3
+     },
+     "hint": "Não é real. Provavelmente.",
+     "label": "Esfregar os olhos e seguir",
+     "minutes": 5,
+     "next": "__return__"
+    },
+    {
+     "hint": "Ela pode responder coisas que você não devia saber.",
+     "label": "Falar com a figura",
+     "minutes": 10,
+     "next": "alucinacao_fala"
+    }
+   ],
+   "id": "alucinacao_moderada",
+   "location": "Na borda da visão",
+   "minutes": 10,
+   "scene": "porto",
+   "text": "Na borda da sua visão, uma figura alta demais ficou parada tempo demais. Quando você virou a cabeça, não havia ninguém — só o seu nome, sussurrado de um lugar vazio, com a sua própria voz. O cansaço estava abrindo janelas."
+  },
+  {
+   "id": "alucinacao_resposta",
+   "location": "A voz",
+   "minutes": 10,
+   "next": "__return__",
+   "onEnter": {
+    "clue": "vigilia",
+    "flag": "mem_respondeu_voz",
+    "knowledge": 2,
+    "strain": 12
+   },
+   "scene": "abismo",
+   "text": "Você respondeu. O silêncio que se seguiu foi pior: algo, muito longe e muito perto, registrou sua voz como quem anota um nome numa lista. Em troca, uma compreensão fria se instalou — o olho não caça quem dorme. Caça quem vigia."
+  },
+  {
+   "choices": [
+    {
+     "label": "Ler o diário do seu tio",
+     "minutes": 20,
+     "next": "diario"
+    },
+    {
+     "label": "Estudar as tábuas de maré",
+     "minutes": 30,
+     "next": "tabuas"
+    },
+    {
+     "label": "Olhar os retratos antigos",
+     "minutes": 15,
+     "next": "retratos"
+    },
+    {
+     "hideIfFlag": "falou_sono",
+     "hint": "Ela boceja como quem não dorme há dias — ou anos.",
+     "label": "Perguntar a Inês sobre o sono da vila",
+     "minutes": 12,
+     "next": "ines_sono"
+    }
+   ],
+   "id": "arquivo_busca",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "scene": "arquivo",
+   "text": "Inês apontou três pilhas sobre a mesa. “Ele deixou coisas espalhadas de propósito, para quem viesse depois juntar. Escolha por onde começar — o resto a noite cobra.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Algo de metal tilinta lá dentro.",
+     "label": "Revirar a gaveta da mesa",
+     "minutes": 15,
+     "next": "gaveta"
+    },
+    {
+     "hint": "Inês não tenta impedir você. Isso assusta mais.",
+     "label": "Abrir o livro sem título",
+     "minutes": 20,
+     "next": "livro"
+    },
+    {
+     "effects": {
+      "strain": -5
+     },
+     "label": "Não levar nada e sair",
+     "minutes": 8,
+     "next": "noite"
+    },
+    {
+     "hideIfFlag": "catalogou",
+     "hint": "Uma hora entre papéis. Ela nota quem ajuda.",
+     "label": "Ajudar Inês a catalogar os registros",
+     "minutes": 60,
+     "next": "catalogar"
+    },
+    {
+     "hint": "Improvisado: Inês vigia, mas as gavetas têm opinião. (sono de 4h)",
+     "label": "Dormir na poltrona do arquivo",
+     "minutes": 240,
+     "next": "acorda_arquivo",
+     "sleep": {
+      "hours": 4,
+      "place": "a poltrona do arquivo",
+      "quality": "improvisado"
+     }
+    }
+   ],
+   "id": "arquivo_mais",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "“A noite está caindo e o sino vai tocar”, disse Inês, apagando a vela com os dedos. “Leve uma última coisa daqui, {nome}. Escolha bem: neste lugar, até as gavetas têm opinião.”"
+  },
+  {
+   "id": "arquivo_porta",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "next": "arquivo_busca",
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "O arquivo da vila cheirava a papel velho e vela. Atrás da mesa, uma mulher de óculos redondos lia um livro sem título. “Família do Tobias”, afirmou ela. “Sente-se. Os mortos aqui têm pressa, os vivos nem tanto.”"
+  },
+  {
+   "id": "barco_tocar",
+   "location": "O cais",
+   "minutes": 10,
+   "next": "rua",
+   "onEnter": {
+    "clue": "escamas",
+    "knowledge": 1,
+    "strain": 10
+   },
+   "scene": "porto",
+   "text": "Sob seus dedos, as escamas se abriram como pálpebras. Por um instante, você ouviu — de dentro da madeira — uma respiração lenta, paciente, do tamanho de uma caverna. Você recuou tropeçando no círculo de sal."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Elas estão mornas. Isso é o pior.",
+     "label": "Tocar nas escamas",
+     "minutes": 5,
+     "next": "barco_tocar"
+    },
+    {
+     "effects": {
+      "clue": "escamas"
+     },
+     "label": "Afastar-se sem tocar",
+     "minutes": 5,
+     "next": "rua"
+    }
+   ],
+   "id": "barco1",
+   "location": "O cais",
+   "minutes": 15,
+   "scene": "porto",
+   "text": "O barco estava encalhado na lama, cercado de sal grosso em círculo perfeito. No casco, fileiras de escamas negras cresciam para dentro da madeira, como se algo tivesse tentado nascer através dele."
+  },
+  {
+   "id": "bater",
+   "location": "Farol de Pedra Negra",
+   "minutes": 10,
+   "next": "escada",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 10
+   },
+   "scene": "farol",
+   "text": "Você bateu três vezes. Do outro lado, depois de um silêncio enorme, alguém bateu três vezes de volta — com o ritmo exato do seu coração. A fechadura girou sozinha."
+  },
+  {
+   "id": "canto_junto",
+   "location": "A praia",
+   "minutes": 20,
+   "next": "farol_base",
+   "onEnter": {
+    "clue": "canto",
+    "flag": "mem_cantou_culto",
+    "knowledge": 2,
+    "reputation": {
+     "amount": 2,
+     "faction": "culto"
+    },
+    "strain": 10
+   },
+   "scene": "praia",
+   "text": "Você cantou com eles, vogais sem língua, de costas para a vila. Marta apertou seu ombro como quem reconhece um parente. No último verso, você entendeu a contagem — e entendeu também que o culto não serve ao olho: eles negociam com ele, noite após noite, para que ele olhe para outro lugar."
+  },
+  {
+   "id": "carta1",
+   "location": "A carta",
+   "minutes": 10,
+   "next": "carta2",
+   "onEnter": {
+    "clue": "carta",
+    "codex": "tobias"
+   },
+   "scene": "hero",
+   "text": "A carta chegou sem selo, úmida, com cheiro de maresia e querosene. A letra era do seu tio Tobias, faroleiro de Pedra Negra havia quarenta anos — mas tremia como a de um homem escrevendo dentro de um barco em tempestade."
+  },
+  {
+   "id": "carta2",
+   "location": "A carta",
+   "minutes": 15,
+   "next": "chegada",
+   "scene": "hero",
+   "speaker": "Carta de Tobias",
+   "text": "“{nome}, se eu sumir, não acenda a luz em meu lugar. Venha, sim — alguém precisa fechar a porta do farol por fora. Mas não olhe para a lente quando ela olhar para você. E se a maré sussurrar seu nome, não responda.”"
+  },
+  {
+   "id": "catalogar",
+   "location": "Arquivo da vila",
+   "minutes": 60,
+   "next": "noite",
+   "onEnter": {
+    "clue": "foto_molhada",
+    "flag": "catalogou",
+    "reputation": {
+     "amount": 2,
+     "faction": "arquivo"
+    }
+   },
+   "scene": "arquivo",
+   "text": "Você passou uma hora catalogando registros de faroleiros mortos, e Inês, aos poucos, parou de vigiar suas mãos. Entre duas fichas, uma fotografia encharcada: um faroleiro antigo diante da lente — e atrás dele, na chama, um olho aberto. Inês fingiu não ver você guardar a foto."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Ele finge consertar a mesma rede há muito tempo.",
+     "label": "Falar com o pescador no cais",
+     "minutes": 10,
+     "next": "silas1"
+    },
+    {
+     "hint": "Há marcas estranhas no casco.",
+     "label": "Examinar o barco encalhado",
+     "minutes": 15,
+     "next": "barco1"
+    },
+    {
+     "hint": "Procurar registros do seu tio.",
+     "label": "Ir direto ao arquivo da vila",
+     "minutes": 12,
+     "next": "arquivo_porta"
+    },
+    {
+     "hint": "Um teto, café forte e uma cama segura para a noite.",
+     "label": "Procurar a pensão da Dona Odete",
+     "minutes": 15,
+     "next": "pensao1"
+    }
+   ],
+   "id": "chegada",
+   "location": "Porto Cinzento",
+   "minutes": 20,
+   "onEnter": {
+    "codex": "porto-cinzento",
+    "item": "lanterna"
+   },
+   "scene": "porto",
+   "text": "O ônibus o deixou na estrada de terra ao entardecer. Porto Cinzento se inclinava sobre o cais, casas tortas, gaivotas imóveis demais. Nenhum barco balançava: o mar estava liso como vidro escuro, esperando."
+  },
+  {
+   "id": "desmaio",
+   "location": "O apagão",
+   "minutes": 180,
+   "next": "__return__",
+   "onEnter": {
+    "strain": 5
+   },
+   "scene": "abismo",
+   "text": "O mundo inclinou, escureceu pelas bordas e apagou. Você acordou horas depois, caído onde estava, com a boca seca e a sensação de ter sido observado durante todo o apagão. O corpo tinha cobrado o sono à força — no pior lugar possível."
+  },
+  {
+   "id": "diario",
+   "location": "Arquivo da vila",
+   "minutes": 20,
+   "next": "arquivo_mais",
+   "onEnter": {
+    "clue": "diario",
+    "knowledge": 1
+   },
+   "scene": "arquivo",
+   "speaker": "Diário de Tobias",
+   "text": "“A lente não amplia a luz. Ela concentra o olhar. Quem fica diante dela vira uma espécie de fechadura — e eu sinto a chave girando um pouco mais a cada ano. Se eu sumir, foi porque a porta finalmente abriu para dentro.”"
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "strain": -5
+     },
+     "hint": "Números são uma âncora.",
+     "label": "Subir contando os degraus",
+     "minutes": 20,
+     "next": "lampada"
+    },
+    {
+     "label": "Subir sem olhar para as paredes",
+     "minutes": 15,
+     "next": "lampada"
+    },
+    {
+     "hint": "A caligrafia piora conforme sobe.",
+     "label": "Ler as últimas inscrições",
+     "minutes": 20,
+     "next": "inscricoes"
+    },
+    {
+     "hideIfFlag": "cochilou_escada",
+     "hint": "Perigoso: a escada tem mais degraus quando você acorda. (sono de 1h)",
+     "label": "Sentar num degrau e cochilar um pouco",
+     "minutes": 60,
+     "next": "acorda_escada",
+     "sleep": {
+      "hours": 1,
+      "place": "um degrau da escada do farol",
+      "quality": "perigoso"
+     }
+    }
+   ],
+   "id": "escada",
+   "location": "A escada do farol",
+   "minutes": 20,
+   "scene": "farol",
+   "text": "A escada em espiral subia mais degraus do que a torre comportava. Nas paredes, gerações de faroleiros haviam riscado contagens de dias — todas terminavam de repente, no meio de uma semana qualquer."
+  },
+  {
+   "id": "evento_mare",
+   "location": "Durante o sono",
+   "minutes": 90,
+   "next": "__return__",
+   "onEnter": {
+    "fatigue": 15,
+    "removeItem": "vela",
+    "strain": 5
+   },
+   "scene": "porto",
+   "text": "A água gelada nos tornozelos acordou você: a maré tinha subido além do possível e cercado seu lugar de dormir. Você saiu tropeçando pela água escura, com a roupa encharcada e a certeza de que a maré sabia exatamente onde você estava."
+  },
+  {
+   "id": "evento_observado",
+   "location": "Durante o sono",
+   "minutes": 20,
+   "next": "__return__",
+   "onEnter": {
+    "clue": "pegadas",
+    "strain": 8
+   },
+   "scene": "porto",
+   "text": "Um frio na nuca acordou você. Ao redor do lugar onde dormia, pegadas descalças e fundas demais formavam um círculo completo na terra úmida — como se algo tivesse andado em volta de você por horas, decidindo. O círculo estava aberto num único ponto: o lado do mar."
+  },
+  {
+   "id": "evento_outro_lugar",
+   "location": "Pedra negra",
+   "minutes": 20,
+   "next": "__return__",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 10
+   },
+   "scene": "farol",
+   "text": "Você acordou deitado sobre pedra negra e molhada, sem nenhuma lembrança de ter andado até ali. Seus pés estavam cheios de areia. Acima, a luz do farol girava para o lado errado — e parou, por um instante, apontada para você."
+  },
+  {
+   "id": "evento_pescador",
+   "location": "Durante o sono",
+   "minutes": 20,
+   "next": "__return__",
+   "onEnter": {
+    "fatigue": 10,
+    "reputation": {
+     "amount": -1,
+     "faction": "pescadores"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "Um chute leve na bota acordou você. Silas olhava de cima, com a rede no ombro e nenhuma paciência. “Dormir aqui é pedir pra maré te adotar, rapaz. Da próxima vez, ela assina os papéis.” Ele foi embora sem esperar resposta."
+  },
+  {
+   "id": "evento_roubo",
+   "location": "Durante o sono",
+   "minutes": 20,
+   "next": "__return__",
+   "onEnter": {
+    "removeItem": "lanterna",
+    "strain": 5
+   },
+   "scene": "porto",
+   "text": "Você acordou no meio do sono com a certeza de mãos vasculhando seus bolsos. Não havia ninguém — mas sua lanterna de vigia tinha sumido, e no lugar dela, arrumadas em fila, três conchas ainda molhadas. Alguém tinha pago pelo roubo."
+  },
+  {
+   "id": "evento_visita",
+   "location": "Durante o sono",
+   "minutes": 20,
+   "next": "__return__",
+   "onEnter": {
+    "clue": "sal_negro",
+    "item": "moeda",
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "abismo",
+   "text": "Você sonhou — ou não sonhou — com uma figura sentada ao seu lado, paciente, esperando você acordar para ir embora. Ao abrir os olhos, havia uma moeda antiga do fundo do mar sobre seu peito e uma linha de sal enegrecido ao redor de onde você dormia."
+  },
+  {
+   "choices": [
+    {
+     "label": "Abrir com a chave de latão",
+     "minutes": 5,
+     "next": "escada",
+     "requiresItem": "chave"
+    },
+    {
+     "hint": "Vidro, vento e uma queda longa.",
+     "label": "Escalar pela janela quebrada",
+     "minutes": 15,
+     "next": "janela"
+    },
+    {
+     "hint": "Ele pediu para não responder a vozes. Não disse nada sobre chamar.",
+     "label": "Bater na porta e chamar seu tio",
+     "minutes": 8,
+     "next": "bater"
+    },
+    {
+     "hideIfFlag": "descansou_farol",
+     "hint": "Perigoso: dormir aos pés do farol é dormir sob o olhar dele. (sono de 2h)",
+     "label": "Descansar encostado na pedra negra",
+     "minutes": 120,
+     "next": "acorda_farol",
+     "sleep": {
+      "hours": 2,
+      "place": "a pedra negra do farol",
+      "quality": "perigoso"
+     }
+    }
+   ],
+   "id": "farol_base",
+   "location": "Farol de Pedra Negra",
+   "minutes": 15,
+   "onEnter": {
+    "codex": "farol"
+   },
+   "scene": "farol",
+   "text": "A trilha de pedra negra terminava numa porta de ferro, fechada — como Tobias pedira — por fora. Acima, a luz girava para o lado errado, e cada volta fazia as sombras da vila se moverem um instante atrasadas."
+  },
+  {
+   "id": "final_fuga1",
+   "location": "A sala da lente",
+   "minutes": 15,
+   "next": "final_fuga2",
+   "scene": "lente",
+   "text": "Você apagou a chama com as mãos nuas. O escuro que se seguiu não era ausência de luz — era presença de outra coisa, recuando devagar, decepcionada. Você desceu a escada correndo, sem contar os degraus, e trancou a porta por fora."
+  },
+  {
+   "ending": {
+    "id": "fuga",
+    "subtitle": "Você fechou a porta. Ela continua lá.",
+    "title": "Final I — A Luz Apagada"
+   },
+   "id": "final_fuga2",
+   "location": "Porto Cinzento, ao amanhecer",
+   "minutes": 15,
+   "onEnter": {
+    "flag": "cap1_fuga"
+   },
+   "scene": "porto",
+   "text": "Ao amanhecer, a maré voltou ao normal e os moradores fingiram que nada acontecera, com a prática de quem finge há séculos. Você partiu sem olhar para trás. Mas em noites de lua cheia, seu reflexo em qualquer vidro demora um instante a mais para piscar."
+  },
+  {
+   "id": "final_guardiao1",
+   "location": "A sala da lente",
+   "minutes": 15,
+   "next": "final_guardiao2",
+   "scene": "lente",
+   "text": "Você desenhou o selo ao redor da lente, sal e cinza, verso e contagem, enquanto a chama pulsava cada vez mais devagar. A voz do seu tio, por um instante, foi só a voz do seu tio: “Obrigado. Agora descanse por mim — e não deixe a luz olhar sozinha.”"
+  },
+  {
+   "ending": {
+    "id": "guardiao",
+    "subtitle": "Alguém precisa olhar de volta. Agora é você.",
+    "title": "Final II — O Novo Guardião"
+   },
+   "id": "final_guardiao2",
+   "location": "Farol de Pedra Negra",
+   "minutes": 15,
+   "onEnter": {
+    "flag": "cap1_guardiao"
+   },
+   "scene": "hero",
+   "text": "A luz voltou a girar para o lado certo. Porto Cinzento dormiu uma noite inteira pela primeira vez em décadas. Você ficou — não preso, mas de vigia, como todos os faroleiros antes de você. Nas noites calmas, escreve cartas. Cartas longas e bem-humoradas."
+  },
+  {
+   "ending": {
+    "id": "loucura",
+    "subtitle": "Sua clareza se apagou. A maré, não.",
+    "title": "Final IV — A Maré Interior"
+   },
+   "id": "final_loucura",
+   "location": "A maré interior",
+   "minutes": 15,
+   "onEnter": {
+    "flag": "cap1_loucura"
+   },
+   "scene": "abismo",
+   "text": "Em algum ponto, a sua mente fez o que a costa faz diante de uma onda grande demais: cedeu. A maré entrou e não saiu mais. Dizem que você ainda anda pelas ruas de Porto Cinzento, tapando os ouvidos, fugindo de um nome que só você escuta."
+  },
+  {
+   "ending": {
+    "id": "loucura-vigilia-120",
+    "subtitle": "Você se perdeu na própria loucura. Este final não conclui o capítulo nem desbloqueia o seguinte.",
+    "title": "Final especial — Cinco Dias de Vigília"
+   },
+   "id": "final_loucura_vigilia",
+   "location": "Cinco dias acordado",
+   "minutes": 5,
+   "onEnter": {
+    "achievement": "cinco-dias-acordado",
+    "flag": "mem_vigilia_120"
+   },
+   "scene": "abismo",
+   "text": "Em Porto Cinzento, contam a sua história como aviso, não como lenda: o sobrinho de Tobias, que atravessou sussurros, figuras, vozes e microssonos sem deitar uma única vez, até a vigília deixar de ser uma coisa que ele fazia e virar o lugar onde ele mora. A maré continua chamando nomes. A luz continua girando — para o lado certo, dizem, embora ninguém tenha coragem de conferir por muito tempo. E em algum lugar entre o sono que você não dormiu e a janela que ficou aberta, {nome}, uma parte sua continua acordada, contando as horas. Cento e vinte. E recomeçando."
+  },
+  {
+   "id": "final_olho1",
+   "location": "Do outro lado",
+   "minutes": 15,
+   "next": "final_olho2",
+   "onEnter": {
+    "strain": 25
+   },
+   "scene": "abismo",
+   "text": "Você olhou. E o que estava do outro lado — imenso, antigo, indiferente como o fundo do oceano — olhou de volta, e nesse olhar cabiam todos os faroleiros, todas as marés, todos os nomes sussurrados. Você entendeu tudo. Esse foi o problema."
+  },
+  {
+   "ending": {
+    "id": "olho",
+    "subtitle": "Você sabe. Agora não consegue mais não saber.",
+    "title": "Final III — O Olho Aberto"
+   },
+   "id": "final_olho2",
+   "location": "Do outro lado",
+   "minutes": 15,
+   "onEnter": {
+    "flag": "cap1_olho"
+   },
+   "scene": "abismo",
+   "text": "Encontraram você ao amanhecer na praia, sorrindo para o horizonte, repetindo coordenadas de estrelas que não existem em nenhum catálogo. Às vezes, quando a maré baixa, você canta. Os moradores escutam de longe, com respeito — e com medo de entender."
+  },
+  {
+   "id": "final_sino1",
+   "location": "A sala da lente",
+   "minutes": 15,
+   "next": "final_sino2",
+   "scene": "lente",
+   "text": "Você contou os toques que não vinham — um, dois, três — e, de propósito, respondeu com o quarto: bateu no latão da lente no ritmo do sino. A chama vacilou. Lá embaixo, na capela, o sino de verdade respondeu sozinho, e a maré inteira recuou de uma vez, como um animal chamado pelo nome errado."
+  },
+  {
+   "ending": {
+    "id": "sino",
+    "subtitle": "Você chamou a maré pelo nome errado. Ela recuou.",
+    "title": "Final V — O Quarto Toque"
+   },
+   "id": "final_sino2",
+   "location": "Porto Cinzento, ao amanhecer",
+   "minutes": 15,
+   "onEnter": {
+    "flag": "cap1_sino"
+   },
+   "scene": "porto",
+   "text": "Ao amanhecer, Anselmo encontrou você dormindo na porta da capela, com cera nos ouvidos que ninguém colocou ali. A luz do farol girava para o lado certo. Você partiu de Porto Cinzento — mas, em noites de maré baixa, ouve um sino distante contar até três. E nunca, jamais, espera o quarto."
+  },
+  {
+   "id": "gaveta",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "next": "noite",
+   "onEnter": {
+    "item": "chave"
+   },
+   "scene": "arquivo",
+   "text": "Na gaveta, entre pregos tortos e dentes de tubarão, uma chave de latão pesada, com um olho gravado no cabo. Inês assentiu, como quem vê uma peça de xadrez se mover sozinha."
+  },
+  {
+   "id": "ines_lista",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "next": "arquivo_busca",
+   "onEnter": {
+    "clue": "lista_nomes",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês abriu um caderno de capa preta. Nomes e datas, séculos deles. Perto do fim, o nome do seu tio — e depois, com tinta ainda fresca, o seu. A data ao lado ainda não tinha chegado. “Eu registro. Não explico”, disse ela, fechando o caderno depressa demais."
+  },
+  {
+   "choices": [
+    {
+     "label": "“E a lista de nomes que a maré chamou?”",
+     "minutes": 15,
+     "next": "ines_lista"
+    },
+    {
+     "effects": {
+      "reputation": {
+       "amount": 1,
+       "faction": "arquivo"
+      }
+     },
+     "label": "Agradecer e voltar às pilhas de registros",
+     "minutes": 10,
+     "next": "arquivo_busca"
+    }
+   ],
+   "id": "ines_sono",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "onEnter": {
+    "clue": "vigilia",
+    "codex": "vigilia",
+    "flag": "falou_sono"
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "“Preste atenção, porque isto salva vidas: aqui, o relógio é uma arma. Fique acordado demais e começa a ouvir seu nome em lugares vazios. Depois vê figuras na borda da visão. Depois conversa com elas — e elas respondem coisas que você não devia saber.” Inês bocejou. “Dormir é esconderijo. Mas durma em lugar seguro, ou o sono cobra pedágio.”"
+  },
+  {
+   "id": "inscricoes",
+   "location": "A escada do farol",
+   "minutes": 20,
+   "next": "lampada",
+   "onEnter": {
+    "clue": "mecanismo",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "farol",
+   "text": "A última inscrição, na letra do seu tio, dizia: “A lente é uma fechadura. O faroleiro é a chave. Se você está lendo isto, a fechadura já escolheu a próxima chave. Desculpe, {nome}.” Ele sabia. Ele sempre soube que você viria."
+  },
+  {
+   "id": "janela",
+   "location": "Farol de Pedra Negra",
+   "minutes": 10,
+   "next": "escada",
+   "onEnter": {
+    "strain": 5
+   },
+   "scene": "farol",
+   "text": "Você escalou a pedra negra com as mãos sangrando e entrou pela janela quebrada. Lá dentro, o ar cheirava a ozônio e a algo doce demais, como fruta apodrecendo no escuro."
+  },
+  {
+   "id": "lampada",
+   "location": "A sala da lente",
+   "minutes": 15,
+   "next": "voz",
+   "onEnter": {
+    "codex": "olho",
+    "strain": 10
+   },
+   "scene": "lente",
+   "text": "A lente ocupava a sala inteira: anéis de vidro e latão ao redor de uma chama que não queimava — pulsava. E no centro da chama, como uma pupila, algo olhou para você de muito, muito longe. O mar inteiro prendeu a respiração."
+  },
+  {
+   "id": "livro",
+   "location": "Arquivo da vila",
+   "minutes": 20,
+   "next": "noite",
+   "onEnter": {
+    "codex": "olho",
+    "knowledge": 2,
+    "strain": 10
+   },
+   "scene": "arquivo",
+   "text": "O livro não tinha palavras — tinha desenhos do mesmo olho, página após página, cada vez maior, cada vez mais perto da superfície do papel. Na última página, o olho estava fechado. Você teve a certeza de que ele fingia."
+  },
+  {
+   "id": "marta",
+   "location": "Rua das Redes",
+   "minutes": 10,
+   "next": "arquivo_porta",
+   "onEnter": {
+    "codex": "selo-de-sal",
+    "flag": "mem_aceitou_amuleto",
+    "item": "amuleto",
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    },
+    "strain": -5
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Ela colocou em sua mão um amuleto de sal prensado, frio como gelo. “Se a luz olhar para você, mostre isto. O sal lembra o mar de quando ele era só mar.” Depois entrou numa casa sem número e fechou a porta duas vezes."
+  },
+  {
+   "choices": [
+    {
+     "label": "Aceitar o amuleto",
+     "minutes": 5,
+     "next": "marta"
+    },
+    {
+     "effects": {
+      "flag": "mem_recusou_marta",
+      "reputation": {
+       "amount": -1,
+       "faction": "culto"
+      }
+     },
+     "label": "Recusar mesmo assim",
+     "minutes": 5,
+     "next": "arquivo_porta"
+    }
+   ],
+   "id": "marta_nome",
+   "location": "Rua das Redes",
+   "minutes": 12,
+   "onEnter": {
+    "clue": "lista_nomes",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "“Seu nome estava na lista do arquivo antes de você nascer, {nome}. Não fui eu que aprendi seu nome — foi a vila que decorou.” Ela estendeu o amuleto de novo, paciente como a maré. “Aceite. Quem recusa presente aqui, recebe visita depois.”"
+  },
+  {
+   "id": "microssono",
+   "location": "O microssono",
+   "minutes": 25,
+   "next": "__return__",
+   "onEnter": {
+    "strain": 3
+   },
+   "scene": "abismo",
+   "text": "Você piscou — e o mundo pulou um pedaço. Vinte e cinco minutos tinham sumido sem deixar recibo: a luz estava noutro lugar, sua boca tinha gosto de sal e alguém, muito perto, tinha acabado de parar de sussurrar o seu nome. Microssonos não descansam, {nome}. Eles só mostram quanto tempo a vigília já roubou de você — e quanto ainda pode roubar, se você insistir."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Saber é uma forma de armadura. Ou de isca.",
+     "label": "Seguir o canto até a praia",
+     "minutes": 20,
+     "next": "procissao"
+    },
+    {
+     "hint": "Cama, sal na soleira e a Dona Odete de vigia. (sono de 7h)",
+     "label": "Voltar à pensão e dormir em segurança",
+     "minutes": 420,
+     "next": "acorda",
+     "sleep": {
+      "hours": 7,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "hint": "Perigoso: a maré sobe, e nem tudo que anda na praia é gente. (sono de 5h)",
+     "label": "Dormir encostado no barco encalhado",
+     "minutes": 300,
+     "next": "acorda_cais",
+     "sleep": {
+      "hours": 5,
+      "place": "o barco encalhado",
+      "quality": "perigoso"
+     }
+    },
+    {
+     "effects": {
+      "fatigue": 14
+     },
+     "hint": "Quem vigia vê mais — e é visto de volta. O cansaço cobra.",
+     "label": "Ficar acordado vigiando a rua e o sino",
+     "minutes": 150,
+     "next": "vigilia_rua"
+    },
+    {
+     "hint": "Fechar a porta por fora, como ele pediu.",
+     "label": "Subir direto ao farol",
+     "minutes": 25,
+     "next": "farol_base"
+    }
+   ],
+   "id": "noite",
+   "location": "A noite cai",
+   "minutes": 15,
+   "scene": "porto",
+   "text": "O sino da capela tocou uma vez, embora faltasse muito para a meia-noite. Da praia, subiu um canto grave, em muitas vozes, numa língua feita só de vogais. A luz do farol, lá no alto, começou a girar — devagar, para o lado errado."
+  },
+  {
+   "choices": [
+    {
+     "label": "Correr para o farol",
+     "minutes": 15,
+     "next": "farol_base"
+    },
+    {
+     "hint": "Cada verso ensina. Cada verso cobra.",
+     "label": "Ficar e escutar o fim do canto",
+     "minutes": 35,
+     "next": "procissao_fim"
+    }
+   ],
+   "id": "pegadas_praia",
+   "location": "A praia",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "pegadas",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "praia",
+   "text": "Escondido atrás de um barco, você contou as pegadas na areia exposta: dezenas descendo para o canto — e, entre elas, pegadas descalças e fundas demais subindo da água em direção à vila. Nenhuma voltando. Algo tinha aceitado o convite do canto."
+  },
+  {
+   "choices": [
+    {
+     "label": "Seguir para o arquivo da vila",
+     "minutes": 12,
+     "next": "arquivo_porta"
+    },
+    {
+     "label": "Voltar para a Rua das Redes",
+     "minutes": 10,
+     "next": "rua"
+    }
+   ],
+   "id": "pensao_cafe",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "onEnter": {
+    "clue": "sal_negro",
+    "fatigue": -12,
+    "flag": "pegou_chave_pensao",
+    "item": "chave_pensao",
+    "items": [
+     "cafe"
+    ]
+   },
+   "scene": "pensao",
+   "text": "O café era amargo como remédio e quente como um aviso. A chave do quarto pesava mais do que devia. “Sal na soleira, porta trancada duas vezes, e se ouvir seu nome do corredor, não responda”, recitou Odete. “Regras da casa.”"
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "pegou_chave_pensao",
+     "label": "Aceitar o café e a chave do quarto",
+     "minutes": 15,
+     "next": "pensao_cafe"
+    },
+    {
+     "label": "Seguir para o arquivo da vila",
+     "minutes": 12,
+     "next": "arquivo_porta"
+    },
+    {
+     "label": "Voltar para a Rua das Redes",
+     "minutes": 10,
+     "next": "rua"
+    }
+   ],
+   "id": "pensao_mentira",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "onEnter": {
+    "flag": "mem_mentiu_odete"
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "“Vender a casa”, repetiu Odete, devagar, como quem prova um peixe estragado. “Seu tio dizia que você mentia mal desde criança, {nome}.” Ela não discutiu. Só anotou alguma coisa num caderninho atrás do balcão — e o caderninho, você percebeu, já tinha seu nome na capa."
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "pegou_chave_pensao",
+     "label": "Aceitar o café e a chave do quarto",
+     "minutes": 15,
+     "next": "pensao_cafe"
+    },
+    {
+     "label": "Seguir para o arquivo da vila",
+     "minutes": 12,
+     "next": "arquivo_porta"
+    },
+    {
+     "label": "Voltar para a Rua das Redes",
+     "minutes": 10,
+     "next": "rua"
+    }
+   ],
+   "id": "pensao_relogios",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "onEnter": {
+    "clue": "relogio_parado",
+    "flag": "viu_relogios",
+    "knowledge": 1
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "“Pararam todos às três e trinta e três, na noite em que seu tio sumiu. Não deixo ninguém dar corda. Relógio que anda, aqui, chama atenção de quem conta o tempo do outro lado.” Ela serviu café sem você pedir. “Durma sob meu teto, {nome}. Na rua, o sono tem dono.”"
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "viu_relogios",
+     "hint": "Todos marcam 3h33. Todos.",
+     "label": "Perguntar pelos relógios parados",
+     "minutes": 12,
+     "next": "pensao_relogios"
+    },
+    {
+     "hideIfFlag": "pegou_chave_pensao",
+     "hint": "Café forte espanta o sono — por um tempo.",
+     "label": "Aceitar o café e a chave do quarto",
+     "minutes": 15,
+     "next": "pensao_cafe"
+    },
+    {
+     "hint": "“Só vim vender a casa.” Odete vai lembrar.",
+     "label": "Mentir sobre o motivo da visita",
+     "minutes": 8,
+     "next": "pensao_mentira"
+    },
+    {
+     "label": "Seguir para o arquivo da vila",
+     "minutes": 12,
+     "next": "arquivo_porta"
+    },
+    {
+     "label": "Voltar para a Rua das Redes",
+     "minutes": 10,
+     "next": "rua"
+    }
+   ],
+   "id": "pensao1",
+   "location": "Pensão da Dona Odete",
+   "minutes": 15,
+   "onEnter": {
+    "codex": "pensao"
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "A pensão cheirava a café forte e sal. Dona Odete, de avental impecável e olhar de quem já viu o mar fazer coisas, mediu você da cabeça aos pés. “Sobrinho do Tobias. Ele me devia três meses e um segredo. O quarto do fundo é seu — se prometer trancar a porta duas vezes.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Cada verso ensina. Cada verso cobra.",
+     "label": "Escutar até o fim do canto",
+     "minutes": 35,
+     "next": "procissao_fim"
+    },
+    {
+     "label": "Fugir para o farol",
+     "minutes": 20,
+     "next": "farol_base"
+    },
+    {
+     "hint": "Marta e os dela reconheceriam você. O culto também.",
+     "label": "Juntar-se ao canto, de costas para a vila",
+     "minutes": 30,
+     "next": "canto_junto",
+     "requiresReputation": {
+      "faction": "culto",
+      "min": 1
+     }
+    },
+    {
+     "hint": "Contar quem desceu — e quem não voltou.",
+     "label": "Esconder-se e observar as pegadas",
+     "minutes": 20,
+     "next": "pegadas_praia"
+    }
+   ],
+   "id": "procissao",
+   "location": "A praia",
+   "minutes": 25,
+   "onEnter": {
+    "clue": "canto",
+    "codex": "culto",
+    "knowledge": 1,
+    "strain": 10
+   },
+   "scene": "praia",
+   "text": "Na areia exposta pela maré impossível, dezenas de moradores cantavam de costas para a vila. Diante deles, o fundo do mar descoberto brilhava com poças que refletiam um céu com estrelas erradas."
+  },
+  {
+   "id": "procissao_fim",
+   "location": "A praia",
+   "minutes": 15,
+   "next": "farol_base",
+   "onEnter": {
+    "knowledge": 2,
+    "strain": 15
+   },
+   "scene": "praia",
+   "text": "No último verso, todos pararam ao mesmo tempo — e viraram a cabeça para você, sem virar o corpo. O canto não era uma oração. Era uma contagem regressiva, e você acabara de entender para quê: o farol precisava de um novo olho."
+  },
+  {
+   "id": "retratos",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "next": "arquivo_mais",
+   "onEnter": {
+    "clue": "retratos",
+    "strain": 5
+   },
+   "scene": "arquivo",
+   "text": "Retratos de faroleiros de dois séculos, todos com os olhos riscados a tinta. No último, o do seu tio, os riscos ainda estavam frescos. Atrás da moldura, alguém escondera uma lista de nomes — o seu era o último."
+  },
+  {
+   "id": "ritual_ancora",
+   "location": "A vigília da âncora",
+   "minutes": 50,
+   "next": "__return__",
+   "scene": "caverna",
+   "text": "Você acendeu a vela diante da garrafa e vigiou o reflexo da lua na água do poço, sem dizer nome algum. A água tremia no ritmo da maré lá fora — até que, perto do fim da vigília, tremou no ritmo contrário. Por um instante, o mar inteiro hesitou, como quem ouve o próprio nome dito de trás para a frente. Você guardou esse instante. Ele pode selar a caverna."
+  },
+  {
+   "id": "ritual_cafe",
+   "location": "O café forte",
+   "minutes": 10,
+   "next": "__return__",
+   "scene": "pensao",
+   "text": "O café da Dona Odete desceu como um aviso quente e amargo. O cansaço recuou para trás dos olhos, onde ficou esperando — paciente, como tudo nesta vila. Você ganhou algumas horas. Use-as bem: a conta vem depois."
+  },
+  {
+   "id": "ritual_fechar_rua",
+   "location": "A rua mais funda",
+   "minutes": 60,
+   "next": "__return__",
+   "scene": "cidade",
+   "text": "Com o mapa aberto sobre a lama e o sal grosso escorrendo entre os dedos, você desenhou o selo rua a rua, esquina a esquina, nome a nome. Quando a linha se fechou, as luzes nas janelas da cidade submersa apagaram uma a uma — não com raiva, mas com alívio, como quem finalmente pode dormir."
+  },
+  {
+   "id": "ritual_nomes",
+   "location": "A vigília dos nomes",
+   "minutes": 40,
+   "next": "__return__",
+   "scene": "nomes",
+   "text": "Você acendeu a vela diante do índice e vigiou as páginas sem dizer nome algum em voz alta. A tinta de alguns nomes brilhava mais que a de outros, como brasas. Perto do fim da vigília, você entendeu o padrão: os nomes brilham na ordem em que a maré pretende chamá-los. O seu brilhava por último — ou por primeiro, dependendo de onde se começa a contar."
+  },
+  {
+   "id": "ritual_oferenda",
+   "location": "A oferenda",
+   "minutes": 15,
+   "next": "__return__",
+   "scene": "praia",
+   "text": "Você jogou a moeda antiga na água escura e disse as palavras que Marta ensina às crianças: “Devolvo o que o fundo emprestou.” A moeda não afundou de imediato — flutuou um instante, girando, como se alguém a examinasse por baixo. Depois desceu, e a água ficou, por um momento, apenas água."
+  },
+  {
+   "id": "ritual_quatro_ancoras",
+   "location": "O selo das quatro âncoras",
+   "minutes": 60,
+   "next": "__return__",
+   "scene": "mecanismo",
+   "text": "Durante uma hora, você desenhou com sal a linha que nenhum mapa de Porto Cinzento mostra: do farol à rua mais funda, da rua ao registro dos nomes, do registro às correntes, das correntes de volta à lente — com a engrenagem de sal no centro, girando devagar sem ninguém tocar. Quando a linha se fechou, a vila inteira fez um som único e baixinho, como uma casa assentando nos alicerces. Quatro âncoras, uma máquina, um selo. A atenção, lá fora, hesitou — e hesitar, para ela, já é quase piscar."
+  },
+  {
+   "id": "ritual_selo",
+   "location": "O selo de sal",
+   "minutes": 20,
+   "next": "__return__",
+   "scene": "porto",
+   "text": "Você traçou o círculo com o amuleto de sal e sentou-se no meio, respirando no ritmo das ondas — não no ritmo do seu coração. Aos poucos, os sussurros recuaram para a distância certa. O sal lembra o mar de quando ele era só mar. E, por um tempo, você também."
+  },
+  {
+   "id": "ritual_silencio",
+   "location": "A vigília do silêncio",
+   "minutes": 45,
+   "next": "__return__",
+   "scene": "mecanismo",
+   "text": "Você abriu o frasco do eco diante da vela e escutou durante quarenta e cinco minutos o que o mar parado estava segurando. Não era silêncio: era um som grande demais, esticado até virar paisagem — o ranger de correntes, um sino contando, nomes sendo lidos numa sala sem fim, tudo ao mesmo tempo e tudo contido, como água atrás de uma represa de vidro. Quando a vela apagou sozinha, você sabia onde a represa rachava primeiro. E sabia que alguém, do outro lado, tinha escutado você escutando."
+  },
+  {
+   "id": "ritual_vigilia",
+   "location": "A vigília da vela",
+   "minutes": 45,
+   "next": "__return__",
+   "scene": "lente",
+   "text": "A chama da vela de sebo não tremia com o vento — tremia com outra coisa, em intervalos regulares, como uma respiração. Você vigiou sem piscar até entender o padrão: a chama apagava um pouco a cada vez que a maré, lá fora, dizia um nome. Na última vez, o nome era o seu. Você soprou a vela antes que ela terminasse."
+  },
+  {
+   "choices": [
+    {
+     "label": "Aceitar o que ela oferece",
+     "minutes": 10,
+     "next": "marta"
+    },
+    {
+     "effects": {
+      "flag": "mem_recusou_marta",
+      "reputation": {
+       "amount": -1,
+       "faction": "culto"
+      }
+     },
+     "hint": "Ninguém aqui oferece nada de graça.",
+     "label": "Recusar e seguir para o arquivo",
+     "minutes": 12,
+     "next": "arquivo_porta"
+    },
+    {
+     "label": "“Como você sabe o meu nome?”",
+     "minutes": 8,
+     "next": "marta_nome"
+    }
+   ],
+   "id": "rua",
+   "location": "Rua das Redes",
+   "minutes": 12,
+   "scene": "porto",
+   "text": "Na rua estreita, uma velha de xale preto o esperava como quem espera um trem atrasado. “{nome}”, disse ela, sem que você tivesse dito seu nome. “Seu tio me devia um favor. Vou cobrar de você: aceite isto.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "“O que aconteceu na última noite dele?”",
+     "minutes": 10,
+     "next": "silas_tio"
+    },
+    {
+     "hint": "Mãos ocupadas soltam línguas.",
+     "label": "Ajudar Silas a remendar a rede",
+     "minutes": 45,
+     "next": "silas_rede"
+    },
+    {
+     "label": "Seguir para a Rua das Redes",
+     "minutes": 8,
+     "next": "rua"
+    }
+   ],
+   "id": "silas_clima",
+   "location": "O cais",
+   "minutes": 5,
+   "onEnter": {
+    "achievement": "conversa-clima"
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“Tempo fechando”, disse Silas, olhando um céu sem nuvens. “Quando o mar fica liso assim, é porque ele está escutando. Amanhã a maré baixa mais do que devia. Anota aí: quem fala do clima aqui, no fundo, está falando de outra coisa.”"
+  },
+  {
+   "id": "silas_farol",
+   "location": "O cais",
+   "minutes": 10,
+   "next": "rua",
+   "onEnter": {
+    "codex": "farol",
+    "knowledge": 1
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“Acesa? Rapaz, ninguém acende aquilo. Ela acende sozinha quando a maré baixa demais. O farol não é pra guiar navio nenhum. É pra gente saber onde o escuro está olhando.”"
+  },
+  {
+   "id": "silas_mentira",
+   "location": "O cais",
+   "minutes": 10,
+   "next": "rua",
+   "onEnter": {
+    "flag": "mem_mentiu_silas",
+    "reputation": {
+     "amount": 1,
+     "faction": "pescadores"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "Você inventou um recado — “ele disse que a rede aguenta mais um inverno” — e viu os ombros do velho baixarem, aliviados. “Aguenta”, repetiu Silas, quase sorrindo. A mentira funcionou. É exatamente por isso que ela vai pesar: em Porto Cinzento, ninguém esquece uma palavra dita no cais."
+  },
+  {
+   "id": "silas_rede",
+   "location": "O cais",
+   "minutes": 10,
+   "next": "rua",
+   "onEnter": {
+    "clue": "sino",
+    "codex": "livia",
+    "flag": "mem_ajudou_silas",
+    "reputation": {
+     "amount": 2,
+     "faction": "pescadores"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Lívia",
+   "text": "Você remendou a rede em silêncio, e o silêncio fez o trabalho. Uma moça de trança escura sentou-se ao lado com outra rede. “Sou Lívia. Meu pai não fala, mas eu falo: quando o sino toca sozinho, conte os toques. Três avisam. O quarto chama alguém pelo nome.” Silas grunhiu — o que, nele, era aprovação."
+  },
+  {
+   "id": "silas_tio",
+   "location": "O cais",
+   "minutes": 10,
+   "next": "rua",
+   "onEnter": {
+    "clue": "ultima_noite"
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“Na última noite, a luz girou ao contrário. Três voltas. Depois parou apontada pra vila, como um olho aberto. De manhã, a porta do farol estava fechada por dentro — e o Tobias, em lugar nenhum.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "“O que aconteceu na última noite dele?”",
+     "minutes": 10,
+     "next": "silas_tio"
+    },
+    {
+     "label": "“Por que o farol continua aceso?”",
+     "minutes": 10,
+     "next": "silas_farol"
+    },
+    {
+     "hint": "Cinco minutos de conversa fiada. Silas repara em quem tem pressa — e em quem não tem.",
+     "label": "Conversar sobre o clima e a maré",
+     "minutes": 5,
+     "next": "silas_clima"
+    },
+    {
+     "hint": "Mãos ocupadas soltam línguas.",
+     "label": "Ajudar Silas a remendar a rede",
+     "minutes": 45,
+     "next": "silas_rede"
+    },
+    {
+     "hint": "Uma mentira gentil. Silas vai lembrar dela.",
+     "label": "Mentir: “Tobias deixou um recado para você”",
+     "minutes": 8,
+     "next": "silas_mentira"
+    }
+   ],
+   "id": "silas1",
+   "location": "O cais",
+   "minutes": 10,
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“Você tem os olhos do Tobias. Pena.” O velho não levantou a cabeça da rede. “Ele era o único aqui que dormia de costas para o mar. O resto de nós dorme de frente, pra ver o que vem.”"
+  },
+  {
+   "id": "sonho",
+   "location": "O sonho",
+   "minutes": 30,
+   "next": "__return__",
+   "onEnter": {
+    "achievement": "sonho-profetico",
+    "codex": "sonhos",
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "abismo",
+   "text": "Você sonhou com o fundo do mar como uma catedral afundada, e com algo imenso dormindo entre as colunas, respirando marés. Ele abriu um olho do tamanho de uma lua e, com infinita gentileza, sussurrou seu nome."
+  },
+  {
+   "id": "sonho_biblioteca",
+   "location": "O sonho",
+   "minutes": 30,
+   "next": "__return__",
+   "onEnter": {
+    "achievement": "sonho-profetico",
+    "clue": "lista_nomes",
+    "codex": "sonhos",
+    "knowledge": 1
+   },
+   "scene": "nomes",
+   "text": "Você sonhou com um arquivo infinito, estantes descendo até o fundo do mar. Numa prateleira com seu nome, um único livro: a lista de todos que a maré chamou. Na última página, uma anotação na letra de Inês: “Ele não quer um servo. Quer uma testemunha que descanse.”"
+  },
+  {
+   "id": "sonho_tobias",
+   "location": "O sonho",
+   "minutes": 30,
+   "next": "__return__",
+   "onEnter": {
+    "achievement": "sonho-profetico",
+    "codex": "sonhos",
+    "knowledge": 1,
+    "strain": 4
+   },
+   "scene": "hero",
+   "speaker": "Tobias, no sonho",
+   "text": "Tobias estava jovem no sonho, de costas para o mar, como Silas dissera. “Dormir é o truque, {nome}. Faroleiro que não dorme vira janela. Faroleiro que dorme em lugar errado vira porta.” Ele sorriu, triste. “Escolha ser parede.”"
+  },
+  {
+   "id": "tabuas",
+   "location": "Arquivo da vila",
+   "minutes": 30,
+   "next": "arquivo_mais",
+   "onEnter": {
+    "clue": "tabuas",
+    "codex": "mare",
+    "knowledge": 1
+   },
+   "scene": "arquivo",
+   "text": "As tábuas de maré de Tobias não seguiam a lua. Seguiam outra coisa: os intervalos encolhiam ano a ano, como uma respiração acelerando. Na última página, uma única anotação: “Ele está acordando mais rápido.”"
+  },
+  {
+   "id": "vigilia_colapso_1",
+   "location": "Cinco dias acordado",
+   "minutes": 5,
+   "next": "vigilia_colapso_2",
+   "scene": "abismo",
+   "text": "Na quinta noite sem dormir, o cansaço parou de doer — e foi isso que devia ter assustado você, {nome}. A dor era o corpo pedindo socorro; o silêncio que veio depois era o corpo desistindo de pedir. As ruas de Porto Cinzento respiravam no ritmo do seu coração, as janelas piscavam quando você piscava, e cada relógio da vila marcava uma hora diferente, todas elas a sua. Você tinha atravessado os avisos um a um: os sussurros, as figuras, as vozes, os microssonos, o colapso anunciado. Restava só a vigília, pura e sem margem — uma janela aberta dos dois lados, com você parado exatamente no vão.",
+   "variants": [
+    {
+     "flag": "cap6_started",
+     "text": "Na última noite, você escolheu não dormir — e depois escolheu de novo, e de novo, até a última noite virar cinco. O céu de olhos piscava em intervalos regulares sobre o vidro, todos menos um, e o que não piscava tinha aprendido o seu ritmo, {nome}. A subida final esperava, a máquina esperava, Tobias esperava dentro do minuto dele — mas quem segurava a porta agora não era ele. Era você, acordado há cento e vinte horas, com a mão na maçaneta e a certeza crescente de que a porta, afinal, sempre tinha sido o seu próprio crânio."
+    },
+    {
+     "flag": "cap5_started",
+     "text": "O mar parado segurava a respiração há dias; você, há cinco noites, segurava a sua junto. Sobre o vidro, seu reflexo tinha começado a se atrasar — depois a se adiantar — até andar por conta própria, um passo à frente, mostrando o caminho como quem guia um sonâmbulo. As quatro âncoras da máquina rangiam em algum lugar sob a superfície, {nome}, e cada rangido dizia o seu nome com uma sílaba a menos, como uma contagem que não precisava mais fingir ser maré."
+    },
+    {
+     "flag": "cap4_started",
+     "text": "A maré alta tinha tomado as ruas, os telhados e, por fim, o seu sono — cinco dias dele, um por um, como quem cobra uma dívida antiga em moedas pequenas. A água nos canais refletia uma lua a mais a cada noite sem dormir, {nome}, até o céu da vila inundada ter luas demais e nenhuma ser a certa. As correntes sob o farol rangiam com nomes gravados no ferro. Na quinta noite, você ouviu o seu entre eles, ainda fresco, como tinta úmida num registro."
+    },
+    {
+     "flag": "cap3_started",
+     "text": "O Arquivo dos Nomes guardava datas para todos que a maré chamaria — e você, {nome}, tinha passado cinco dias acordado lendo a própria data chegar e passar, chegar e passar, sem nunca deitar para deixá-la acontecer. As páginas do registro viravam sozinhas no ritmo da sua respiração. Na quinta noite, uma caligrafia que era a sua, mas mais velha, começou a escrever na margem do seu nome: não a data da chamada, mas a duração da vigília. Cento e vinte horas. E a frase seguinte já estava começando sem você."
+    },
+    {
+     "flag": "cap2_started",
+     "text": "A cidade submersa tinha aparecido no fundo exposto e você, {nome}, tinha ficado acordado cinco dias para não perder nenhum instante dela — como se dormir fosse deixar as ruas andarem sem testemunha. Elas andaram mesmo assim: a cada noite sem sono, uma casa a mais tinha luz na janela, um morador a mais esperava de costas nas portas. Na quinta noite, todos estavam de frente. Todos tinham o seu rosto, em idades diferentes, e nenhum deles tinha dormido também."
+    }
+   ]
+  },
+  {
+   "id": "vigilia_colapso_2",
+   "location": "O que a vila lembra",
+   "minutes": 5,
+   "next": "vigilia_colapso_3",
+   "scene": "porto",
+   "text": "A vila tentou, do jeito dela. Portas se fecharam mais cedo, conversas pararam quando você chegava, e alguém — você nunca soube quem — deixou uma linha de sal refeita diante dos seus pés, como quem marca o limite de uma coisa que já não sabe se é gente. Porto Cinzento reconhece uma vigília longa, {nome}: ela já viu faroleiros assim, contando degraus que não existiam, respondendo a vozes de lugares vazios. A diferença é que os outros, em algum ponto, caíam. Você continuou de pé, e a vila entendeu antes de você que de pé, ali, já não era uma posição do corpo. Era uma posição na paisagem.",
+   "variants": [
+    {
+     "flag": "mem_prometeu_livia",
+     "text": "Lívia foi a última a desistir de você, {nome}. “Você prometeu que ninguém ficava para trás”, ela disse, de longe, como quem fala com alguém do outro lado de um vidro. Você tentou responder que estava bem, que só precisava de mais uma noite, que a promessa valia — e ouviu a própria voz sair atrasada, mais velha, como um eco guardado num frasco. Lívia tapou os ouvidos e correu. Foi a coisa mais sensata que alguém fez naquela semana. Ninguém ficou para trás, afinal. Só você ficou — e ficar, depois de cinco dias acordado, é uma forma de ir embora."
+    },
+    {
+     "flag": "mem_quebrou_promessa",
+     "text": "Inês encontrou você falando com as estantes vazias e não fingiu surpresa, {nome}. “Você leu os nomes em voz alta uma vez e o coro respondeu. Agora o coro não precisa mais que você leia.” Ela fechou o arquivo com cuidado, como quem fecha os olhos de alguém. “O registro vai anotar a duração, não a data. Cento e vinte horas. É um recorde que a gente não queria.” Atrás dela, páginas viravam sozinhas, no ritmo da sua respiração, escrevendo a frase seguinte sem você."
+    },
+    {
+     "flag": "mem_mentiu_silas",
+     "text": "Silas olhou para você do cais como olha para o mar quando ele mente sobre o tempo, {nome}. “Você inventou um recado uma vez e eu acreditei. Agora você inventa que está acordado por escolha — e quem acredita é você.” Ele amarrou o barco duas vezes, por hábito ou por medo. “Dorme, rapaz.” Você riu, porque a palavra tinha virado um lugar distante, como um porto que não aparece nos mapas. Silas não riu de volta. Ninguém na vila ria mais perto de você."
+    },
+    {
+     "flag": "mem_confessou_silas",
+     "text": "“Você confessou uma vez, {nome}. Nome de quem confessa pesa menos.” Silas disse isso do cais, sem levantar a cabeça da rede, como sempre — mas as mãos dele tremiam no nó. “Confessa esta também: você não está vigiando a vila. Você está sendo vigiado por dentro.” Você quis responder que faltava pouco, que mais uma noite resolvia. A voz saiu atrasada e mais velha. Silas apertou o nó até o dedo sangrar, fingindo que era a rede."
+    },
+    {
+     "flag": "mem_cantou_culto",
+     "text": "Marta ouviu você cantando sozinho na Rua das Redes, de costas para a vila, de frente para o escuro — os versos certos, na ordem errada, sem perceber que cantava, {nome}. “O culto canta para negociar uma noite”, disse ela, de longe. “Você está cantando há cinco. Já pensou no que comprou?” Você parou no meio de um verso e o escuro terminou por você, com a sua voz, um instante atrasada. Marta fechou a janela duas vezes. Nem o culto fica para ouvir o fim dessa música."
+    },
+    {
+     "flag": "mem_respondeu_voz",
+     "text": "Você tinha respondido à voz uma vez, {nome}, e algo registrou o som como quem anota um nome numa lista. Cinco dias acordado depois, a lista tinha virado conversa: a voz não chamava mais de longe — comentava, opinava, terminava suas frases um instante antes de você pensá-las. Os moradores ouviam você responder a lugares vazios e atravessavam a rua. Não por crueldade. Por experiência. Em Porto Cinzento, quem conversa com a vigília por tempo demais acaba virando o lugar vazio de onde a voz chama os outros."
+    },
+    {
+     "flag": "mem_dormiu_rua",
+     "text": "A vila comentou quando você dormiu em lugar inapropriado, {nome} — e comentou muito mais quando você parou de dormir em lugar nenhum. Odete deixou café na soleira e depois parou de deixar, porque você bebia de pé, olhando para a parede, contando toques que não vinham. “Quem dorme sob meu teto acorda com o nome no lugar”, ela disse uma vez, de longe. “Você não dorme sob teto nenhum há cinco dias. Onde é que o seu nome está, então?” Você não soube responder. Era, afinal, a pergunta certa."
+    }
+   ]
+  },
+  {
+   "id": "vigilia_colapso_3",
+   "location": "A vigília vira morada",
+   "minutes": 5,
+   "next": "final_loucura_vigilia",
+   "scene": "abismo",
+   "text": "Não houve um instante de queda, {nome}. Houve uma soma: cento e vinte horas, cada uma razoável, cada uma escolhida, até a soma deixar de ser sua. O sono que você não dormiu não desapareceu — ele se acumulou do outro lado da janela, paciente, com a forma exata de você, esperando a vigília terminar para entrar. Quando finalmente piscou por tempo demais, quem abriu os olhos já era ele: um você descansado, educado, que cumprimenta os moradores pelo nome, conta até três diante do sino e nunca, jamais, espera o quarto toque. A vila, aliviada, chama isso de recuperação. Só nas noites de maré baixa alguém repara que ele não sonha — porque o sonho, o de verdade, ficou acordado do lado de fora, andando pelas ruas, tapando os ouvidos, fugindo de um nome que só ele escuta. O seu.",
+   "variants": [
+    {
+     "flag": "loucura_origem_farol",
+     "text": "Foi na escada do farol que a soma fechou, {nome}: cento e vinte horas de vigília, degrau a degrau, até a torre ter andares demais e todos serem o mesmo. Você sentou num degrau para descansar os olhos por um instante — o primeiro instante em cinco dias — e acordou contando. Contando degraus, contando toques, contando nomes riscados na parede na altura dos seus olhos, o último ainda fresco, com a sua letra, mas mais velha. Dizem que ainda há alguém subindo aquela escada nas noites sem lua, sem nunca chegar à sala da lente, porque a lente, para ele, virou o próprio olho — e olho nenhum consegue olhar para si mesmo sem piscar. Ele não pisca mais. É o que a vila sussurra, e é por isso que ninguém sobe depois dele."
+    },
+    {
+     "flag": "loucura_origem_cidade",
+     "text": "Foi entre as ruas da cidade submersa que a soma fechou, {nome}: cento e vinte horas acordado, e as casas de cortinas fechadas começaram a abrir as janelas uma a uma, como pálpebras. Os moradores de costas viraram-se todos ao mesmo tempo — sem virar o corpo, como no fim do canto — e cada rosto era o seu, em noites diferentes da vigília. Você entendeu, tarde demais, o que a cidade guarda: não os afogados, mas os que ficaram acordados tempo demais olhando para ela. Há uma casa nova na rua mais funda agora, com a luz acesa e um nome riscado na porta, de dentro para fora. A vila não diz de quem é. A maré, quando recua, mostra pegadas descalças indo da água até ela. Nenhuma voltando."
+    },
+    {
+     "flag": "loucura_origem_arquivo",
+     "text": "Foi diante do registro que a soma fechou, {nome}: cento e vinte horas de vigília e a caligrafia mais velha, a que escrevia na margem do seu nome, terminou a frase. Não era uma data. Era uma duração — e depois dela, um ponto final com a forma de um olho fechado. Você deitou a cabeça sobre a página por um instante, o primeiro em cinco dias, e acordou catalogado: uma entrada nova no índice, entre os nomes que a maré chamou e os que ainda vai chamar, com a observação de Inês na margem, precisa e com carinho: “não dormiu. Ficou.” Quem desce ao arquivo nas noites seguintes jura ouvir páginas virando sozinhas, no ritmo de uma respiração. E, de vez em quando, uma voz contando horas em voz alta, sem nunca passar de cento e vinte — porque depois de cento e vinte, ela recomeça."
+    },
+    {
+     "flag": "loucura_origem_mar",
+     "text": "Foi sobre o mar que a soma fechou, {nome}: cento e vinte horas acordado, e a superfície — parada ou andando, já não fazia diferença — devolveu o seu reflexo um instante atrasado, depois um instante adiantado, até o reflexo parar de acompanhar e ficar de pé sozinho, olhando para você de baixo para cima. “Dorme”, disse ele, com a sua voz mais velha. “Eu vigio.” E vigiou. Dizem que há um homem andando sobre a água nas noites de maré baixa, contando pegadas que só ele vê, tapando os ouvidos quando o fundo sussurra um nome. A vila deixa sal na soleira e não chama. Chamar um nome aqui, você tinha aprendido, é um verbo com preço — e o preço, desta vez, foi o sono inteiro."
+    },
+    {
+     "flag": "loucura_origem_pensao",
+     "text": "Foi na porta da pensão que a soma fechou, {nome}: cento e vinte horas de vigília e a cama feita lá dentro, com sal na soleira e Odete de vigia, a um passo de distância — um passo que você não deu. Odete anotou no caderninho, com a letra firme de quem já viu de tudo: “não dormiu. Ficou de pé na soleira até virar soleira.” Porque é isso que a vila diz agora: há um lugar na porta da pensão onde a linha de sal nunca se desfaz, onde os hóspedes novos sentem vontade de tapar os ouvidos sem saber por quê, e onde, nas noites de sino, alguém conta até três em voz baixa, educado, sem nunca esperar o quarto toque. Quem dorme sob aquele teto acorda com o nome no lugar. O seu ficou na porta, guardando a entrada dos sonhos dos outros."
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "label": "Subir ao farol antes que piore",
+     "minutes": 25,
+     "next": "farol_base"
+    },
+    {
+     "hint": "Sono seguro de 6h, sob o teto da Dona Odete.",
+     "label": "Correr para a pensão e dormir",
+     "minutes": 360,
+     "next": "acorda",
+     "sleep": {
+      "hours": 6,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    }
+   ],
+   "id": "vigilia_farol",
+   "location": "Rua das Redes, antes do amanhecer",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "pegadas",
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "farol",
+   "text": "A luz do farol parou apontada para você por tempo demais. Na borda da sua visão, uma figura alta demais atravessou a rua — e quando você virou a cabeça, só havia pegadas molhadas no calçamento seco. Seu nome, sussurrado de uma janela fechada, soou quase gentil."
+  },
+  {
+   "choices": [
+    {
+     "label": "Seguir o canto até a praia",
+     "minutes": 20,
+     "next": "procissao"
+    },
+    {
+     "hint": "Sono seguro de 6h, sob o teto da Dona Odete.",
+     "label": "Obedecer e dormir na pensão",
+     "minutes": 360,
+     "next": "acorda",
+     "sleep": {
+      "hours": 6,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "effects": {
+      "fatigue": 16
+     },
+     "hint": "O cansaço vai cobrar — em alucinações.",
+     "label": "Continuar acordado, vigiando o farol",
+     "minutes": 150,
+     "next": "vigilia_farol"
+    },
+    {
+     "label": "Subir ao farol",
+     "minutes": 25,
+     "next": "farol_base"
+    }
+   ],
+   "id": "vigilia_rua",
+   "location": "Rua das Redes, de madrugada",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "sino",
+    "codex": "sino",
+    "strain": 5
+   },
+   "scene": "porto",
+   "speaker": "Anselmo, o sineiro",
+   "text": "Você vigiou a rua vazia até o sino tocar sozinho — uma, duas, três vezes. Na quarta badalada que não veio, um velho de cera nos ouvidos saiu da capela. “Anselmo. Eu cuido do sino, e o sino cuida de não chamar ninguém.” Ele olhou suas olheiras. “Vá dormir, {nome}. Quem vigia demais começa a ser vigiado.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Fechar a porta por fora. Para sempre, talvez.",
+     "label": "Apagar a chama e fugir",
+     "minutes": 15,
+     "next": "final_fuga1"
+    },
+    {
+     "hint": "O sal lembra o mar de quando ele era só mar.",
+     "label": "Completar o Selo de Sal ao redor da lente",
+     "minutes": 40,
+     "next": "final_guardiao1",
+     "requiresItem": "amuleto"
+    },
+    {
+     "hint": "Conhecimento também é um ritual.",
+     "label": "Usar o que aprendeu para selar a lente",
+     "minutes": 30,
+     "next": "final_guardiao1",
+     "requiresKnowledge": 4
+    },
+    {
+     "hint": "Saber, finalmente, o que está do outro lado.",
+     "label": "Olhar dentro do olho",
+     "minutes": 10,
+     "next": "final_olho1"
+    },
+    {
+     "hint": "Contar os toques — e passar de três, de propósito.",
+     "label": "Responder com o quarto toque do sino",
+     "minutes": 5,
+     "next": "final_sino1",
+     "requiresClue": "sino"
+    }
+   ],
+   "id": "voz",
+   "location": "A sala da lente",
+   "minutes": 10,
+   "scene": "lente",
+   "speaker": "A voz na chama",
+   "text": "“{nome}.” A voz era do seu tio e de todas as marés ao mesmo tempo. “A porta precisa de um olho para continuar fechada. O meu cansou. Escolha depressa: a maré está contando.”"
+  }
+ ],
+ "note": "O Capítulo I inclui também os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, resultados de rituais e a sequência da loucura de 120h), listados em sharedInterludeNodeIds e usados por todos os capítulos. A união das exportações dos capítulos 1 a 6 contém todas as cenas do jogo exatamente uma vez. Textos usam o marcador {nome} para o nome do jogador.",
+ "repository": "RichardLeichter/O-Farol.",
+ "sharedInterludeNodeIds": [
+  "sonho_biblioteca",
+  "sonho_tobias",
+  "sonho",
+  "evento_roubo",
+  "evento_observado",
+  "evento_mare",
+  "evento_visita",
+  "evento_pescador",
+  "evento_outro_lugar",
+  "ritual_selo",
+  "ritual_vigilia",
+  "ritual_oferenda",
+  "ritual_cafe",
+  "ritual_fechar_rua",
+  "ritual_nomes",
+  "ritual_ancora",
+  "ritual_silencio",
+  "ritual_quatro_ancoras",
+  "alucinacao_moderada",
+  "alucinacao_grave",
+  "alucinacao_fala",
+  "alucinacao_resposta",
+  "desmaio",
+  "microssono",
+  "vigilia_colapso_1",
+  "vigilia_colapso_2",
+  "vigilia_colapso_3",
+  "final_loucura_vigilia"
+ ],
+ "totals": {
+  "allEndings": 22,
+  "allNodes": 305,
+  "madnessEndingId": "loucura-vigilia-120"
+ }
+}

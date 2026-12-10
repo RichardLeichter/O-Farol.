@@ -1,71 +1,114 @@
-# Arquitetura — A Maré que Sussurra
+# Arquitetura — A Maré que Sussurra (versão pública)
 
-Este documento separa, sem fingimento, o que **já existe** nesta fundação
-do que é **planejado** para a versão pública completa.
+## Visão geral
 
-## Hoje: front-end estático
+Site estático, sem dependências externas e sem build: HTML, CSS e
+JavaScript puros. A história completa roda a partir dos dados exportados
+da versão original do jogo (v8.0.1), servidos como JSON e carregados via
+`fetch`. Hospedagem: Vercel (ver `vercel.json`) ou qualquer servidor de
+arquivos estáticos.
 
-- HTML, CSS e JavaScript puros, sem dependências, sem fontes nem imagens
-  externas (ilustrações são SVG inline em nanquim);
-- Hospedável em qualquer serviço de arquivos estáticos;
-- História como dados em `assets/js/story.js`: cenas, escolhas com custo
-  de tempo em minutos, efeitos (cansaço, pistas, itens, sono), lugares do
-  álbum e capítulos. Novos capítulos entram como novos conjuntos de nós;
-- Motor em `assets/js/game.js`: perfis, saves, relógio, sono/alucinações,
-  álbum e painéis.
+## Dados (`data/`)
 
-### Perfis e saves atuais (limite importante)
+- `catalog.json` — capítulos, lugares do álbum (22), Codex (29),
+  conquistas (31), pistas (38), itens (21), facções, memórias de NPCs,
+  rituais (9), eventos de sono, sonhos, os 22 finais, NPCs/retratos,
+  dificuldades e textos de alucinação;
+- `chapter-1.json` … `chapter-6.json` — as 305 cenas exportadas
+  (85 + 31 + 37 + 37 + 58 + 57). O Capítulo I inclui os interlúdios
+  compartilhados do motor (sonhos, eventos de sono, alucinações,
+  rituais, microssono/desmaio e a sequência de loucura de 120h);
+- `assets.json` — inventário das 44 imagens originais e as receitas
+  WebAudio dos sons (não existem arquivos de áudio).
 
-Os perfis são **locais a cada navegador** (`localStorage`):
+Formato de um nó: `id`, `location`, `scene` (chave da ilustração),
+`text` (com `{nome}`), `speaker` opcional, `minutes`, `next` ou
+`choices[]` (com `minutes`, `hint`, requisitos como `requiresItem`,
+`requiresClue`, `requiresFlag`, `requiresKnowledge`,
+`requiresReputation`, `requiresHour`, `hideIfFlag`, `effects` e
+`sleep`), `onEnter` (efeitos ao entrar), `variants[]` (texto por flag)
+e `ending` nos nós finais.
 
-- Não há conta, senha, login nem verificação de identidade;
-- O nome do jogador é só um nome de exibição digitado pela própria pessoa;
-- Trocar de aparelho ou limpar o navegador apaga os saves;
-- Duas pessoas no mesmo navegador podem ver/apagar os perfis uma da outra.
+## Motor (`assets/js/engine.js`)
 
-Isso é suficiente para playtest fechado, mas **não** é o sistema de
-jogadores da versão pública.
+Genérico e sem DOM (testável em Node):
 
-## Depois: backend da versão pública
+- interpreta nós, variantes, requisitos e efeitos (pistas, itens,
+  flags/memórias, reputação, conhecimento, tensão/clareza, cansaço);
+- relógio do jogo (dia, hora, período, maré de ~12h25, lua) e custo de
+  tempo por ação;
+- sono balanceado: exige cansaço, cooldown após acordar, recuperação
+  por qualidade do lugar (seguro/improvisado/perigoso) e dívida de
+  sono; sonhos proféticos em sono seguro e eventos ponderados em sono
+  arriscado (dados de `catalog.sleepEvents`);
+- alucinações progressivas por tempo contínuo acordado + tensão, com
+  interlúdios que retornam ao nó atual (`__return__` + pilha de retorno);
+- colapsos: microssono (cansaço 100), desmaio (clareza 0; no Capítulo I
+  leva ao Final IV) e o **final especial aos 120h contínuas acordado**
+  (variantes por capítulo, origem e memórias; não desbloqueia capítulo);
+- rituais a partir de `catalog.rituals` (itens, pista, só à noite,
+  repetição por dia/uma-vez/sempre, café com retorno decrescente);
+- finais: registra no perfil, desbloqueia o próximo capítulo e grava
+  flags permanentes `capN_<final>` e `mem_*` para as variantes dos
+  capítulos seguintes;
+- dificuldades História/Maré/Abismo usam os parâmetros exportados
+  (`fatigueRate`, `debtRate`, `recovery`, `eventChance`,
+  `awakeHallucination`, etc.).
 
-Plano em etapas, nesta ordem:
+### Correções documentadas sobre os dados
 
-1. **API + banco de dados**
-   - Tabelas mínimas: jogadores, saves (estado do jogo por jogador e
-     capítulo), progresso (lugares, finais, conquistas) e feedback;
-   - O front-end passa a salvar/carregar pela API, mantendo o save local
-     como cache/offline;
-   - Versionamento do formato de save para migrar sem apagar progresso.
+Três escolhas de “porta única” somem após a primeira visita
+(`hideIfFlag`), mas o destino é um entroncamento onde o jogador pode
+sair sem pegar o progresso — o que travaria o capítulo para sempre
+(soft-lock). Exemplo: em `c3_indice`, sair por “Voltar a falar com
+Inês” sem pedir a chave tornava o Capítulo III impossível de concluir.
+A engine mantém essas três escolhas revisíveis (`c3_ines → c3_indice`,
+`c5_arquivo_nomes → c5_pagina_final`, `c6_anselmo → c6_capela`); os
+JSONs exportados permanecem intactos.
 
-2. **Verificação real pelo WhatsApp**
-   - Fluxo de código de verificação enviado ao número do jogador por um
-     provedor oficial (WhatsApp Business Platform ou equivalente), com
-     expiração curta, limite de tentativas e proteção contra abuso;
-   - O número é usado para autenticação; o nome exibido no jogo é escolhido
-     pelo jogador (não expomos nome/foto do WhatsApp sem consentimento);
-   - Nada de “login” simulado pedindo número sem verificação: enquanto a
-     etapa não existir, a interface deixa claro que o perfil é local.
+## Interface (`assets/js/game.js`)
 
-3. **Privacidade e segurança**
-   - Coletar o mínimo: identificador do jogador, saves e feedback;
-   - Política de privacidade e termos em linguagem simples, com exclusão
-     de conta e dos saves a pedido;
-   - Segredos (chaves de API, tokens do provedor) só no servidor, nunca
-     neste repositório nem no front-end;
-   - Rate limiting e validação de entrada na API.
+- Perfis locais (até 8) em `localStorage` (chave
+  `mare-que-sussurra-publica-v1`): nome, dificuldade, progresso
+  permanente (Codex, álbum, conquistas, finais, capítulos liberados,
+  New Game+, flags de memória) e saves (automático + 6 manuais
+  nomeados). Saves são locais a este navegador — sem contas nem nuvem;
+- Telas: menu, capítulos (bloqueados sem título/spoiler), Codex, álbum,
+  galeria de finais sem spoiler, conquistas, configurações, diário,
+  histórico, “anteriormente…”, rituais e salvar/carregar;
+- HUD com relógio analógico/digital, clareza, cansaço, tempo acordado,
+  nível de privação, conhecimento e dívida de sono;
+- Qualidade de vida: pular texto já lido, modo automático pausando nas
+  escolhas, fonte ajustável; acessibilidade: foco visível, `aria-live`,
+  `prefers-reduced-motion`, alvos de toque confortáveis no celular.
 
-4. **Coleta de feedback do playtest**
-   - Formulário curto dentro do jogo ao fim de cada capítulo (nota,
-     cena favorita, onde travou, bugs), gravado no banco;
-   - Painel simples para o criador ler respostas por capítulo/versão;
-   - Registro de versão do jogo em cada save e feedback, para comparar
-     testes entre versões.
+## Mídia
 
-## O que falta portar do jogo completo
+- Imagens: as 44 imagens originais são WebP raster (~35 MB) e não
+  podem ser transportadas pela exportação; foram recriadas em SVG
+  (nanquim sobre papel) a partir das descrições exportadas, por
+  `tools/generate_media.py`. Mapa completo em `docs/MIDIA.md`;
+- Sons: sintetizados por WebAudio em `assets/js/soundscape.js`
+  (mar, vento, zumbido do abismo, sussurros por privação de sono,
+  clique de UI e tema do menu), com liga/desliga, mudo e volumes.
 
-A versão completa atual (fora deste repositório) tem 6 capítulos, centenas
-de cenas, rituais, reputação, NPCs com memória, dificuldades, sons e
-retratos. A fundação aqui traz só o Capítulo I em versão curta. A portagem
-deve ser feita capítulo a capítulo para o formato de `story.js`,
-reaproveitando os sistemas do motor e expandindo-os conforme necessário
-(rituais, reputação e memória de NPCs entram como novos tipos de efeito).
+## Validação
+
+- `node --check` em todos os JS;
+- `node tests/smoke.js`: contagens (305/22/22/29/31/9/44), destinos
+  sem quebra, simulação de 60 partidas por capítulo alcançando finais
+  (todos os 22 na simulação), sono/rituais/alucinações exercitados e o
+  final de 120h disparando;
+- Alcance do grafo: BFS ignorando requisitos a partir do início de cada
+  capítulo alcança todas as cenas do capítulo; os únicos nós fora do
+  BFS do Capítulo I são os interlúdios compartilhados, alcançáveis
+  pelos gatilhos do motor (sono, rituais, alucinações e colapsos).
+
+## Próximos passos (fora desta versão)
+
+1. Playtest público com o link da Vercel e coleta de feedback
+   (`docs/PLAYTEST.md`);
+2. Backend com contas e saves na nuvem, verificação real pelo
+   WhatsApp, privacidade/exclusão de conta e página de feedback;
+3. Se desejado, substituir os SVGs pelas artes raster originais
+   otimizadas, mantendo os mesmos nomes de arquivo.

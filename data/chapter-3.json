@@ -1,0 +1,960 @@
+{
+ "chapter": {
+  "description": "Sob o arquivo da vila há um salão de nomes: todos que a maré já chamou — e os que ela ainda vai chamar, com datas. O seu nome está lá, com horário marcado para esta noite. Três finais.",
+  "endingIds": [
+   "nome-apagado",
+   "arquivista-dos-nomes",
+   "coro-dos-nomes"
+  ],
+  "id": "cap3",
+  "number": 3,
+  "numeral": "Capítulo III",
+  "scene": "nomes",
+  "startNodeId": "c3_inicio",
+  "title": "O Arquivo dos Nomes"
+ },
+ "creator": "r_leichter",
+ "endings": [
+  {
+   "chapter": 3,
+   "endingId": "nome-apagado",
+   "nodeId": "c3_final_apagado2",
+   "subtitle": "Seu nome é só seu outra vez. A vila esqueceu — Inês, não.",
+   "title": "Final do Capítulo III — A Página em Branco"
+  },
+  {
+   "chapter": 3,
+   "endingId": "arquivista-dos-nomes",
+   "nodeId": "c3_final_arquivista2",
+   "subtitle": "Você guarda os nomes agora. Inclusive o seu.",
+   "title": "Final do Capítulo III — O Arquivista dos Nomes"
+  },
+  {
+   "chapter": 3,
+   "endingId": "coro-dos-nomes",
+   "nodeId": "c3_final_coro2",
+   "subtitle": "Você leu todos em voz alta. E todos responderam.",
+   "title": "Final do Capítulo III — O Coro dos Nomes"
+  }
+ ],
+ "game": "A Maré que Sussurra",
+ "gameVersion": "8.0.1",
+ "nodeCount": 37,
+ "nodes": [
+  {
+   "id": "c3_acorda_arquivo",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "next": "c3_hub",
+   "scene": "arquivo",
+   "text": "Você acordou na poltrona do arquivo com uma página em branco sobre o peito, embora não lembrasse de ter pegado página alguma. Inês fingiu não notar. As gavetas, você teve certeza, estavam sorrindo."
+  },
+  {
+   "id": "c3_acorda_pensao",
+   "location": "Pensão da Dona Odete",
+   "minutes": 10,
+   "next": "c3_hub",
+   "scene": "pensao",
+   "text": "Você acordou com o cheiro de café e a certeza de ter sonhado com páginas virando sozinhas. Odete não perguntou nada. Apenas apontou para o relógio da parede — andando, desta vez — e para a rua, onde o arquivo esperava."
+  },
+  {
+   "choices": [
+    {
+     "label": "Perguntar pelo quarto toque",
+     "minutes": 10,
+     "next": "c3_anselmo_sino"
+    },
+    {
+     "effects": {
+      "flag": "pegou_cera"
+     },
+     "hideIfFlag": "pegou_cera",
+     "hint": "O truque de Anselmo há cinquenta anos.",
+     "label": "Pedir cera para os ouvidos",
+     "minutes": 8,
+     "next": "c3_cera"
+    },
+    {
+     "label": "Voltar ao arquivo",
+     "minutes": 12,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_anselmo",
+   "location": "A capela",
+   "minutes": 12,
+   "onEnter": {
+    "achievement": "conversa-clima",
+    "codex": "anselmo",
+    "flag": "mem_conversou_clima_anselmo"
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "“Tempo fechando”, disse Anselmo, olhando um céu limpo sobre a capela. “Quando o sino pesa na corda assim, é porque a maré está segurando o fôlego. Amanhã ela baixa mais do que devia.” Ele falava do clima como Silas: falando de outra coisa. Os dedos contavam nós numa corda invisível. Um, dois, três. Nunca quatro."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Quinze minutos de escuta. Conte junto. Não passe de três.",
+     "label": "Ficar e ouvir o sino contar",
+     "minutes": 15,
+     "next": "c3_sino_ouvir"
+    },
+    {
+     "label": "Voltar ao arquivo",
+     "minutes": 12,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_anselmo_sino",
+   "location": "A capela",
+   "minutes": 10,
+   "onEnter": {
+    "clue": "coro_nomes",
+    "knowledge": 1
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "“Três toques avisam. O quarto chama.” Anselmo baixou a voz, embora a capela estivesse vazia. “E sabe por que o sino toca sozinho? Para não deixar o coro começar. Se alguém ler os nomes do arquivo em voz alta, todos de uma vez, eles respondem juntos. O sino prefere chamar um por vez. É mais educado.”"
+  },
+  {
+   "id": "c3_catalogo",
+   "location": "Arquivo da vila",
+   "minutes": 45,
+   "next": "c3_ines",
+   "onEnter": {
+    "flag": "c3_catalogou",
+    "items": [
+     "pagina_em_branco",
+     "tinta_mare"
+    ],
+    "knowledge": 1,
+    "reputation": {
+     "amount": 1,
+     "faction": "arquivo"
+    }
+   },
+   "scene": "arquivo",
+   "text": "Quarenta e cinco minutos catalogando registros ao lado de Inês: datas, marés, nomes riscados com cuidado de cirurgião. No fim, ela separou uma página em branco do registro e um tinteiro de tinta escura como água de poço. “Tinta de maré”, disse. “Quem escreve com ela é lido de volta. Guarde — talvez você precise escrever, e não só ler.”"
+  },
+  {
+   "id": "c3_cera",
+   "location": "A capela",
+   "minutes": 8,
+   "next": "c3_hub",
+   "onEnter": {
+    "item": "cera_ouvidos",
+    "strain": -5
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "Anselmo tirou do bolso um pedaço de cera amolecida pelo calor da mão. “Quando ouvir seu nome de um lugar vazio, ponha isto e não responda. Cinquenta anos, {nome}. Funciona porque eu nunca testei o contrário.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Descer ao Arquivo dos Nomes",
+     "minutes": 15,
+     "next": "c3_sala"
+    },
+    {
+     "label": "Voltar à entrada do arquivo",
+     "minutes": 8,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_chave",
+   "location": "Arquivo da vila",
+   "minutes": 8,
+   "onEnter": {
+    "item": "chave_arquivo"
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês colocou a chave na sua mão sem olhar para ela, como quem entrega algo quente. “A escada fica atrás da estante de mapas. Desça devagar, conte os degraus e não diga nome nenhum em voz alta lá embaixo. Nem o seu. Principalmente o seu.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Descer ao Arquivo dos Nomes",
+     "minutes": 15,
+     "next": "c3_sala",
+     "requiresItem": "chave_arquivo"
+    },
+    {
+     "label": "Voltar a falar com Inês",
+     "minutes": 5,
+     "next": "c3_ines"
+    }
+   ],
+   "id": "c3_data",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "onEnter": {
+    "clue": "data_do_nome",
+    "strain": 8
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "“Hoje. 3h33.” Inês disse sem rodeios, e você agradeceu em silêncio por isso. “É o horário em que os relógios pararam na noite do Tobias. A maré gosta de simetria, {nome}. O que você fizer antes disso é seu. Depois, é dela.”"
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "removeItem": "sal_grosso"
+     },
+     "hint": "Trinta minutos riscando com sal. Algo precisa ficar no lugar — a página em branco, se você a tiver.",
+     "label": "Apagar o próprio nome com sal grosso",
+     "minutes": 30,
+     "next": "c3_final_apagado1",
+     "requiresItem": "sal_grosso"
+    },
+    {
+     "hint": "O sal lembra o mar de quando ele era só mar.",
+     "label": "Apagar o nome com o amuleto de sal",
+     "minutes": 30,
+     "next": "c3_final_apagado1",
+     "requiresItem": "amuleto"
+    },
+    {
+     "hint": "Com a tinta de maré de Inês. Quem escreve com ela é lido de volta.",
+     "label": "Escrever seu nome como arquivista",
+     "minutes": 25,
+     "next": "c3_final_arquivista1",
+     "requiresItem": "tinta_mare"
+    },
+    {
+     "hint": "Sem tinta: só conhecimento e a página em branco.",
+     "label": "Assumir o arquivo com o que você aprendeu",
+     "minutes": 25,
+     "next": "c3_final_arquivista1",
+     "requiresKnowledge": 7
+    },
+    {
+     "hint": "Quarenta e cinco minutos de leitura. O coro responde junto.",
+     "label": "Ler todos os nomes em voz alta",
+     "minutes": 45,
+     "next": "c3_final_coro1",
+     "requiresClue": "coro_nomes"
+    },
+    {
+     "label": "Ainda não — preparar-se mais",
+     "minutes": 10,
+     "next": "c3_preparo"
+    }
+   ],
+   "id": "c3_decisao",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 15,
+   "scene": "nomes",
+   "text": "O registro aberto, seu nome secando na página, o relógio andando em algum lugar acima da sua cabeça. Riscar, escrever ou ler em voz alta. Tobias escolheu acordado. Era a sua vez, {nome}."
+  },
+  {
+   "choices": [
+    {
+     "label": "Subir à sala da lente",
+     "minutes": 20,
+     "next": "c3_lente"
+    },
+    {
+     "label": "Voltar ao arquivo",
+     "minutes": 25,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_farol",
+   "location": "Farol de Pedra Negra",
+   "minutes": 25,
+   "scene": "farol",
+   "text": "A trilha de pedra negra, a porta de ferro, a luz girando para o lado que ela bem entendia. O farol parecia menor depois da cidade submersa e do salão de nomes — ou você é que tinha ficado maior, do jeito que uma página fica maior quando o nome nela é o seu."
+  },
+  {
+   "id": "c3_final_apagado1",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 30,
+   "next": "c3_final_apagado2",
+   "scene": "nomes",
+   "text": "Você riscou seu nome com sal, letra por letra, durante trinta minutos que pareceram uma maré inteira. A tinta chiou, fumegou e cedeu. No lugar do nome, ficou uma página em branco — e a sensação estranha de que a vila, lá em cima, tinha acabado de esquecer alguma coisa importante sem saber o quê."
+  },
+  {
+   "ending": {
+    "id": "nome-apagado",
+    "subtitle": "Seu nome é só seu outra vez. A vila esqueceu — Inês, não.",
+    "title": "Final do Capítulo III — A Página em Branco"
+   },
+   "id": "c3_final_apagado2",
+   "location": "Porto Cinzento, ao amanhecer",
+   "minutes": 15,
+   "scene": "porto",
+   "text": "Ao amanhecer, Silas olhou para você no cais como quem olha um estranho simpático. Odete serviu café sem anotar nada. Inês, porém, assentiu — ela lembrava, porque arquivistas lembram do que o arquivo esquece. Você partiu livre, {nome}, com o nome só seu outra vez. Em noites de maré baixa, às vezes, você ouve alguém chamando ao longe. Não responde. Nunca responde."
+  },
+  {
+   "id": "c3_final_arquivista1",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 25,
+   "next": "c3_final_arquivista2",
+   "scene": "nomes",
+   "text": "Você escreveu seu nome na margem do registro, como arquivista, com a tinta escura como água de poço. A página aceitou. As estantes suspiraram, a água rasa no chão ficou lisa como vidro, e em algum lugar acima, os relógios da pensão voltaram a andar — todos, ao mesmo tempo, a partir das 3h34."
+  },
+  {
+   "ending": {
+    "id": "arquivista-dos-nomes",
+    "subtitle": "Você guarda os nomes agora. Inclusive o seu.",
+    "title": "Final do Capítulo III — O Arquivista dos Nomes"
+   },
+   "id": "c3_final_arquivista2",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 15,
+   "scene": "nomes",
+   "text": "Inês entregou-lhe a chave sem inventário e, pela primeira vez, dormiu uma noite inteira. Agora é você quem cataloga os nomes, risca os que a maré devolve e guarda os que ela ainda vai chamar. Nas noites calmas, escreve cartas longas e bem-humoradas. Nas outras, desce a escada, acende a vela e vigia as páginas — para que ninguém precise escolher sozinho, como Tobias escolheu."
+  },
+  {
+   "id": "c3_final_coro1",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 45,
+   "next": "c3_final_coro2",
+   "scene": "nomes",
+   "text": "Você leu os nomes em voz alta, um por um, durante quarenta e cinco minutos. Faroleiros, pescadores, a parteira, as três crianças. A cada nome, a água rasa no chão tremia — e uma voz, longe, respondia presente. No seu nome, você parou. O salão inteiro esperou. Então você leu também, e o coro respondeu junto, como Anselmo avisou.",
+   "variants": [
+    {
+     "flag": "mem_prometeu_ines",
+     "text": "Você leu os nomes em voz alta, um por um, durante quarenta e cinco minutos — quebrando a promessa anotada na margem do índice, com data e hora. Faroleiros, pescadores, a parteira, as três crianças. A cada nome, uma voz longe respondia presente. No seu nome, você parou. O salão esperou. Então você leu também, e o coro respondeu junto, como Anselmo avisou e Inês temia."
+    }
+   ]
+  },
+  {
+   "ending": {
+    "id": "coro-dos-nomes",
+    "subtitle": "Você leu todos em voz alta. E todos responderam.",
+    "title": "Final do Capítulo III — O Coro dos Nomes"
+   },
+   "id": "c3_final_coro2",
+   "location": "A capela",
+   "minutes": 15,
+   "scene": "capela",
+   "text": "O sino tocou quatro vezes naquela noite — e a vila inteira ouviu. Depois, silêncio: um silêncio novo, limpo, como o de uma página virada. Os nomes chamados foram devolvidos um a um às suas casas, e Porto Cinzento dormiu sem sussurros pela primeira vez em dois séculos. Você ficou conhecido como a voz que chamou todos de volta, {nome}. E, em noites de maré baixa, é o seu nome que o sino conta — até três. Nunca até quatro."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Ela guarda o salão de nomes há mais tempo do que admite.",
+     "label": "Falar com Inês sobre o registro",
+     "minutes": 10,
+     "next": "c3_ines",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Inês fechou o arquivo por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "A escada atrás da estante de mapas, com a chave de Inês.",
+     "label": "Descer ao Arquivo dos Nomes",
+     "minutes": 15,
+     "next": "c3_sala",
+     "requiresItem": "chave_arquivo"
+    },
+    {
+     "hint": "Cinco minutos na capela. Quem fala do clima aqui fala de outra coisa.",
+     "label": "Conversar com Anselmo sobre o clima",
+     "minutes": 5,
+     "next": "c3_anselmo",
+     "requiresHour": {
+      "from": 5,
+      "reason": "Anselmo já recolheu o sino por hoje (volta às 05:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Café, sal na soleira e o caderninho dela.",
+     "label": "Ir à pensão da Dona Odete",
+     "minutes": 12,
+     "next": "c3_odete",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Dona Odete já trancou a pensão por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Ele remenda a rede e repara em tudo.",
+     "label": "Ir ao cais falar com Silas",
+     "minutes": 12,
+     "next": "c3_silas"
+    },
+    {
+     "hint": "Ela só aparece quando a luz cai.",
+     "label": "Procurar Marta na Rua das Redes",
+     "minutes": 15,
+     "next": "c3_marta",
+     "requiresHour": {
+      "from": 18,
+      "reason": "Marta só aparece na Rua das Redes depois das 18:00.",
+      "to": 5
+     }
+    },
+    {
+     "hint": "Passar o tempo acordado no arquivo. A vigília cobra: cansaço, dívida de sono e, depois de dias, a própria mente.",
+     "label": "Ficar de vigília por três horas",
+     "minutes": 180,
+     "next": "c3_hub"
+    },
+    {
+     "hint": "Improvisado: as gavetas têm opinião. (sono de 4h)",
+     "label": "Dormir na poltrona do arquivo",
+     "minutes": 240,
+     "next": "c3_acorda_arquivo",
+     "sleep": {
+      "hours": 4,
+      "place": "a poltrona do arquivo",
+      "quality": "improvisado"
+     }
+    }
+   ],
+   "id": "c3_hub",
+   "location": "Arquivo da vila",
+   "minutes": 15,
+   "scene": "arquivo",
+   "text": "O arquivo cheirava a papel velho e vela, como sempre — mas agora você sabia o que havia embaixo dele. Inês organizava pilhas de registros com a calma de quem arruma uma casa antes de uma tempestade anunciada. O relógio da parede, pela primeira vez, andava. Cada ação sua custaria minutos de verdade, e a noite tinha um horário marcado: 3h33."
+  },
+  {
+   "choices": [
+    {
+     "label": "Pedir a chave do arquivo subterrâneo",
+     "minutes": 8,
+     "next": "c3_chave"
+    },
+    {
+     "label": "Voltar a falar com Inês",
+     "minutes": 5,
+     "next": "c3_ines"
+    }
+   ],
+   "id": "c3_indice",
+   "location": "Arquivo da vila",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "indice_nomes",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "arquivo",
+   "speaker": "Índice do Arquivo dos Nomes",
+   "text": "O índice não listava livros: listava pessoas, em ordem de chamada. Faroleiros, pescadores, uma parteira, três crianças que a vila fingia não lembrar. Ao lado de cada nome, uma data — a noite em que a maré o disse pela primeira vez. As últimas páginas tinham datas que ainda não chegaram. Você leu devagar, como quem anda sobre gelo fino."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "leu_indice"
+     },
+     "hideIfFlag": "leu_indice",
+     "hint": "Vinte minutos de leitura lenta. Nomes não se leem com pressa.",
+     "label": "Ler o índice antigo dos nomes",
+     "minutes": 20,
+     "next": "c3_indice"
+    },
+    {
+     "label": "Perguntar pela data ao lado do meu nome",
+     "minutes": 10,
+     "next": "c3_data",
+     "requiresClue": "indice_nomes"
+    },
+    {
+     "hideIfFlag": "c3_catalogou",
+     "hint": "Quarenta e cinco minutos entre papéis. Ela nota quem ajuda.",
+     "label": "Ajudar Inês a catalogar o registro",
+     "minutes": 45,
+     "next": "c3_catalogo"
+    },
+    {
+     "effects": {
+      "flag": "mem_prometeu_ines",
+      "reputation": {
+       "amount": 1,
+       "faction": "arquivo"
+      }
+     },
+     "hideIfFlag": "mem_prometeu_ines",
+     "hint": "Cinco minutos. Uma promessa que o arquivo vai anotar.",
+     "label": "Prometer não ler os nomes em voz alta",
+     "minutes": 5,
+     "next": "c3_promessa"
+    },
+    {
+     "label": "Voltar à entrada do arquivo",
+     "minutes": 5,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_ines",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "onEnter": {
+    "codex": "ines"
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "“O registro não prevê o futuro, {nome}. Ele apenas anota o que a maré já decidiu.” Inês tirou os óculos e limpou as lentes, um gesto que você já reconhecia como medo disfarçado de método. “Você pode ler o índice, ajudar a catalogar, ou descer e ver com os próprios olhos. Cada coisa leva seu tempo. Escolha como gastar o seu.”"
+  },
+  {
+   "id": "c3_inicio",
+   "location": "Capítulo III — O Arquivo dos Nomes",
+   "minutes": 20,
+   "next": "c3_hub",
+   "onEnter": {
+    "achievement": "arquivo-dos-nomes",
+    "codex": "arquivo-nomes"
+   },
+   "scene": "nomes",
+   "text": "Inês esperava você na porta do arquivo com uma lanterna e uma chave que não constava de nenhum inventário. “A cidade era só a antecâmara, {nome}”, disse ela. “Embaixo do arquivo há um salão. Nele, um registro. No registro, todos os nomes que a maré já chamou. O seu entrou ontem — com data e hora.”",
+   "variants": [
+    {
+     "flag": "cap2_cidade-selada",
+     "text": "Você tinha fechado a rua submersa nome a nome — e foi assim que o arquivo percebeu você. Inês esperava na porta com uma lanterna e uma chave sem inventário. “Quem fecha uma rua pelo nome, {nome}, é catalogado”, disse ela. “Embaixo do arquivo há um salão de nomes. O seu entrou no registro ontem. Com data e hora.”"
+    },
+    {
+     "flag": "cap2_vigia-submerso",
+     "text": "Como vigia da cidade submersa, você foi o primeiro a notar: as janelas acesas lá embaixo agora formavam letras. Inês confirmou ao entardecer, com uma lanterna e uma chave sem inventário. “São nomes, {nome}. Embaixo do arquivo há o registro de todos eles. E o seu acabou de ganhar uma data.”"
+    },
+    {
+     "flag": "cap2_sino-submerso",
+     "text": "Desde o quarto toque, o sino menor contava sozinho nas noites de maré baixa — até três, sempre até três. Inês ouviu a contagem e apareceu com uma lanterna e uma chave sem inventário. “Ele está contando para alguém, {nome}. Embaixo do arquivo há um registro de nomes. O seu está lá. Com horário.”"
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "label": "Voltar ao registro e decidir",
+     "minutes": 35,
+     "next": "c3_decisao"
+    },
+    {
+     "label": "Descer e voltar ao arquivo",
+     "minutes": 30,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_lente",
+   "location": "A sala da lente",
+   "minutes": 20,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "lente",
+   "text": "Diante da lente, você entendeu o que Tobias quis dizer com fechadura: a luz não procurava navios, procurava nomes. Cada volta varria a vila como quem relê uma página. Na chama, por um instante, você viu letras — e desviou os olhos a tempo, como ele ensinou na carta."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c3_marta_contou"
+     },
+     "hideIfFlag": "c3_marta_contou",
+     "label": "Perguntar o que o culto negocia com os nomes",
+     "minutes": 15,
+     "next": "c3_marta_nomes"
+    },
+    {
+     "hideIfFlag": "c3_marta_presente",
+     "hint": "O culto considera isso um acordo. Como sempre.",
+     "label": "Aceitar vela e sal de Marta",
+     "minutes": 10,
+     "next": "c3_marta_presente"
+    },
+    {
+     "label": "Voltar ao arquivo",
+     "minutes": 12,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_marta",
+   "location": "Rua das Redes",
+   "minutes": 15,
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta esperava na Rua das Redes como quem espera um trem atrasado, xale preto e pés descalços na pedra fria. “{nome}. Seu nome está no livro e a noite tem horário. O culto sabe. Eu sei. A pergunta é o que você vai fazer com as horas que restam — e cada uma custa minutos, como tudo.”"
+  },
+  {
+   "id": "c3_marta_nomes",
+   "location": "Rua das Redes",
+   "minutes": 15,
+   "next": "c3_marta",
+   "onEnter": {
+    "clue": "coro_nomes",
+    "knowledge": 1
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "“Nós cantamos de costas para a vila para a maré ouvir os nomes errados”, disse Marta. “Cada canto compra uma noite. Mas ler o registro inteiro em voz alta, {nome}, não é canto: é chamada. Todos respondem juntos. Nem o culto é louco a esse ponto.” Ela sorriu. “Quase ninguém é.”"
+  },
+  {
+   "id": "c3_marta_presente",
+   "location": "Rua das Redes",
+   "minutes": 10,
+   "next": "c3_hub",
+   "onEnter": {
+    "flag": "c3_marta_presente",
+    "items": [
+     "vela",
+     "sal_grosso"
+    ],
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta colocou em suas mãos uma vela de sebo e um punhado de sal grosso, frios como gelo. “Vela para vigiar as páginas. Sal para riscar o que não deve ser lido.” Depois entrou numa casa sem número e fechou a porta duas vezes."
+  },
+  {
+   "id": "c3_nome",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 15,
+   "next": "c3_revelacao",
+   "onEnter": {
+    "clue": "data_do_nome",
+    "strain": 10
+   },
+   "scene": "nomes",
+   "text": "Seu nome estava lá, na última página preenchida, com a tinta ainda úmida: {nome}. Ao lado, a data de hoje e um horário — 3h33. Embaixo, em letra menor, uma anotação que parecia recente demais: “Aguardando decisão do interessado.” O arquivo, aparentemente, tinha senso de humor. Ou de protocolo."
+  },
+  {
+   "choices": [
+    {
+     "hideIfFlag": "c3_odete_presente",
+     "hint": "Quinze minutos de conversa e preparo. Ela não cobra — desta vez.",
+     "label": "Aceitar café e sal grosso para a noite",
+     "minutes": 15,
+     "next": "c3_odete_cafe"
+    },
+    {
+     "hint": "Cama, sal na soleira e Odete de vigia. (sono de 7h)",
+     "label": "Dormir na pensão em segurança",
+     "minutes": 420,
+     "next": "c3_acorda_pensao",
+     "sleep": {
+      "hours": 7,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "label": "Voltar ao arquivo",
+     "minutes": 12,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_odete",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "“Então é hoje”, disse Odete, servindo café antes de você pedir. Ela sempre sabia. “O caderninho tem uma página nova com seu nome, {nome}. Não fui eu que escrevi.” A linha de sal na soleira estava reforçada, grossa como uma corda.",
+   "variants": [
+    {
+     "flag": "mem_mentiu_odete",
+     "text": "“Então é hoje”, disse Odete, servindo café antes de você pedir. “E não precisa inventar motivo desta vez, {nome}. O caderninho lembra da mentira — mas também lembra que você voltou.” A linha de sal na soleira estava reforçada, grossa como uma corda."
+    },
+    {
+     "flag": "mem_confessou_odete",
+     "text": "“Então é hoje”, disse Odete, servindo café antes de você pedir. “Você confessou uma vez, {nome}. Gente que confessa pode dormir sob meu teto.” A linha de sal na soleira estava reforçada, grossa como uma corda."
+    }
+   ]
+  },
+  {
+   "id": "c3_odete_cafe",
+   "location": "Pensão da Dona Odete",
+   "minutes": 15,
+   "next": "c3_odete",
+   "onEnter": {
+    "flag": "c3_odete_presente",
+    "items": [
+     "cafe",
+     "sal_grosso"
+    ]
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Odete embrulhou sal grosso num pano e encheu uma garrafa de café forte. “Sal para riscar o que não deve ser lido. Café para não dormir na hora errada.” Ela hesitou, coisa rara. “Seu tio tomava o mesmo café, {nome}. Na última noite, ele tomou duas garrafas.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Procurar o próprio nome no registro",
+     "minutes": 15,
+     "next": "c3_nome"
+    },
+    {
+     "label": "Voltar à mesa do registro",
+     "minutes": 5,
+     "next": "c3_sala"
+    }
+   ],
+   "id": "c3_pagina_tobias",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "pagina_tobias",
+    "knowledge": 1
+   },
+   "scene": "nomes",
+   "speaker": "Página de Tobias",
+   "text": "A página de Tobias tinha sido riscada e reescrita dezenas de vezes, em caligrafias diferentes — a dele, a de Inês, outras que você não reconhecia e preferiu não reconhecer. A última linha, na letra tremida da carta: “Quem risca um nome precisa escrever outro no lugar. Eu escolhi o meu. Que o próximo escolha melhor, ou pelo menos escolha acordado.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Ler a página de Tobias",
+     "minutes": 20,
+     "next": "c3_pagina_tobias"
+    },
+    {
+     "label": "Procurar o próprio nome no registro",
+     "minutes": 15,
+     "next": "c3_nome"
+    },
+    {
+     "label": "Voltar à mesa do registro",
+     "minutes": 5,
+     "next": "c3_sala"
+    }
+   ],
+   "id": "c3_prateleiras",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 25,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "nomes",
+   "text": "Você andou vinte e cinco minutos entre as prateleiras e não chegou ao fim delas. Os registros mais antigos eram tábuas de madeira com nomes entalhados; os mais novos, papel úmido que secava e molhava no ritmo de uma respiração. Num deles, uma caligrafia conhecida: Tobias tinha catalogado a própria família inteira. Inclusive você, ainda criança, com uma data em aberto."
+  },
+  {
+   "choices": [
+    {
+     "label": "Buscar sal e café com Dona Odete",
+     "minutes": 20,
+     "next": "c3_odete",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Dona Odete já trancou a pensão por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "label": "Procurar Marta na Rua das Redes",
+     "minutes": 18,
+     "next": "c3_marta",
+     "requiresHour": {
+      "from": 18,
+      "reason": "Marta só aparece na Rua das Redes depois das 18:00.",
+      "to": 5
+     }
+    },
+    {
+     "label": "Falar com Anselmo na capela",
+     "minutes": 15,
+     "next": "c3_anselmo",
+     "requiresHour": {
+      "from": 5,
+      "reason": "Anselmo já recolheu o sino por hoje (volta às 05:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Trinta minutos de trilha e pedra negra.",
+     "label": "Ir ao farol olhar a lente",
+     "minutes": 30,
+     "next": "c3_farol"
+    },
+    {
+     "label": "Voltar ao registro e decidir",
+     "minutes": 10,
+     "next": "c3_decisao"
+    }
+   ],
+   "id": "c3_preparo",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 10,
+   "scene": "nomes",
+   "text": "O registro esperava aberto, a tinta do seu nome secando devagar. Ainda havia tempo de buscar ajuda na vila — sal com Odete, vela com Marta, o sino com Anselmo, a lente do farol — mas cada caminho custava minutos, e a noite não devolvia troco."
+  },
+  {
+   "id": "c3_promessa",
+   "location": "Arquivo da vila",
+   "minutes": 5,
+   "next": "c3_ines",
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "“Prometo”, você disse. Inês assentiu e anotou a promessa na margem do índice, com data e hora, como fazia com tudo. “Pronto. Agora o arquivo sabe. E o arquivo, {nome}, tem memória melhor que a vila inteira.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Buscar sal, vela, conselhos — cada ação com seu tempo.",
+     "label": "Preparar-se antes das 3h33",
+     "minutes": 10,
+     "next": "c3_preparo"
+    },
+    {
+     "label": "Decidir agora o destino do nome",
+     "minutes": 10,
+     "next": "c3_decisao"
+    }
+   ],
+   "id": "c3_revelacao",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 15,
+   "scene": "nomes",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês desceu a escada sem fazer barulho, como quem já fez isso mil vezes. “Há três jeitos de sair desta página, {nome}. Riscar o nome com sal — mas algo precisa ficar no lugar. Escrever o nome como arquivista — e guardar os outros para sempre. Ou ler todos os nomes em voz alta — e deixar que respondam juntos.” Ela olhou o relógio. “Prepare-se, ou decida agora. O tempo, aqui, é literal.”"
+  },
+  {
+   "choices": [
+    {
+     "hint": "Vinte e cinco minutos entre séculos de nomes.",
+     "label": "Examinar as prateleiras sem fim",
+     "minutes": 25,
+     "next": "c3_prateleiras"
+    },
+    {
+     "hint": "Vinte minutos de leitura antiga. A letra dele, riscada e reescrita.",
+     "label": "Ler a página de Tobias",
+     "minutes": 20,
+     "next": "c3_pagina_tobias"
+    },
+    {
+     "label": "Procurar o próprio nome no registro",
+     "minutes": 15,
+     "next": "c3_nome"
+    },
+    {
+     "label": "Subir de volta ao arquivo",
+     "minutes": 10,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_sala",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 15,
+   "onEnter": {
+    "codex": "arquivo-nomes",
+    "strain": 5
+   },
+   "scene": "nomes",
+   "text": "A escada atrás da estante de mapas descia mais do que o prédio permitia. Embaixo, um salão de pedra com estantes até onde a lanterna alcançava, água rasa no chão refletindo tudo em dobro, e sobre uma mesa longa, o registro: um livro do tamanho de uma porta, aberto numa página que você ainda não tinha coragem de ler."
+  },
+  {
+   "choices": [
+    {
+     "hint": "Cinco minutos. Como nos velhos tempos de ontem.",
+     "label": "Conversar sobre o clima e a maré",
+     "minutes": 5,
+     "next": "c3_silas_clima"
+    },
+    {
+     "effects": {
+      "flag": "c3_silas_contou"
+     },
+     "hideIfFlag": "c3_silas_contou",
+     "label": "Perguntar o que a maré faz com os nomes",
+     "minutes": 12,
+     "next": "c3_silas_mare"
+    },
+    {
+     "label": "Voltar ao arquivo",
+     "minutes": 12,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_silas",
+   "location": "O cais",
+   "minutes": 12,
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“Soube que seu nome entrou no livro da Inês”, disse Silas, sem levantar a cabeça da rede. “O meu entrou faz trinta anos. A maré chamou, eu fingi que era o vento. Ela respeita quem finge bem, {nome}. Nem sempre. Mas às vezes.”",
+   "variants": [
+    {
+     "flag": "mem_ajudou_silas",
+     "text": "“Soube que seu nome entrou no livro da Inês”, disse Silas, e desta vez levantou a cabeça da rede — a mesma que vocês remendaram juntos. “O meu entrou faz trinta anos. A maré chamou, eu fingi que era o vento. Quem ajuda no cais, o cais ajuda de volta, {nome}. Lembra disso às 3h33.”"
+    },
+    {
+     "flag": "mem_mentiu_silas",
+     "text": "“Soube que seu nome entrou no livro da Inês”, disse Silas, sem levantar a cabeça da rede. “Mentira nenhuma apaga nome de livro, {nome}. Eu devia saber: acreditei numa sua.” Ele apertou um nó com força demais. “Mas você voltou. Isso também está anotado em algum lugar.”"
+    },
+    {
+     "flag": "mem_confessou_silas",
+     "text": "“Soube que seu nome entrou no livro da Inês”, disse Silas, e assentiu devagar. “Você confessou a mentira uma vez, {nome}. Nome de quem confessa pesa menos no registro. Foi o que o Tobias dizia, pelo menos.”"
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c3_silas_contou"
+     },
+     "hideIfFlag": "c3_silas_contou",
+     "label": "Perguntar o que a maré faz com os nomes",
+     "minutes": 12,
+     "next": "c3_silas_mare"
+    },
+    {
+     "label": "Voltar ao arquivo",
+     "minutes": 12,
+     "next": "c3_hub"
+    }
+   ],
+   "id": "c3_silas_clima",
+   "location": "O cais",
+   "minutes": 5,
+   "onEnter": {
+    "achievement": "conversa-clima"
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“Tempo fechando”, disse Silas. “Mar liso é mar escutando. Hoje ele escuta nomes.” Cinco minutos de conversa sobre o clima, e você aprendeu mais que em uma hora de arquivo. Era assim em Porto Cinzento."
+  },
+  {
+   "id": "c3_silas_mare",
+   "location": "O cais",
+   "minutes": 12,
+   "next": "c3_hub",
+   "onEnter": {
+    "knowledge": 1,
+    "reputation": {
+     "amount": 1,
+     "faction": "pescadores"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "“A maré não coleciona nomes por maldade”, disse Silas. “Ela coleciona como o mar coleciona conchas: porque estavam na praia. Quem risca o próprio nome do livro precisa deixar outro no lugar — foi o que seu tio fez. Quem escreve o próprio nome como guardião, fica. E quem lê todos em voz alta… bom. Aí a praia inteira responde.”"
+  },
+  {
+   "id": "c3_sino_ouvir",
+   "location": "A capela",
+   "minutes": 15,
+   "next": "c3_hub",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "capela",
+   "text": "Você ficou quinze minutos ouvindo o sino não tocar — o que, em Porto Cinzento, também é um som. No último minuto, ele tocou uma vez, baixinho, como quem reconhece um endereço. Anselmo fingiu não ouvir. Você fingiu também. Era o acordo da vila inteira."
+  }
+ ],
+ "note": "Cenas deste capítulo (ids com prefixo do capítulo). Os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, rituais e loucura de 120h) estão na exportação do Capítulo I. Textos usam o marcador {nome} para o nome do jogador.",
+ "repository": "RichardLeichter/O-Farol.",
+ "sharedInterludeNodeIds": [],
+ "totals": {
+  "allEndings": 22,
+  "allNodes": 305,
+  "madnessEndingId": "loucura-vigilia-120"
+ }
+}

@@ -1,0 +1,1232 @@
+{
+ "chapter": {
+  "description": "A última noite de Porto Cinzento: o céu de olhos, o sino que conta até quatro e a verdade sobre Tobias e o intervalo. Quatro finais fecham a história — escolha acordado.",
+  "endingIds": [
+   "amanhecer-comum",
+   "novo-intervalo",
+   "nome-ao-mar",
+   "olho-que-nao-pisca"
+  ],
+  "id": "cap6",
+  "number": 6,
+  "numeral": "Capítulo VI",
+  "scene": "olho-final",
+  "startNodeId": "c6_inicio",
+  "title": "O Olho que Não Pisca"
+ },
+ "creator": "r_leichter",
+ "endings": [
+  {
+   "chapter": 6,
+   "endingId": "amanhecer-comum",
+   "nodeId": "c6_final_amanhecer3",
+   "subtitle": "Você apagou a luz. A atenção piscou — e a vila virou comum.",
+   "title": "Final — O Amanhecer Comum"
+  },
+  {
+   "chapter": 6,
+   "endingId": "nome-ao-mar",
+   "nodeId": "c6_final_nome3",
+   "subtitle": "Você deu o seu nome. A vila acordou comum — sem você nela.",
+   "title": "Final — O Nome ao Mar"
+  },
+  {
+   "chapter": 6,
+   "endingId": "novo-intervalo",
+   "nodeId": "c6_final_intervalo3",
+   "subtitle": "Você ficou segurando o minuto. Tobias desceu para o jantar.",
+   "title": "Final — O Novo Intervalo"
+  },
+  {
+   "chapter": 6,
+   "endingId": "olho-que-nao-pisca",
+   "nodeId": "c6_final_olho3",
+   "subtitle": "Você olhou de volta. O abismo piscou primeiro.",
+   "title": "Final — O Olho que Não Pisca"
+  }
+ ],
+ "game": "A Maré que Sussurra",
+ "gameVersion": "8.0.1",
+ "nodeCount": 57,
+ "nodes": [
+  {
+   "id": "c6_abismo",
+   "location": "Diante do olho",
+   "minutes": 15,
+   "next": "c6_decisao",
+   "scene": "olho-final",
+   "text": "A luz do farol encontrou a atenção no meio do céu, e o mar de vidro refletiu os dois olhares um no outro: o da máquina, feito de lente, nomes, correntes e sino; e o dela, imenso, antigo e sem nome. Tobias ficou de pé no intervalo, segurando a porta. Lá embaixo, a vila segurava junto — Silas, Lívia, Odete, Anselmo, Marta, Inês, os moradores de costas e os de frente, dois séculos de gente comum com suas mentiras, favores, promessas e cafés. Tudo pesava o mesmo que uma pessoa. Tudo esperava a sua moeda, {nome}. Escolha acordado."
+  },
+  {
+   "id": "c6_acorda_ecos",
+   "location": "A cidade submersa, seca",
+   "minutes": 10,
+   "next": "c6_cidade_ecos",
+   "scene": "rua-final",
+   "text": "Você acordou numa casa seca da cidade submersa com os moradores ainda de costas na porta, de vigia, e o eco dos seus sonhos voltando atrasado pelas paredes. Dormir aqui, na última noite, era o tipo de ideia que a vila comentaria por gerações — se houvesse gerações. O céu de olhos esperava lá fora, e a subida também."
+  },
+  {
+   "id": "c6_acorda_escada",
+   "location": "A escada do farol",
+   "minutes": 10,
+   "next": "c6_escada",
+   "scene": "mecanismo",
+   "text": "Você acordou entre o degrau 33 e o 34 com a certeza de ter sonhado um minuto inteiro que não pertencia a relógio nenhum — e de alguém, no sonho, ter contado o seu nome até três e parado, esperando. A luz continuava fixa, o céu continuava de olhos e a decisão continuava sua. Dormir no intervalo era o tipo de ideia que a vila comentaria por gerações, se houvesse gerações. Você subiu o resto acordado."
+  },
+  {
+   "id": "c6_acorda_pensao",
+   "location": "Pensão da Dona Odete",
+   "minutes": 10,
+   "next": "c6_hub",
+   "scene": "pensao",
+   "text": "Você acordou com cheiro de café e o céu de olhos ainda sobre o vidro, como se a noite tivesse esperado você descansar. Odete apontou os relógios: 3h33, esperando. “Você dormiu, {nome}. A última noite, não. Mas pelo menos um de vocês está descansado para a subida.” A trilha do farol esperava lá fora."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_entrou_capela"
+     },
+     "hideIfFlag": "c6_entrou_capela",
+     "label": "Entrar na capela e ouvir o sino esperar",
+     "minutes": 15,
+     "next": "c6_capela"
+    },
+    {
+     "label": "Voltar à vila e à última noite",
+     "minutes": 12,
+     "next": "c6_hub"
+    }
+   ],
+   "id": "c6_anselmo",
+   "location": "A capela e o sino que espera",
+   "minutes": 12,
+   "onEnter": {
+    "achievement": "conversa-clima",
+    "flag": "mem_conversou_clima_anselmo"
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "“Tempo de olho aberto”, disse Anselmo do degrau da capela, olhando o céu de estrelas que piscavam — todas, menos uma. “Cinquenta anos contando até três, {nome}, e hoje o sino pesa na corda como se o quarto toque já estivesse a caminho.” Os dedos contavam nós invisíveis. Um, dois, três. A praça refletia a lua e as estrelas erradas, e Anselmo, pela primeira vez, pisava no reflexo sem desviar."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_viu_registro"
+     },
+     "hideIfFlag": "c6_viu_registro",
+     "hint": "Vinte e cinco minutos diante da página da lua.",
+     "label": "Estudar o registro na última página",
+     "minutes": 25,
+     "next": "c6_registro_final"
+    },
+    {
+     "label": "Voltar à vila e à última noite",
+     "minutes": 20,
+     "next": "c6_hub"
+    }
+   ],
+   "id": "c6_arquivo_nomes",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 20,
+   "onEnter": {
+    "strain": 5
+   },
+   "scene": "nomes",
+   "text": "O salão sob o arquivo estava seco, com o vidro fino sobre as pedras refletindo as estantes sem fim e o registro gigante aberto na última página: a página da lua, com a data de hoje, 3h33, e o espaço em branco do tamanho de um nome humano. As páginas anteriores tinham parado de virar sozinhas. O arquivo, a âncora que nomeia, esperava a decisão como um escrivão espera a assinatura: com a pena pronta e nenhuma pressa aparente. Pressa, aqui, era coisa de quem tinha relógio. O seu marcava o tempo para a frente. Por enquanto."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_esperou_sino"
+     },
+     "hideIfFlag": "c6_esperou_sino",
+     "hint": "Vinte minutos de silêncio com forma de quarto toque.",
+     "label": "Esperar o sino com Anselmo",
+     "minutes": 20,
+     "next": "c6_sino_quatro"
+    },
+    {
+     "label": "Voltar à praça da capela",
+     "minutes": 5,
+     "next": "c6_anselmo"
+    }
+   ],
+   "id": "c6_capela",
+   "location": "A capela e o sino que espera",
+   "minutes": 15,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "capela",
+   "text": "Dentro da capela, o sino pesava na corda sem tocar, e o silêncio tinha a forma exata do quarto toque que faltava. Você contou as velas: três. Os bancos: três fileiras ocupadas por vizinhos de frente para o altar, de frente para a vila, de frente para tudo. Anselmo pôs a mão na corda e não puxou. “Quando tocar, toca sozinho, {nome}. Meu trabalho é só não tapar os ouvidos desta vez.” Você guardou a cera no bolso. Algumas coisas, na última noite, precisam ser ouvidas inteiras."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_leu_diario"
+     },
+     "hideIfFlag": "c6_leu_diario",
+     "hint": "Vinte minutos. A página foi escrita para a última noite.",
+     "label": "Ler a última página do diário de Tobias",
+     "minutes": 20,
+     "next": "c6_diario_ultimo"
+    },
+    {
+     "label": "Sair da casa e voltar à cidade seca",
+     "minutes": 10,
+     "next": "c6_cidade_ecos"
+    }
+   ],
+   "id": "c6_casa_tobias",
+   "location": "A casa de Tobias",
+   "minutes": 15,
+   "scene": "casa",
+   "text": "A casa de Tobias estava como sempre: mesa posta para duas pessoas, vela acesa sem consumir e o espelho coberto com um pano. No seu lugar à mesa, uma xícara de café ainda quente. No lugar dele, o diário aberto na última página, com uma caligrafia que você conhecia melhor que a sua: a dele, tremida, datada de hoje. A casa guardava nomes; a mesa guardava lugares. E um dos lugares, você entendeu, sempre tinha sido o seu — desde a carta úmida que chegou sem selo, uma vida atrás."
+  },
+  {
+   "choices": [
+    {
+     "label": "Examinar as correntes uma última vez",
+     "minutes": 25,
+     "next": "c6_correntes_finais"
+    },
+    {
+     "label": "Olhar o poço da lua uma última vez",
+     "minutes": 20,
+     "next": "c6_poco_final"
+    },
+    {
+     "label": "Subir ao farol e ao mecanismo",
+     "minutes": 25,
+     "next": "c6_escada"
+    }
+   ],
+   "id": "c6_caverna",
+   "location": "A caverna sob o farol",
+   "minutes": 25,
+   "onEnter": {
+    "strain": 5
+   },
+   "scene": "caverna",
+   "text": "A caverna estava como sempre e como nunca: correntes grossas como troncos prendendo a rocha, o barco velho acorrentado à margem e o poço refletindo a lua inteira, sem tremer, enquanto lá fora o céu inteiro piscava. As correntes seguravam em silêncio, elo a elo, nome a nome — a âncora que segura, esperando a decisão como um ferreiro espera o martelo. O ar cheirava a sal e a ferro velho, e a escada de pedra subia para o mecanismo, para a lente e para o minuto faltando."
+  },
+  {
+   "id": "c6_ceu_olhos",
+   "location": "Diante do olho",
+   "minutes": 15,
+   "next": "c6_abismo",
+   "onEnter": {
+    "clue": "ceu_de_olhos",
+    "knowledge": 1,
+    "strain": 9
+   },
+   "scene": "olho-final",
+   "text": "Pela lente, o céu sobre Porto Cinzento era um mar de olhos piscando em intervalos regulares — todos, menos um, imenso e imóvel sobre a baía, do tamanho da lua e com a paciência de quem já viu costas nascerem e sumirem. Não havia ódio naquele olhar, nem fome, nem plano: havia atenção, pura e desproporcional, como a de uma criança olhando formigas sem saber que formigas têm nomes, cartas e jantares esperando. A vila inteira, lá embaixo, olhava de frente de volta. O concurso de quem pisca primeiro tinha durado dois séculos. Faltava um minuto. Faltava você."
+  },
+  {
+   "choices": [
+    {
+     "label": "Andar pela rua dos ecos",
+     "minutes": 20,
+     "next": "c6_rua_ecos"
+    },
+    {
+     "label": "Ir à casa de Tobias uma última vez",
+     "minutes": 15,
+     "next": "c6_casa_tobias"
+    },
+    {
+     "hint": "Perigoso: os moradores esperam na porta a noite inteira. (sono de 4h)",
+     "label": "Dormir numa casa vazia da cidade seca",
+     "minutes": 240,
+     "next": "c6_acorda_ecos",
+     "sleep": {
+      "hours": 4,
+      "place": "a cidade submersa seca",
+      "quality": "perigoso"
+     }
+    },
+    {
+     "label": "Voltar sobre o vidro até a vila",
+     "minutes": 25,
+     "next": "c6_hub"
+    }
+   ],
+   "id": "c6_cidade_ecos",
+   "location": "A cidade seca, última noite",
+   "minutes": 25,
+   "onEnter": {
+    "strain": 5
+   },
+   "scene": "rua-final",
+   "text": "A cidade submersa seca esperava sob o vidro com luz nas janelas e moradores imóveis nas portas, de costas para você, de frente para o escuro entre as casas. Desta vez, porém, o escuro entre as casas tinha estrelas — as mesmas do céu, piscando em intervalos, todas menos uma. A cidade guardava os nomes; o céu guardava os olhos; e você, no meio, guardava a decisão. A rua mais funda levava à casa de Tobias. A capela, ao sino menor. E cada passo voltava como eco, mais velho, contando até três."
+  },
+  {
+   "choices": [
+    {
+     "label": "Olhar o poço da lua",
+     "minutes": 20,
+     "next": "c6_poco_final"
+    },
+    {
+     "label": "Subir ao farol",
+     "minutes": 25,
+     "next": "c6_escada"
+    }
+   ],
+   "id": "c6_correntes_finais",
+   "location": "A caverna sob o farol",
+   "minutes": 25,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "caverna",
+   "text": "Você andou vinte e cinco minutos ao longo das correntes, lendo os nomes gravados como quem lê uma lista de presença: faroleiros, pescadores, uma parteira, três crianças. O elo de Tobias brilhava. O seguinte tinha agora letras pela metade, como uma palavra sendo escrita por alguém muito longe, com uma pena muito lenta — a máquina decidindo o próximo nome, ou esperando você decidir por ela. Você pôs a mão no ferro frio e sentiu, através dos elos, o peso inteiro do mar parado. Segurar, soltar ou trocar: eram os verbos das correntes. Você subiu para escolher acordado."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "mem_recusou_olhar",
+      "removeItem": "sal_grosso"
+     },
+     "hint": "Quem apaga a luz paga com o esquecimento. Requer sal grosso.",
+     "label": "Apagar a luz e selar as âncoras com sal",
+     "minutes": 40,
+     "next": "c6_preparo_amanhecer",
+     "requiresItem": "sal_grosso"
+    },
+    {
+     "effects": {
+      "flag": "mem_recusou_olhar"
+     },
+     "hint": "O sal lembra o mar de quando ele era só mar.",
+     "label": "Apagar a luz com o amuleto de sal",
+     "minutes": 40,
+     "next": "c6_preparo_amanhecer",
+     "requiresItem": "amuleto"
+    },
+    {
+     "effects": {
+      "flag": "mem_recusou_olhar"
+     },
+     "hint": "A máquina inteira ouviu o seu selo. Faça-a piscar.",
+     "label": "Apagar a luz com o selo das quatro âncoras",
+     "minutes": 40,
+     "next": "c6_preparo_amanhecer",
+     "requiresFlag": "ritual_quatro_ancoras_feita"
+    },
+    {
+     "hint": "Quem fica no intervalo paga com o sono.",
+     "label": "Ficar no intervalo no lugar de Tobias",
+     "minutes": 35,
+     "next": "c6_preparo_intervalo",
+     "requiresClue": "intervalo_333"
+    },
+    {
+     "hint": "Quem dá o nome paga com o nome. Requer a tinta de maré.",
+     "label": "Dar o seu nome à maré, na página da lua",
+     "minutes": 35,
+     "next": "c6_preparo_nome",
+     "requiresItem": "tinta_mare"
+    },
+    {
+     "hint": "Quem olha de volta paga com os olhos. Requer conhecimento profundo.",
+     "label": "Olhar de volta, sem desviar os olhos",
+     "minutes": 30,
+     "next": "c6_preparo_olho",
+     "requiresKnowledge": 12
+    }
+   ],
+   "id": "c6_decisao",
+   "location": "Diante do olho",
+   "minutes": 15,
+   "scene": "olho-final",
+   "text": "Quatro âncoras, um minuto faltando e quatro preços gravados na escada: apagar a luz e pagar com o esquecimento; ficar no intervalo e pagar com o sono; dar o nome e pagar com o nome; olhar de volta e pagar com os olhos. Ninguém paga dormindo. Tobias segurava a porta, a vila segurava junto e a atenção, imensa e sem pressa, esperava a sua decisão como quem espera uma formiga decidir o destino do formigueiro. Era a sua vez, {nome} — a última escolha da história."
+  },
+  {
+   "id": "c6_diario_ultimo",
+   "location": "A casa de Tobias",
+   "minutes": 20,
+   "next": "c6_cidade_ecos",
+   "onEnter": {
+    "clue": "ultima_carta_tobias",
+    "knowledge": 2,
+    "strain": 7
+   },
+   "scene": "casa",
+   "speaker": "O diário de Tobias, última página",
+   "text": "“A lente não amplia a luz. Ela concentra o olhar. Quem fica diante dela vira uma fechadura — e toda fechadura, um dia, precisa decidir se abre, se fecha ou se vira a própria porta. Eu virei a porta, {nome}. Não por coragem: por falta de opção melhor na minha noite. Na sua, há opções. Vigília, carta, coro, nome, olho: a máquina aceita qualquer peso igual ao de uma pessoa. Só não aceita sono. Escolha acordado — e depois desce para jantar. A Lívia está esperando, e ela sempre teve razão sobre mim.” Você fechou o diário com cuidado. Atrás do pano, o espelho refletia a mesa com um instante de atraso, e os dois lugares estavam ocupados."
+  },
+  {
+   "id": "c6_engrenagem_final",
+   "location": "O mecanismo do farol",
+   "minutes": 20,
+   "next": "c6_mecanismo",
+   "onEnter": {
+    "clue": "engrenagem_faltando",
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "mecanismo",
+   "text": "Você examinou o vazio da engrenagem por vinte minutos: o sal cristalizado girava no ritmo das outras peças, frágil e perfeito, uma peça feita de lembrança de mar. Se você carregava a engrenagem de sal, ela zumbia na mochila no mesmo ritmo, como um coração respondendo a outro. A máquina não precisava de ferro, você entendeu: precisava de peso igual ao de uma pessoa, em qualquer forma — sal, tinta, voz, sono, nome ou olhos. Era a economia das trocas, girando. Faltava só você escolher a moeda."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_leu_inscricoes"
+     },
+     "hideIfFlag": "c6_leu_inscricoes",
+     "label": "Ler as inscrições finais da escada",
+     "minutes": 15,
+     "next": "c6_inscricoes_finais"
+    },
+    {
+     "label": "Entrar na sala do mecanismo",
+     "minutes": 15,
+     "next": "c6_mecanismo",
+     "requiresItem": "chave_mecanismo"
+    },
+    {
+     "label": "Subir à sala da lente",
+     "minutes": 15,
+     "next": "c6_lente"
+    },
+    {
+     "hint": "Perigoso: o intervalo conta quem dorme nele. (sono de 4h)",
+     "label": "Dormir na escada, entre os degraus",
+     "minutes": 240,
+     "next": "c6_acorda_escada",
+     "sleep": {
+      "hours": 4,
+      "place": "a escada do farol",
+      "quality": "perigoso"
+     }
+    }
+   ],
+   "id": "c6_escada",
+   "location": "A escada do farol",
+   "minutes": 20,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "mecanismo",
+   "text": "Você subiu contando os degraus e a conta continuava não fechando: faltava um degrau entre o 33º e o 34º, o intervalo de pedra onde o pé pousava em silêncio e o coração batia fora do ritmo. Desta vez, você parou no intervalo e ficou de pé nele, de propósito, sentindo o minuto faltando passar ao redor como água ao redor de uma pedra. Era ali que Tobias morava agora. Era dali que a decisão seria tomada. As inscrições na parede, em caligrafias diferentes, diziam a mesma coisa: “Escolha acordado.” Você escolheu continuar subindo."
+  },
+  {
+   "id": "c6_final_amanhecer1",
+   "location": "O apagamento da luz",
+   "minutes": 40,
+   "next": "c6_final_amanhecer2",
+   "scene": "mecanismo",
+   "text": "Você puxou a alavanca e selou as âncoras com sal, elo a elo, durante quarenta minutos que pareceram uma maré inteira. A luz do farol diminuiu, hesitou e apagou — e, no céu, o olho imenso piscou. Foi uma piscada lenta, geológica, de quem finalmente não vê nada digno de atenção numa costa comum. O mar de vidro rachou em mil versos e voltou a andar, baixo e distante, apenas mar. As correntes pararam de gemer. O sino contou até três e descansou. E Tobias, do intervalo, desceu o degrau 34 como quem volta de uma viagem longa."
+  },
+  {
+   "id": "c6_final_amanhecer2",
+   "location": "Porto Cinzento, ao amanhecer",
+   "minutes": 20,
+   "next": "c6_final_amanhecer3",
+   "scene": "mare-parada",
+   "text": "O amanhecer foi comum, e era esse o milagre: gaivotas, ondas pequenas, relógios andando para a frente e uma vila que acordou sem saber por que tinha linhas de sal nas soleiras. Silas desamarrou o barco; Odete serviu café e anotou no caderninho um hóspede que não lembrava de ter recebido; Lívia pescou do cais e perguntou quem era o velho de xícara na mão sentado à mesa da pensão, rindo como quem voltou de longe. Inês, só Inês, lembrava de tudo — arquivistas lembram do que o arquivo esquece. Ela catalogou a última noite numa página sem data e guardou o registro. Por via das dúvidas."
+  },
+  {
+   "ending": {
+    "id": "amanhecer-comum",
+    "subtitle": "Você apagou a luz. A atenção piscou — e a vila virou comum.",
+    "title": "Final — O Amanhecer Comum"
+   },
+   "id": "c6_final_amanhecer3",
+   "location": "Porto Cinzento, depois",
+   "minutes": 15,
+   "scene": "farol",
+   "text": "Você ficou mais uma semana, ajudando a varrer soleiras e a desamarrar barcos, e depois partiu pela estrada que, desta vez, andava em linha reta. Porto Cinzento virou uma vila comum entre falésias, com um farol apagado que os guias chamam de ruína pitoresca. Em noites de maré baixa, você ainda ouve um sino distante contar até três. Nunca espera o quarto. E quando o mar sussurra — porque mares sussurram, é da natureza deles —, ele não diz o seu nome, {nome}. Você pagou com o esquecimento. A vila, sem saber, agradece todos os dias, vivendo uma vida comum sob um céu comum, onde as estrelas piscam sem intervalos e nenhuma delas olha de volta."
+  },
+  {
+   "id": "c6_final_intervalo1",
+   "location": "A troca do intervalo",
+   "minutes": 35,
+   "next": "c6_final_intervalo2",
+   "scene": "lente",
+   "text": "A troca levou trinta e cinco minutos e nenhum deles pertencia a relógio nenhum. Você segurou a porta entre 3h33 e 3h34 enquanto Tobias descia, degrau a degrau, de volta ao tempo: primeiro o pé, depois o peso, depois os quarenta anos de faroleiro assentando nos ombros como um casaco conhecido. “O café da Odete”, ele disse, já com a voz no tempo certo. “Duas garrafas. E o jantar da Lívia.” A porta rangeu e assentou nas suas mãos. O mar continuou parado mais um instante — e depois, devagar, voltou a andar, baixo e distante, porque alguém segurava o minuto por ele."
+  },
+  {
+   "id": "c6_final_intervalo2",
+   "location": "O intervalo",
+   "minutes": 20,
+   "next": "c6_final_intervalo3",
+   "scene": "lente",
+   "text": "Do intervalo, Porto Cinzento é uma página entre páginas: você vê a vila acordar comum, Tobias tomar café na pensão e rir com a xícara na mão, Lívia puxá-lo pela manga para o jantar, Inês catalogar a última noite sem data, Anselmo dormir sem cera nos ouvidos pela primeira vez em cinquenta anos. Você escreve cartas longas e bem-humoradas, que voltam pelo mar em garrafas seladas com cera, com datas que ainda não chegaram. Nelas, você conta tudo — menos o preço. O preço é seu: um minuto que nunca termina de passar, segurando a porta contra o vento, para a atenção não voltar a olhar."
+  },
+  {
+   "ending": {
+    "id": "novo-intervalo",
+    "subtitle": "Você ficou segurando o minuto. Tobias desceu para o jantar.",
+    "title": "Final — O Novo Intervalo"
+   },
+   "id": "c6_final_intervalo3",
+   "location": "O intervalo, depois",
+   "minutes": 15,
+   "scene": "olho-final",
+   "text": "Em noites calmas, a vila dorme sem sussurros porque alguém fica acordado por ela — entre o degrau 33 e o 34, entre 3h33 e 3h34, entre o mar e o céu de olhos. Quando a maré sussurra o seu nome, agora, é você quem responde, até três, nunca até quatro. Tobias, velho e comum, acena do cais nas manhãs de domingo, e Lívia, crescida, acena junto. Você acena de volta, um instante atrasado, como eco sobre o vidro. Quem fica no intervalo paga com o sono, {nome}. Você escolheu acordado. E a história de Porto Cinzento, enfim, pode continuar sem você nela — que era, desde a primeira carta úmida, exatamente o ponto."
+  },
+  {
+   "id": "c6_final_nome1",
+   "location": "A página da lua",
+   "minutes": 35,
+   "next": "c6_final_nome2",
+   "scene": "nomes",
+   "text": "Você escreveu o seu nome na página da lua, letra por letra, durante trinta e cinco minutos, com a tinta de maré. O registro aceitou. O arquivo inteiro fez um som único e baixinho, como uma casa assentando; as correntes pararam de gemer; o sino contou até três e descansou; e no céu, o olho imenso piscou — não por tédio, como no apagamento, mas por satisfação, como quem finalmente encontra o endereço que procurava há dois séculos. A atenção guardou um único nome e, com ele guardado, esqueceu o resto da costa. O mar de vidro rachou e voltou a andar. Tobias desceu o degrau 34. A vila acordou comum."
+  },
+  {
+   "id": "c6_final_nome2",
+   "location": "Porto Cinzento, ao amanhecer",
+   "minutes": 20,
+   "next": "c6_final_nome3",
+   "scene": "mare-parada",
+   "text": "O amanhecer foi comum para todos, menos para você: Silas desamarrou o barco e olhou através de você como quem olha um estranho simpático; Odete serviu café a um forasteiro sem nome no caderninho; Lívia perguntou se você conhecia o tio Tobias, que tinha voltado de viagem e estava jantando em casa. Só Inês lembrava — arquivistas lembram do que o arquivo esquece — e ela apertou a sua mão sobre a mesa, sem dizer o nome que já não podia dizer. “Catalogado com carinho e precisão”, murmurou. “É o que eu posso fazer.”"
+  },
+  {
+   "ending": {
+    "id": "nome-ao-mar",
+    "subtitle": "Você deu o seu nome. A vila acordou comum — sem você nela.",
+    "title": "Final — O Nome ao Mar"
+   },
+   "id": "c6_final_nome3",
+   "location": "O mar aberto, depois",
+   "minutes": 15,
+   "scene": "barco",
+   "text": "Você partiu de barco numa manhã comum, com a lanterna acesa e a linha de sal no fundo do casco, e Porto Cinzento ficou para trás como um desenho em nanquim: farol, falésias, telhados secando ao sol, um velho de xícara na mão acenando do cais sem saber para quem. Em noites de maré baixa, em qualquer costa do mundo, o mar sussurra um nome — o seu, guardado com cuidado por uma atenção imensa que finalmente tem um endereço. Você nunca responde. Quem dá o nome paga com o nome, e a vila, sem saber, vive comum sob um céu comum porque alguém, um dia, assinou a última página por ela."
+  },
+  {
+   "id": "c6_final_olho1",
+   "location": "Diante do olho",
+   "minutes": 30,
+   "next": "c6_final_olho2",
+   "onEnter": {
+    "knowledge": 2,
+    "strain": 10
+   },
+   "scene": "olho-final",
+   "text": "Você olhou de volta durante trinta minutos que não pertenciam a relógio nenhum. Não houve batalha, porque não havia inimigo: houve escala. Você viu costas nascerem e sumirem, mares subirem e descerem como respiração, vilas acenderem faróis como quem acende velas contra um vento que não sabe o nome delas — e, no meio, Porto Cinzento, teimosa e minúscula, segurando os olhos abertos há dois séculos por pura recusa de piscar primeiro. A atenção viu você vendo. E, pela primeira vez desde que voltou o olhar para esta costa, ela hesitou diante de uma coisa do tamanho exato de uma pessoa que não desviava os olhos."
+  },
+  {
+   "id": "c6_final_olho2",
+   "location": "Diante do olho",
+   "minutes": 20,
+   "next": "c6_final_olho3",
+   "scene": "olho-final",
+   "text": "O olho imenso piscou. Foi uma piscada lenta e geológica, e no intervalo dela — um minuto que não pertencia a relógio nenhum — Tobias desceu o degrau 34, o mar de vidro rachou em mil versos e voltou a andar, o sino contou até três e descansou, e as quatro âncoras assentaram como uma casa depois de uma tempestade. Quando o olho reabriu, a costa já tinha saído da memória dele, como uma formiga que some da vista. Mas você tinha ficado do outro lado da piscada, {nome}: com os olhos cheios de escala, de costas e de séculos, vendo a vila comum lá embaixo com uma clareza que nenhum sono apaga."
+  },
+  {
+   "ending": {
+    "id": "olho-que-nao-pisca",
+    "subtitle": "Você olhou de volta. O abismo piscou primeiro.",
+    "title": "Final — O Olho que Não Pisca"
+   },
+   "id": "c6_final_olho3",
+   "location": "Porto Cinzento, depois",
+   "minutes": 15,
+   "scene": "farol",
+   "text": "Você desceu do farol ao amanhecer comum e a vila o recebeu como quem recebe um faroleiro: café na pensão, rede para remendar no cais, um lugar à mesa e Tobias, velho e bem-humorado, contando histórias que ninguém acreditava. Você ficou. Nas noites calmas, escreve cartas longas; nas outras, sobe à lente e olha o céu comum, onde as estrelas piscam sem intervalos. Você vê mais do que devia — a escala das coisas, a respiração dos mares, o tamanho exato de uma pessoa — e paga com os olhos todos os dias, em silêncio, sem reclamar. Quem olha de volta paga com os olhos. E Porto Cinzento, sem saber, dorme sem sussurros sob a vigia de alguém que um dia fez o abismo piscar primeiro."
+  },
+  {
+   "choices": [
+    {
+     "hint": "A arquivista e a página que falta.",
+     "label": "Falar com Inês uma última vez",
+     "minutes": 10,
+     "next": "c6_ines",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Inês fechou o arquivo por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Despedidas no cais sobre o vidro.",
+     "label": "Ir ao cais falar com Silas e Lívia",
+     "minutes": 12,
+     "next": "c6_silas"
+    },
+    {
+     "hint": "Café, sal e a promessa das 3h33.",
+     "label": "Ir à pensão da Dona Odete",
+     "minutes": 12,
+     "next": "c6_odete",
+     "requiresHour": {
+      "from": 6,
+      "reason": "Dona Odete já trancou a pensão por hoje (abre às 06:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "Cinco minutos. O sino espera o quarto toque.",
+     "label": "Conversar com Anselmo sobre o clima",
+     "minutes": 5,
+     "next": "c6_anselmo",
+     "requiresHour": {
+      "from": 5,
+      "reason": "Anselmo já recolheu o sino por hoje (volta às 05:00).",
+      "to": 23
+     }
+    },
+    {
+     "hint": "O último verso, de frente para a vila.",
+     "label": "Procurar Marta na Rua das Redes",
+     "minutes": 15,
+     "next": "c6_marta",
+     "requiresHour": {
+      "from": 18,
+      "reason": "Marta só aparece na Rua das Redes depois das 18:00.",
+      "to": 5
+     }
+    },
+    {
+     "hint": "As pegadas voltaram — agora, no sentido contrário.",
+     "label": "Caminhar sobre o vidro rachado",
+     "minutes": 20,
+     "next": "c6_praia_vidro"
+    },
+    {
+     "hint": "Os moradores esperam de costas. Por enquanto.",
+     "label": "Descer à cidade seca uma última vez",
+     "minutes": 25,
+     "next": "c6_cidade_ecos"
+    },
+    {
+     "hint": "O registro está na última página.",
+     "label": "Descer ao Arquivo dos Nomes",
+     "minutes": 20,
+     "next": "c6_arquivo_nomes",
+     "requiresItem": "chave_arquivo"
+    },
+    {
+     "effects": {
+      "flag": "c6_reuniu_vila"
+     },
+     "hideIfFlag": "c6_reuniu_vila",
+     "hint": "Trinta minutos. Quem fica de pé com você depende do que a vila lembra.",
+     "label": "Reunir a vila na praça",
+     "minutes": 30,
+     "next": "c6_reuniao"
+    },
+    {
+     "hint": "Passar o tempo acordado na última noite. A vigília cobra: cansaço, dívida de sono e, depois de dias, a própria mente.",
+     "label": "Ficar de vigília por três horas",
+     "minutes": 180,
+     "next": "c6_hub"
+    },
+    {
+     "hint": "Sem volta até o amanhecer. Escolha acordado.",
+     "label": "Começar a subida final ao farol",
+     "minutes": 20,
+     "next": "c6_subida_inicio"
+    }
+   ],
+   "id": "c6_hub",
+   "location": "Porto Cinzento, a última noite",
+   "minutes": 15,
+   "scene": "mare-parada",
+   "text": "A vila esperava sobre o vidro, de frente para o mar, com linhas de sal refeitas e lanternas acesas em todas as janelas. Cada despedida custava minutos; cada investigação, também — e o relógio, pela primeira vez em dias, parecia contar a favor de alguém. Inês, Silas, Lívia, Odete, Anselmo e Marta tinham cada um uma última coisa a dizer. A cidade seca, o arquivo e a capela guardavam as últimas respostas. E a trilha do farol subia sobre o vidro, esperando a sua decisão, {nome}: a subida final, quando começasse, não teria volta até o amanhecer — fosse ele qual fosse."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_pegou_pagina"
+     },
+     "hideIfFlag": "c6_pegou_pagina",
+     "label": "Pegar a página, a tinta e as chaves",
+     "minutes": 10,
+     "next": "c6_ines_pagina"
+    },
+    {
+     "label": "Voltar à vila e à última noite",
+     "minutes": 8,
+     "next": "c6_hub"
+    }
+   ],
+   "id": "c6_ines",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Inês tinha arrumado o arquivo como quem arruma uma casa para uma visita importante: tábuas empilhadas, registro fechado, uma página em branco e o tinteiro de maré sobre a mesa, ao lado das chaves. “Quatro âncoras, um minuto faltando e uma atenção olhando de frente, {nome}.” Ela empurrou a página na sua direção. “O que quer que você escolha lá em cima, leve o que precisa. Arquivistas não sobem faróis. A gente guarda o que desce.”",
+   "variants": [
+    {
+     "flag": "mem_prometeu_ines",
+     "text": "“Você prometeu não ler os nomes em voz alta e cumpriu até o fim — o arquivo anotou, e eu também.” Inês tinha arrumado a mesa como quem prepara uma casa: página em branco, tinteiro de maré e as chaves enfileiradas. “Leve o que precisa, {nome}. O que quer que desça do farol amanhã, eu catalogo. Inclusive você, se for o caso. Com carinho e precisão.”"
+    },
+    {
+     "flag": "mem_quebrou_promessa",
+     "text": "Inês olhou você por cima dos óculos, com a mesa arrumada: página em branco, tinteiro de maré, chaves enfileiradas. “Você leu os nomes em voz alta uma vez, {nome}, e o coro respondeu. Hoje, se for ler alguma coisa lá em cima, leia sabendo o preço — é só o que eu peço.” Ela empurrou a página na sua direção. “Leve. Arquivistas guardam o que desce. Inclusive quem quebra promessas.”"
+    }
+   ]
+  },
+  {
+   "id": "c6_ines_pagina",
+   "location": "Arquivo da vila",
+   "minutes": 10,
+   "next": "c6_ines",
+   "onEnter": {
+    "items": [
+     "pagina_em_branco",
+     "tinta_mare",
+     "chave_arquivo",
+     "chave_caverna",
+     "chave_mecanismo"
+    ]
+   },
+   "scene": "arquivo",
+   "speaker": "Inês, a arquivista",
+   "text": "Você guardou a página em branco, o tinteiro de maré e as chaves do arquivo, da caverna e do mecanismo. Inês segurou sua mão um instante sobre a mesa, como tinha feito antes. “Tobias deixou a chave do mecanismo comigo para quando o mar parasse. Você é a segunda pessoa a quem entrego alguma coisa para a última noite, {nome}.” Ela soltou a mão e voltou às tábuas, fingindo trabalho. “Volte para catalogar comigo. É uma ordem do arquivo.”"
+  },
+  {
+   "id": "c6_inicio",
+   "location": "Capítulo VI — O Olho que Não Pisca",
+   "minutes": 25,
+   "next": "c6_hub",
+   "onEnter": {
+    "achievement": "olho-nao-pisca",
+    "clue": "ceu_de_olhos",
+    "codex": "olho-nao-pisca",
+    "strain": 6
+   },
+   "scene": "olho-final",
+   "text": "A última noite caiu sobre Porto Cinzento sem entardecer: num instante era tarde, no seguinte o céu estava cheio de estrelas que piscavam em intervalos regulares — todas, menos uma. O mar de vidro refletia o céu de olhos sem tremer, o farol apontava a luz para o próprio reflexo e todos os relógios da vila marcavam 3h33, esperando. Anselmo, da capela, contou os toques que não vinham: um, dois, três. E o silêncio depois do três tinha o tamanho de um minuto faltando, {nome}. Era hoje. Era a noite em que a atenção olharia de frente.",
+   "variants": [
+    {
+     "flag": "cap5_vigia-da-mare-parada",
+     "text": "Você tinha vigiado a maré parada e posto a segunda mão na porta do minuto. A última noite caiu sem entardecer: céu cheio de estrelas piscando em intervalos — todas, menos uma —, mar de vidro refletindo o céu de olhos e todos os relógios às 3h33, esperando. Você sentia o peso da porta na palma da mão, mesmo longe do farol: Tobias segurava de um lado, você do outro. Anselmo contou até três na capela. O silêncio depois tinha o tamanho do minuto faltando, {nome}. Era hoje."
+    },
+    {
+     "flag": "cap5_carta-para-o-amanha",
+     "text": "A carta para o amanhã tinha sido entregue no registro, e o amanhã, avisado, chegou disfarçado de última noite: céu cheio de estrelas piscando em intervalos — todas, menos uma —, mar de vidro refletindo o céu de olhos e todos os relógios às 3h33, esperando. Inês encontrou você na praça com o envelope de volta nas mãos, ainda selado. “Ele respondeu”, disse ela. “A resposta é hoje à noite, {nome}. E a caligrafia é a sua.”"
+    },
+    {
+     "flag": "cap5_coro-ao-contrario",
+     "text": "O coro ao contrário tinha rachado o vidro em forma de verso, e a última noite caiu pela rachadura, sem entardecer: céu cheio de estrelas piscando em intervalos — todas, menos uma — e um som baixinho de água lembrando de andar sob a superfície. A vila inteira estava de frente para o mar, como Marta ensinou. Todos os relógios marcavam 3h33, esperando. Anselmo contou até três. O silêncio depois tinha o tamanho do minuto faltando, {nome}. Era hoje — e a vila sabia virar de frente."
+    }
+   ]
+  },
+  {
+   "id": "c6_inscricoes_finais",
+   "location": "A escada do farol",
+   "minutes": 15,
+   "next": "c6_escada",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 6
+   },
+   "scene": "mecanismo",
+   "speaker": "Inscrições da escada",
+   "text": "As inscrições finais eram quatro, uma para cada âncora, em quatro caligrafias que você reconhecia de cartas, registros e redes remendadas: “Quem apaga a luz paga com o esquecimento. Quem fica no intervalo paga com o sono. Quem dá o nome paga com o nome. Quem olha de volta paga com os olhos. Ninguém paga dormindo.” Você leu duas vezes. Eram os quatro finais da história, gravados por quem já tinha escolhido um deles — e a escada inteira esperava, degrau a degrau, qual seria o seu."
+  },
+  {
+   "id": "c6_lente",
+   "location": "A sala da lente",
+   "minutes": 15,
+   "next": "c6_tobias_intervalo",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "lente",
+   "text": "Diante da lente, Porto Cinzento sobre o vidro era um desenho em nanquim sob um céu de olhos: a vila de pé, de frente para o mar; a cidade seca com luz nas janelas; o arquivo contando nomes; as correntes segurando. A luz apontava para o próprio reflexo, e o reflexo, desta vez, apontava de volta. A lente não amplia a luz: concentra o olhar. Quem fica diante dela vira uma fechadura. E toda fechadura, um dia, precisa decidir se abre, se fecha ou se vira a própria porta. Atrás de você, na escada, um degrau rangeu fora do ritmo — entre o 33 e o 34."
+  },
+  {
+   "id": "c6_livia",
+   "location": "Sobre o mar de vidro",
+   "minutes": 10,
+   "next": "c6_silas",
+   "onEnter": {
+    "strain": -4
+   },
+   "scene": "porto",
+   "speaker": "Lívia, a filha do pescador",
+   "text": "Lívia contava as estrelas sobre o vidro: as que piscavam em intervalos e a única que não. “Aquela é o olho, né, {nome}?” Ela falava de Tobias no presente, como sempre. “Se você encontrar o tio Tobias lá em cima, diz que o jantar está pronto e que ninguém ficou para trás. Ele sempre respondeu. Desta vez, responde você por ele, se precisar.” Ela voltou a contar, até três, e recomeçou — como a vila inteira.",
+   "variants": [
+    {
+     "flag": "mem_prometeu_livia",
+     "text": "Lívia contava as estrelas sobre o vidro: as que piscavam e a única que não. “Você prometeu que ninguém ficava para trás, {nome}. Eu guardei a promessa.” Ela apontou a estrela imóvel. “Se encontrar o tio Tobias lá em cima, traz ele para o jantar. Promessa é promessa. E se não der… volta você. Ninguém fica para trás inclui você.”"
+    },
+    {
+     "flag": "mem_guardou_eco_livia",
+     "text": "Lívia contava as estrelas sobre o vidro e tocou o bolso onde você guardava o frasco com o eco da voz dela. “Se o mar chamar com a minha voz lá em cima, você já sabe: não sou eu.” Ela apontou a estrela que não piscava. “E se encontrar o tio Tobias, diz que o jantar está pronto. Ele sempre respondeu. Desta vez, responde você por ele.”"
+    }
+   ]
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_marta_contou"
+     },
+     "hideIfFlag": "c6_marta_contou",
+     "hint": "Vinte minutos de verso final, de frente para a vila.",
+     "label": "Aprender o último verso com Marta",
+     "minutes": 20,
+     "next": "c6_marta_ultimo_canto"
+    },
+    {
+     "effects": {
+      "flag": "c6_marta_presente"
+     },
+     "hideIfFlag": "c6_marta_presente",
+     "hint": "O culto considera isso um acordo. Como sempre.",
+     "label": "Aceitar vela e sal de Marta",
+     "minutes": 10,
+     "next": "c6_marta_ultimo_canto"
+    },
+    {
+     "label": "Voltar à vila e à última noite",
+     "minutes": 12,
+     "next": "c6_hub"
+    }
+   ],
+   "id": "c6_marta",
+   "location": "Rua das Redes, sobre o vidro",
+   "minutes": 15,
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta esperava de pé sobre o mar parado, xale preto e pés descalços sobre o vidro, de frente para a vila — como o coro tinha aprendido. “{nome}. Dois séculos cantando de costas, e foi só virar.” Ela olhou a estrela que não piscava. “Hoje a atenção olha de frente, e a vila olha de frente de volta. O último verso é seu, se quiser. Vela e sal, se precisar. E nunca cante dormindo.”",
+   "variants": [
+    {
+     "flag": "mem_cantou_ao_contrario",
+     "text": "Marta esperava de pé sobre o vidro, de frente para a vila, e assentiu ao ver você como quem reconhece uma voz do coro. “Você cantou ao contrário com a gente, {nome}, e o vidro rachou em forma de verso.” Ela olhou a estrela que não piscava. “Hoje o último verso é seu. Vela e sal, se precisar. E nunca cante dormindo.”"
+    },
+    {
+     "flag": "mem_recusou_marta",
+     "text": "Marta esperava de pé sobre o vidro e mediu você com os olhos. “Você recusou meu presente uma vez, {nome}. Eu lembro. A maré também.” Sob os pés descalços dela, a rachadura em forma de verso brilhava. “Mas a última noite é para todos. Vela e sal, se precisar. Até quem recusa precisa escolher — e escolher acordado.”"
+    }
+   ]
+  },
+  {
+   "id": "c6_marta_ultimo_canto",
+   "location": "Rua das Redes, sobre o vidro",
+   "minutes": 20,
+   "next": "c6_hub",
+   "onEnter": {
+    "clue": "canto_invertido",
+    "items": [
+     "vela",
+     "sal_grosso"
+    ],
+    "knowledge": 1,
+    "reputation": {
+     "amount": 1,
+     "faction": "culto"
+    }
+   },
+   "scene": "porto",
+   "speaker": "Marta, a viúva",
+   "text": "Marta ensinou o último verso e colocou em suas mãos uma vela de sebo e um punhado de sal grosso, frios como gelo. O verso final não chamava nem devolvia a maré: dizia o nome da vila de frente, uma única vez, como quem se apresenta a um estranho imenso sem baixar os olhos. “Porto Cinzento”, ela cantou baixinho, e o vidro vibrou. “É só isso, {nome}. Dois séculos para aprender a dizer o próprio nome de frente.” Depois andou sobre o mar parado até a casa sem número e fechou a janela duas vezes — desta vez, de frente para a vila."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_viu_engrenagem"
+     },
+     "hideIfFlag": "c6_viu_engrenagem",
+     "label": "Examinar o lugar da engrenagem que falta",
+     "minutes": 20,
+     "next": "c6_engrenagem_final"
+    },
+    {
+     "label": "Subir à sala da lente",
+     "minutes": 15,
+     "next": "c6_lente"
+    }
+   ],
+   "id": "c6_mecanismo",
+   "location": "O mecanismo do farol",
+   "minutes": 20,
+   "onEnter": {
+    "codex": "mecanismo-farol",
+    "strain": 6
+   },
+   "scene": "mecanismo",
+   "text": "As engrenagens giravam devagar, ligadas às correntes e ao sino, num ritmo de três tempos e uma pausa — e na pausa, o vazio onde faltava a peça do tamanho de um prato, com o sal cristalizado em forma de dentes girando frágil e perfeito. A máquina das quatro âncoras respirava aqui, no meio de uma piscada de dois séculos. Colocar a engrenagem de sal de volta, selar as âncoras, apagar a luz ou olhar de frente: tudo passava por esta sala, por esta pausa, por este minuto. Você ouviu o sino, longe, contar até três. E o silêncio depois tinha o seu nome nele."
+  },
+  {
+   "id": "c6_moradores",
+   "location": "A rua dos ecos",
+   "minutes": 15,
+   "next": "c6_cidade_ecos",
+   "onEnter": {
+    "knowledge": 1,
+    "strain": -4
+   },
+   "scene": "rua-final",
+   "text": "Você falou com os moradores de costas sem chamar nenhum nome: contou do mar de vidro, do céu de olhos, da vila de frente e da subida que vinha aí. Nenhum se virou. Mas, um a um, os ombros relaxaram — como quem ouve, depois de dois séculos de vigia, que o turno está acabando. O de postura de Tobias levantou a mão, de costas, num aceno pequeno e exato. Você acenou de volta. Algumas despedidas, em Porto Cinzento, se fazem sem olhar. Outras, só olhando. Hoje era dia das duas."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_odete_presente"
+     },
+     "hideIfFlag": "c6_odete_presente",
+     "label": "Aceitar café e sal grosso",
+     "minutes": 15,
+     "next": "c6_pensao_relogios"
+    },
+    {
+     "hint": "Cama, sal na soleira e Odete de vigia. (sono de 7h)",
+     "label": "Dormir na pensão antes da subida",
+     "minutes": 420,
+     "next": "c6_acorda_pensao",
+     "sleep": {
+      "hours": 7,
+      "place": "o quarto da pensão",
+      "quality": "seguro"
+     }
+    },
+    {
+     "label": "Voltar à vila e à última noite",
+     "minutes": 12,
+     "next": "c6_hub"
+    }
+   ],
+   "id": "c6_odete",
+   "location": "Pensão da Dona Odete",
+   "minutes": 12,
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Odete recebia na porta da pensão com o caderninho, uma garrafa de café e um embrulho de sal, enquanto os relógios marcavam 3h33 atrás dela. “Última noite, {nome}. Café para não dormir na hora errada, sal para as âncoras e uma cama feita, se precisar descansar antes de subir.” A linha de sal na soleira estava refeita e grossa. “Quem dorme sob meu teto acorda com o nome no lugar. Amanhã, seja lá o que acorde, eu anoto no caderninho.”",
+   "variants": [
+    {
+     "flag": "mem_prometeu_acordar_odete",
+     "text": "Odete recebia na porta da pensão com o caderninho aberto na página da sua promessa. “Você prometeu me acordar antes das 3h33, {nome}. Pois bem: estou acordada, o café está pronto e o sal, embrulhado.” Os relógios marcavam 3h33 atrás dela, esperando. “Promessa cumprida dos dois lados. Agora sobe lá, resolve e desce para a segunda garrafa. Como seu tio nunca fez.”"
+    },
+    {
+     "flag": "mem_mentiu_odete",
+     "text": "Odete recebia na porta da pensão, caderninho na mão e relógios às 3h33 atrás dela. “Não precisa inventar motivo na última noite, {nome}. O caderninho lembra da mentira — e de todas as vezes que você voltou.” Ela entregou café e sal embrulhado. “Cama feita, se precisar. Amanhã, seja lá o que acorde, eu anoto. Inclusive você.”"
+    }
+   ]
+  },
+  {
+   "id": "c6_pegadas_volta",
+   "location": "Sobre o vidro rachado",
+   "minutes": 20,
+   "next": "c6_praia_vidro",
+   "onEnter": {
+    "clue": "pegadas_vidro",
+    "knowledge": 1,
+    "strain": 7
+   },
+   "scene": "praia",
+   "text": "As pegadas descalças agora iam da vila até a base do farol, em linha reta sobre o vidro rachado — e sob a superfície, o outro par acompanhava passo a passo, no mesmo sentido, como um reflexo que finalmente tinha concordado com o dono. No fim da linha, as pegadas de cima e as de baixo se encontravam num único par, parado diante da trilha de pedra negra. Esperando. Você entendeu sem ninguém explicar: a subida final já tinha começado para alguém. Faltava você decidir se era a mesma pessoa."
+  },
+  {
+   "id": "c6_pensao_relogios",
+   "location": "Pensão da Dona Odete",
+   "minutes": 15,
+   "next": "c6_odete",
+   "onEnter": {
+    "clue": "relogios_333",
+    "items": [
+     "cafe",
+     "sal_grosso"
+    ],
+    "knowledge": 1,
+    "strain": 4
+   },
+   "scene": "pensao",
+   "speaker": "Dona Odete",
+   "text": "Você aceitou o café e o sal e ficou quinze minutos diante dos relógios da pensão: todos às 3h33, nenhum andando de costas, todos esperando — como uma plateia antes do último ato. “Na noite em que Tobias sumiu, eles pararam”, disse Odete. “Na maré parada, andaram de costas. Hoje, esperam.” Ela fechou o caderninho. “Relógio esperando é relógio com medo, {nome}. Vai lá em cima e dá a eles um motivo para andar para a frente.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Examinar as correntes",
+     "minutes": 25,
+     "next": "c6_correntes_finais"
+    },
+    {
+     "label": "Subir ao farol",
+     "minutes": 25,
+     "next": "c6_escada"
+    }
+   ],
+   "id": "c6_poco_final",
+   "location": "A caverna sob o farol",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "lua_no_poco",
+    "item": "garrafa_mare",
+    "knowledge": 1,
+    "strain": 5
+   },
+   "scene": "caverna",
+   "text": "No poço, a lua se refletia inteira e o reflexo mostrava a maré como ela era: baixa, distante, apenas mar. Era a lembrança mais antiga da vila, guardada em água imóvel sob a rocha — a prova de que o mar já tinha sido só mar, e podia voltar a ser. Você encheu uma garrafa devagar, sem tocar o reflexo. Quem guarda a lembrança do mar, guarda uma das âncoras. Tobias diria isso, se não estivesse ocupado segurando um minuto. Você subiu para desocupá-lo — de um jeito ou de outro."
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_seguiu_pegadas"
+     },
+     "hideIfFlag": "c6_seguiu_pegadas",
+     "hint": "Agora elas vêm da vila para o farol. E outras, por baixo.",
+     "label": "Seguir as pegadas que voltaram",
+     "minutes": 20,
+     "next": "c6_pegadas_volta"
+    },
+    {
+     "label": "Voltar à vila e à última noite",
+     "minutes": 15,
+     "next": "c6_hub"
+    }
+   ],
+   "id": "c6_praia_vidro",
+   "location": "Sobre o vidro rachado",
+   "minutes": 20,
+   "scene": "mare-parada",
+   "text": "Você andou vinte minutos sobre o mar parado, agora rachado em forma de verso do farol à rua mais funda, com um som baixinho de água lembrando de andar escapando pelas fendas. Sob a superfície, os peixes imóveis tinham virado todos na mesma direção: para o farol. As estrelas piscavam em intervalos no reflexo — todas, menos uma, que no vidro parecia maior e mais perto. O mar segurava a respiração há dias. Hoje, de um jeito ou de outro, ele soltava."
+  },
+  {
+   "id": "c6_preparo_amanhecer",
+   "location": "O apagamento da luz",
+   "minutes": 20,
+   "next": "c6_final_amanhecer1",
+   "scene": "mecanismo",
+   "text": "Você desceu ao mecanismo e preparou o apagamento como os antigos fariam: sal elo a elo, a engrenagem de lembrança no centro e a mão firme na alavanca que nenhum faroleiro tinha puxado em dois séculos. Tobias, do intervalo, assentiu uma única vez. “Apagar também é uma forma de olhar, {nome}”, disse ele, com a voz atrasada. “É dizer: não há nada aqui para ver. E torcer para a atenção acreditar.” Lá embaixo, a vila segurava junto, de frente para o mar, sem saber que estava prestes a esquecer por que segurava."
+  },
+  {
+   "id": "c6_preparo_intervalo",
+   "location": "A troca do intervalo",
+   "minutes": 20,
+   "next": "c6_final_intervalo1",
+   "scene": "lente",
+   "text": "Você ficou de pé no intervalo entre os degraus, ao lado de Tobias, e sentiu o peso da porta passar devagar de uma mão para a outra, como uma xícara de café entregue com cuidado. “Não por coragem”, ele disse, repetindo o diário. “Por opção. A sua noite tinha opções, {nome}, e você escolheu esta acordado. Isso faz diferença para a máquina. E para mim.” Atrás dele, pela primeira vez em uma geração, havia um degrau a mais na escada: o 34º, esperando o pé dele."
+  },
+  {
+   "id": "c6_preparo_nome",
+   "location": "A página da lua",
+   "minutes": 20,
+   "next": "c6_final_nome1",
+   "scene": "nomes",
+   "text": "Você abriu o registro na página da lua — data de hoje, 3h33, espaço em branco do tamanho de um nome humano — e molhou a pena na tinta de maré. Escrever o próprio nome ali era dar à atenção um endereço: um único nome para ela guardar, no lugar da vila inteira. Inês, longe, segurava o arquivo; Anselmo contava até três; Lívia contava as estrelas. Tobias, do intervalo, disse apenas: “Escolha acordado.” A pena tocou o papel. A tinta tremia no ritmo contrário ao das correntes, como sempre tremeu."
+  },
+  {
+   "id": "c6_preparo_olho",
+   "location": "Diante do olho",
+   "minutes": 20,
+   "next": "c6_final_olho1",
+   "scene": "olho-final",
+   "text": "Você ficou diante da lente, sem cera nos ouvidos, sem sal na soleira, sem desviar os olhos — e olhou de volta. Não como quem desafia um deus, porque não havia deus ali; como quem, depois de dois séculos de vigília, finalmente responde a uma atenção com outra atenção, do tamanho exato de uma pessoa. Tobias, do intervalo, soltou a porta um instante para assistir. Lá embaixo, a vila inteira olhava de frente junto. O olho imenso, pela primeira vez em dois séculos, hesitou. E hesitar, para ele, já era quase piscar."
+  },
+  {
+   "id": "c6_registro_final",
+   "location": "O Arquivo dos Nomes",
+   "minutes": 25,
+   "next": "c6_arquivo_nomes",
+   "onEnter": {
+    "clue": "nome_da_lua",
+    "knowledge": 1,
+    "strain": 7
+   },
+   "scene": "nomes",
+   "text": "Você estudou o registro por vinte e cinco minutos e entendeu a economia inteira das trocas: cada nome chamado pela maré tinha um peso, cada peso tinha uma âncora, e a página da lua era a última linha do livro-caixa — um espaço em branco do tamanho exato de uma pessoa, esperando ser preenchido, rasgado ou deixado em branco para sempre. Três verbos para uma página, como três toques para um sino. Você fechou o registro com as duas mãos, devagar, como quem fecha os olhos de alguém. O arquivo aceitou. Por enquanto, o branco segurava."
+  },
+  {
+   "id": "c6_reuniao",
+   "location": "A praça sobre o vidro",
+   "minutes": 30,
+   "next": "c6_hub",
+   "onEnter": {
+    "reputation": {
+     "amount": 1,
+     "faction": "pescadores"
+    },
+    "strain": -5
+   },
+   "scene": "mare-parada",
+   "text": "Você reuniu a vila na praça, sobre o reflexo do céu de olhos, e Porto Cinzento inteiro ficou de pé, de frente para o mar: Silas e Lívia, Odete com o caderninho, Anselmo contando até três, Marta de xale preto, Inês com o registro debaixo do braço. Ninguém tinha um discurso. A vila só precisava estar junta, acordada, olhando de frente — a máquina das quatro âncoras, afinal, sempre tinha sido isto: gente comum segurando, geração após geração, uma porta contra o vento. Hoje, a porta era você. E atrás de você, a vila inteira segurava junto.",
+   "variants": [
+    {
+     "flag": "mem_contou_verdade",
+     "text": "Você reuniu a vila na praça — a vila a quem você tinha contado a verdade sobre a maré parada — e Porto Cinzento inteiro ficou de pé, de frente para o mar e para o céu de olhos. Silas, Lívia, Odete, Anselmo, Marta, Inês: ninguém tinha um discurso, porque a verdade já tinha sido dita. A máquina das quatro âncoras sempre tinha sido isto: gente comum segurando uma porta contra o vento. Hoje a porta era você, {nome} — e atrás de você, a vila inteira segurava junto, sabendo exatamente o quê."
+    },
+    {
+     "flag": "mem_mentiu_silas",
+     "text": "Você reuniu a vila na praça, sobre o reflexo do céu de olhos, e Porto Cinzento ficou de pé, de frente para o mar. Silas estava lá, de braços cruzados — a vila lembra de quem mente, e mesmo assim fica de pé junto quando a noite é a última. Odete anotou os presentes no caderninho; Anselmo contou até três; Lívia segurou a sua manga por um instante. A máquina das quatro âncoras sempre tinha sido isto: gente comum, com suas mentiras e favores, segurando uma porta contra o vento."
+    }
+   ]
+  },
+  {
+   "id": "c6_revelacao",
+   "location": "O intervalo",
+   "minutes": 15,
+   "next": "c6_ceu_olhos",
+   "onEnter": {
+    "knowledge": 2,
+    "strain": 8
+   },
+   "scene": "abismo",
+   "speaker": "Tobias, do intervalo",
+   "text": "“Ela não quer nada, {nome}. Esse é o horror e o alívio.” Tobias olhou o céu de olhos pela janela redonda. “Não é um deus, nem um monstro: é uma atenção imensa e antiga que, de tempos em tempos, volta o olhar para a costa. A costa, por instinto, construiu um farol para olhar de volta e não piscar primeiro. Cidade, arquivo, correntes, sino: tudo é a vila segurando os olhos abertos há dois séculos. Eu só segurei o minuto em que ela quase piscou.” Ele pousou a xícara. “Agora ela está olhando de frente. Alguém precisa decidir como a história termina — e a máquina aceita qualquer peso igual ao de uma pessoa.”"
+  },
+  {
+   "choices": [
+    {
+     "effects": {
+      "flag": "c6_falou_moradores"
+     },
+     "hideIfFlag": "c6_falou_moradores",
+     "hint": "Quinze minutos. Não chame nenhum nome.",
+     "label": "Falar com os moradores de costas",
+     "minutes": 15,
+     "next": "c6_moradores"
+    },
+    {
+     "label": "Voltar à entrada da cidade seca",
+     "minutes": 10,
+     "next": "c6_cidade_ecos"
+    }
+   ],
+   "id": "c6_rua_ecos",
+   "location": "A rua dos ecos",
+   "minutes": 20,
+   "onEnter": {
+    "knowledge": 1,
+    "strain": 7
+   },
+   "scene": "rua-final",
+   "text": "Você andou vinte minutos pela rua mais funda e os moradores nas portas continuavam de costas — mas agora você reconhecia todos: eram os nomes do registro, os elos das correntes, as gerações que construíram cada âncora achando que faziam só a sua parte. Um deles tinha a postura de Tobias. Outro, a de uma parteira. Três eram crianças que a vila fingia não lembrar. Eles não estavam presos, você entendeu. Estavam de vigia. A cidade inteira era uma vigília de dois séculos, esperando a última noite para finalmente poder virar de frente."
+  },
+  {
+   "choices": [
+    {
+     "label": "Falar com Lívia sobre as estrelas",
+     "minutes": 10,
+     "next": "c6_livia"
+    },
+    {
+     "label": "Voltar à vila e à última noite",
+     "minutes": 12,
+     "next": "c6_hub"
+    }
+   ],
+   "id": "c6_silas",
+   "location": "O cais sobre o vidro",
+   "minutes": 12,
+   "scene": "porto",
+   "speaker": "Silas, o pescador",
+   "text": "Silas tinha amarrado o barco a uma âncora pousada sobre o vidro, por hábito, e remendava a rede pela última vez naquela noite — ou pela primeira, era difícil dizer. Lívia andava sobre a superfície contando as estrelas que piscavam e as que não. “Seja o que for que desça do farol amanhã, {nome}, o cais recebe”, disse Silas. “Barco, gente ou mar andando de novo. A gente já recebeu de tudo aqui. Menos uma despedida direito. Não faz igual ao seu tio.”",
+   "variants": [
+    {
+     "flag": "mem_ajudou_silas",
+     "text": "Silas remendava a mesma rede que vocês remendaram juntos, com o barco amarrado sobre o vidro. “Quem ajuda no cais, o cais ajuda de volta, {nome} — e hoje o cais inteiro está de pé por você.” Lívia contava as estrelas que piscavam. “Sobe lá, resolve o que tiver que resolver e desce. A rede fica pronta. O café da Odete também. Não faz igual ao seu tio.”"
+    },
+    {
+     "flag": "mem_mentiu_silas",
+     "text": "Silas remendava a rede sobre o vidro, sem levantar a cabeça, como sempre fazia quando o assunto era você. “Mentira nenhuma resolve a última noite, {nome}.” Depois de um silêncio comprido, ele amarrou o nó final e olhou para cima. “Mas você voltou todas as vezes. Isso também está anotado. Sobe lá e desce. O cais recebe o que descer — inclusive você.”"
+    },
+    {
+     "flag": "mem_confessou_silas",
+     "text": "Silas remendava a rede sobre o vidro e assentiu devagar ao ver você. “Você confessou uma vez, {nome}. Nome de quem confessa pesa menos — até na última noite.” Lívia contava as estrelas que piscavam e as que não. “Sobe lá, resolve e desce. A gente guarda o cais, a rede e um lugar na mesa. Não faz igual ao seu tio.”"
+    }
+   ]
+  },
+  {
+   "id": "c6_sino_quatro",
+   "location": "A capela e o sino que espera",
+   "minutes": 20,
+   "next": "c6_hub",
+   "onEnter": {
+    "clue": "sino_quatro",
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "capela",
+   "speaker": "Anselmo, o sineiro",
+   "text": "Vocês esperaram vinte minutos, e o sino tocou sozinho: um, dois, três — e, depois de um silêncio do tamanho de um minuto faltando, o quarto toque, grave e limpo, sobre o mar de vidro. Não chamou ninguém pelo nome. Chamou todo mundo, de uma vez, pelo nome da vila. Anselmo chorou sem tapar os ouvidos, pela primeira vez em cinquenta anos. “Pronto, {nome}”, disse ele. “Agora a ordem nova é com vocês. Sobe lá e conta direito.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Subir a trilha de pedra negra",
+     "minutes": 25,
+     "next": "c6_trilha"
+    },
+    {
+     "hint": "As correntes e o poço, uma última vez.",
+     "label": "Descer à caverna antes do farol",
+     "minutes": 25,
+     "next": "c6_caverna",
+     "requiresItem": "chave_caverna"
+    }
+   ],
+   "id": "c6_subida_inicio",
+   "location": "O começo da subida final",
+   "minutes": 20,
+   "scene": "mare-parada",
+   "text": "Você começou a subida final sobre o vidro rachado, com a lanterna acesa e a vila inteira de pé atrás de você, de frente para o mar. Cada passo fazia o som limpo e errado do mar parado, e sob a superfície o outro par de pegadas acompanhava os seus, no mesmo sentido, como um reflexo que finalmente concordava. A trilha de pedra negra subia para o farol, cuja luz apontava para o próprio reflexo. Não havia volta até o amanhecer — fosse ele qual fosse. Você subiu acordado, contando até três e recomeçando, como a vila inteira tinha aprendido a fazer."
+  },
+  {
+   "choices": [
+    {
+     "label": "Perguntar o que a atenção quer",
+     "minutes": 10,
+     "next": "c6_revelacao"
+    },
+    {
+     "label": "Olhar o céu de olhos pela lente",
+     "minutes": 10,
+     "next": "c6_ceu_olhos"
+    }
+   ],
+   "id": "c6_tobias_intervalo",
+   "location": "O intervalo",
+   "minutes": 20,
+   "onEnter": {
+    "clue": "intervalo_333",
+    "codex": "tobias-intervalo",
+    "knowledge": 1,
+    "strain": 8
+   },
+   "scene": "lente",
+   "speaker": "Tobias, do intervalo",
+   "text": "Ele estava de pé no intervalo entre os degraus, com a xícara de café na mão e quarenta anos de faroleiro no rosto — nem velho, nem jovem, só suspenso, como uma página entre duas páginas. “{nome}”, disse Tobias, e a voz vinha um instante atrasada, como eco sobre o vidro. “Você veio fechar a porta por fora, como eu pedi na carta. Só que a porta sou eu agora.” Ele sorriu, cansado e bem-humorado, como nas cartas longas. “Não me tire daqui sem pôr outra coisa no lugar. E escolha acordado. É a única regra que a máquina não negocia.”"
+  },
+  {
+   "choices": [
+    {
+     "label": "Entrar e subir a escada do farol",
+     "minutes": 20,
+     "next": "c6_escada"
+    },
+    {
+     "label": "Descer à caverna sob o farol",
+     "minutes": 25,
+     "next": "c6_caverna",
+     "requiresItem": "chave_caverna"
+    }
+   ],
+   "id": "c6_trilha",
+   "location": "A trilha do farol",
+   "minutes": 25,
+   "scene": "farol",
+   "text": "A trilha de pedra negra subia sobre o mar parado, e de cima Porto Cinzento era um desenho em nanquim sobre papel de mapa: telhados, lanternas, a cidade seca com luz nas janelas e a vila de pé sobre o reflexo do céu de olhos. O vento tinha parado junto com o mar; o único som era o das suas botas e, longe, o sino esperando o quarto toque — ou já tendo tocado, era difícil dizer, com o tempo suspenso às 3h33. A porta de ferro do farol estava entreaberta. Como sempre, ninguém admitia ter aberto. Desta vez, você abriu o resto do caminho."
+  }
+ ],
+ "note": "Cenas deste capítulo (ids com prefixo do capítulo). Os interlúdios compartilhados do motor (sonhos, eventos de sono, alucinações, rituais e loucura de 120h) estão na exportação do Capítulo I. Textos usam o marcador {nome} para o nome do jogador.",
+ "repository": "RichardLeichter/O-Farol.",
+ "sharedInterludeNodeIds": [],
+ "totals": {
+  "allEndings": 22,
+  "allNodes": 305,
+  "madnessEndingId": "loucura-vigilia-120"
+ }
+}
