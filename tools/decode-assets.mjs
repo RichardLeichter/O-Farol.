@@ -7,7 +7,7 @@
 // base64; este script roda no build (local e na Vercel) antes do Vite.
 
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,7 +18,20 @@ const manifest = JSON.parse(
 
 let ok = 0;
 for (const asset of manifest.assets) {
-  const b64 = await readFile(join(root, "assets-b64", `${asset.file}.b64`), "utf8");
+  // Arquivos grandes viajam em partes `${file}.b64.partNNN` (limite de
+  // tamanho por push); arquivos pequenos ficam num único `${file}.b64`.
+  const entries = await readdir(join(root, "assets-b64"));
+  const parts = entries
+    .filter((name) => name.startsWith(`${asset.file}.b64.part`))
+    .sort();
+  const b64 =
+    parts.length > 0
+      ? (
+          await Promise.all(
+            parts.map((name) => readFile(join(root, "assets-b64", name), "utf8")),
+          )
+        ).join("")
+      : await readFile(join(root, "assets-b64", `${asset.file}.b64`), "utf8");
   const bytes = Buffer.from(b64.trim(), "base64");
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   if (sha256 !== asset.sha256 || bytes.length !== asset.bytes) {
