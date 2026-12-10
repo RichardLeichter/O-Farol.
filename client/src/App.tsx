@@ -2036,6 +2036,18 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, gameProfileId]);
 
+  // Toda troca de tela principal começa no topo da página: sem isto, a
+  // posição de rolagem da tela anterior era preservada (ex.: o Codex abria
+  // no meio, na seção de conquistas). Quem rola de verdade é o contêiner
+  // fixo do shell ([data-generated-space-root], overflow: auto) — a janela
+  // em si não rola — então o scrollTo vai nele (janela como reserva).
+  // "auto" = salto instantâneo, sem animação de rolagem.
+  useEffect(() => {
+    const scroller = document.querySelector("[data-generated-space-root]");
+    scroller?.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [screen]);
+
   const switchProfile = useCallback(
     (profileId: number, showWelcome: boolean) => {
       setLocalActiveProfileId(profileId);

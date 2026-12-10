@@ -98,8 +98,8 @@
     },
     {
       "path": "client/src/App.tsx",
-      "bytes": 288422,
-      "sha256": "c7f36d4c496f5e45099ec5ba1444de99bd1d36e091c138534f5d4475b68d2e12",
+      "bytes": 289102,
+      "sha256": "7f8ff1ef082141f0aa51d19220d960e7994003129670ffd86ee4513006feff85",
       "type": "tsx",
       "scope": "client",
       "parts": 2
@@ -750,7 +750,7 @@
     "textFiles": 18,
     "assets": 63,
     "webpImages": 44,
-    "totalBytes": 36412577
+    "totalBytes": 36413257
   },
   "note": "Manifesto fiel do cliente: 'files' são os arquivos de texto/configuração servidos por exportClientFile (partes de até 200000 bytes UTF-8, 1-based); 'assets' são os arquivos binários de client/src/assets servidos por exportAssetPart (partes de até 262144 bytes binários em base64, 1-based). sha256 é o hash do arquivo completo; remontar as partes em ordem reproduz cada arquivo byte a byte. As fontes Cinzel e Crimson Pro vêm dos pacotes npm @fontsource listados em dependencies e importados no topo de client/src/App.tsx (ver fontImports). Os sons não têm arquivos: são sintetizados por WebAudio no próprio App.tsx (hook useSoundscape)."
 }
