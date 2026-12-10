@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="A Maré que Sussurra — visual novel de terror cósmico. Criado por r_leichter.">
+  <title>A Maré que Sussurra</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topbar">
+    <div class="brand" aria-label="A Maré que Sussurra">
+      <span class="brand-mark" aria-hidden="true">◉</span>
+      <span class="brand-name">A MARÉ QUE SUSSURRA</span>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="btn-font" aria-label="Alternar tamanho da fonte">A+</button>
+      <span class="version-tag">Fundação pública · Capítulo I</span>
+    </div>
+  </header>
+
+  <main id="conteudo" class="shell">
+    <!-- MENU PRINCIPAL -->
+    <section id="screen-menu" class="screen" aria-labelledby="menu-title">
+      <div class="hero">
+        <div class="hero-art" id="hero-art" aria-hidden="true"></div>
+        <p class="hero-kicker">Terror cósmico · Visual novel por escolhas</p>
+        <h1 id="menu-title">A Maré que Sussurra</h1>
+        <p class="hero-sub">O farol apagou de novo. A maré coleciona nomes incompletos.</p>
+        <p class="welcome" id="welcome" hidden></p>
+      </div>
+
+      <nav class="menu" aria-label="Menu principal">
+        <button type="button" class="btn btn-play" id="btn-play">JOGAR</button>
+        <button type="button" class="btn" id="btn-continue">Continuar</button>
+        <button type="button" class="btn" id="btn-profiles">Jogadores</button>
+        <button type="button" class="btn" id="btn-chapters">Capítulos</button>
+        <button type="button" class="btn" id="btn-album">Álbum de lugares</button>
+        <button type="button" class="btn" id="btn-how">Como jogar</button>
+      </nav>
+
+      <p class="menu-note" id="menu-note" role="status"></p>
+    </section>
+
+    <!-- JOGO -->
+    <section id="screen-game" class="screen" hidden aria-labelledby="scene-speaker">
+      <div class="hud" aria-label="Estado do jogador">
+        <div class="clock-box">
+          <svg class="clock" viewBox="0 0 100 100" role="img" aria-label="Relógio do jogo">
+            <circle cx="50" cy="50" r="46" class="clock-face"></circle>
+            <g class="clock-ticks" aria-hidden="true">
+              <line x1="50" y1="8" x2="50" y2="16"></line>
+              <line x1="92" y1="50" x2="84" y2="50"></line>
+              <line x1="50" y1="92" x2="50" y2="84"></line>
+              <line x1="8" y1="50" x2="16" y2="50"></line>
+            </g>
+            <line id="hand-hour" x1="50" y1="50" x2="50" y2="28" class="hand hand-hour"></line>
+            <line id="hand-minute" x1="50" y1="50" x2="50" y2="18" class="hand hand-minute"></line>
+            <circle cx="50" cy="50" r="3.5" class="clock-pin"></circle>
+          </svg>
+          <div class="clock-text">
+            <strong id="clock-digital">17:10</strong>
+            <span id="clock-day">Dia 1 · tarde</span>
+            <span id="clock-tide">Maré subindo</span>
+          </div>
+        </div>
+        <div class="hud-stats">
+          <div class="stat">
+            <span class="stat-label">Cansaço</span>
+            <div class="bar" role="progressbar" aria-label="Cansaço" aria-valuemin="0" aria-valuemax="100" id="tired-bar-wrap">
+              <div class="bar-fill" id="tired-bar"></div>
+            </div>
+            <span class="stat-value" id="tired-value">20</span>
+          </div>
+          <p class="hud-place" id="hud-place">Cais das Redes</p>
+          <p class="hud-items" id="hud-items"></p>
+        </div>
+      </div>
+
+      <div class="scene-art" id="scene-art" aria-hidden="true"></div>
+
+      <div class="hallucination" id="hallucination" hidden role="status"></div>
+      <div class="notice" id="notice" hidden role="status"></div>
+
+      <article class="dialogue" aria-live="polite">
+        <h2 id="scene-speaker">Narrador</h2>
+        <p id="scene-text"></p>
+        <ul class="clues" id="scene-clues" aria-label="Pistas encontradas"></ul>
+      </article>
+
+      <div class="choices" id="choices" role="group" aria-label="Escolhas"></div>
+
+      <div class="game-actions">
+        <button type="button" class="btn btn-small" id="btn-save">Salvar</button>
+        <button type="button" class="btn btn-small" id="btn-restart">Reiniciar capítulo</button>
+        <button type="button" class="btn btn-small" id="btn-menu">Menu</button>
+      </div>
+      <p class="save-note" id="save-note" role="status"></p>
+    </section>
+
+    <!-- PAINÉIS -->
+    <section id="screen-panel" class="screen" hidden aria-labelledby="panel-title">
+      <h2 id="panel-title" class="panel-title">Painel</h2>
+      <div id="panel-body" class="panel-body"></div>
+      <button type="button" class="btn" id="btn-panel-back">Voltar ao menu</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Criado por <strong>r_leichter</strong></span>
+    <span class="footer-sep" aria-hidden="true">·</span>
+    <span>Fundação da versão pública — playtest fechado</span>
+  </footer>
+
+  <script src="assets/js/story.js"></script>
+  <script src="assets/js/game.js"></script>
+</body>
+</html>
