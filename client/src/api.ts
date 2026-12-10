@@ -563,7 +563,7 @@ async function recordProgress(
 ): Promise<Actions["recordProgress"]["response"]> {
   const profileId = profileIdSchema.parse(args.profileId);
   const codex = z.array(z.string().max(60)).max(60).parse(args.codex);
-  const endings = z.array(z.string().max(60)).max(22).parse(args.endings);
+  const endings = z.array(z.string().max(60)).max(23).parse(args.endings);
   const achievements = z
     .array(z.string().max(60))
     .max(60)

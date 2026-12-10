@@ -57,24 +57,31 @@ import {
   CAP5_START_NODE,
   CAP6_ENDING_IDS,
   CAP6_START_NODE,
+  CAP7_ENDING_IDS,
+  CAP7_START_NODE,
   CHAPTERS,
   CLUES,
   CLUE_DETAILS,
   CODEX,
+  DIARY_PAGE_BY_HOST,
+  DIARY_PAGES,
   DREAM_NODES,
   FACTIONS,
   ITEMS,
   MADNESS_ENDING_ID,
   MEMORIES,
   NODES,
+  NPC_TALES,
   PLACES,
   placeForNode,
   RITUALS,
+  SECRET_PLACE_ID,
   SLEEP_EVENTS,
   START_NODE,
   TOTAL_ENDINGS,
   type Choice,
   type Effects,
+  type NpcTale,
   type Ritual,
   type StoryNode,
   type Faction,
@@ -127,7 +134,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "8.0.2";
+const GAME_VERSION = "9.0";
 
 const SCENES: Record<SceneKey, { src: string; alt: string }> = {
   hero: {
@@ -231,7 +238,7 @@ interface GameState {
   returnNodeId: string | null;
 }
 
-type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6;
+type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 const CHAPTER_ROMAN: Record<ChapterNumber, string> = {
   1: "I",
@@ -240,6 +247,7 @@ const CHAPTER_ROMAN: Record<ChapterNumber, string> = {
   4: "IV",
   5: "V",
   6: "VI",
+  7: "VII",
 };
 
 const CHAPTER_ENDING_IDS: Record<ChapterNumber, string[]> = {
@@ -249,6 +257,7 @@ const CHAPTER_ENDING_IDS: Record<ChapterNumber, string[]> = {
   4: CAP4_ENDING_IDS,
   5: CAP5_ENDING_IDS,
   6: CAP6_ENDING_IDS,
+  7: CAP7_ENDING_IDS,
 };
 
 const CHAPTER_START_NODES: Record<ChapterNumber, string> = {
@@ -258,12 +267,13 @@ const CHAPTER_START_NODES: Record<ChapterNumber, string> = {
   4: CAP4_START_NODE,
   5: CAP5_START_NODE,
   6: CAP6_START_NODE,
+  7: CAP7_START_NODE,
 };
 
 /** Capítulo ao qual um final pertence (null = final desconhecido). */
 function endingChapter(endingId: string | undefined): ChapterNumber | null {
   if (!endingId) return null;
-  for (const chapter of [1, 2, 3, 4, 5, 6] as ChapterNumber[]) {
+  for (const chapter of [1, 2, 3, 4, 5, 6, 7] as ChapterNumber[]) {
     if (CHAPTER_ENDING_IDS[chapter].includes(endingId)) return chapter;
   }
   return null;
@@ -273,7 +283,7 @@ function endingChapter(endingId: string | undefined): ChapterNumber | null {
 function chapterOfNodeId(nodeId: string): ChapterNumber {
   const ending = endingChapter(NODES[nodeId]?.ending?.id);
   if (ending) return ending;
-  const match = /^c([2-6])_/.exec(nodeId);
+  const match = /^c([2-7])_/.exec(nodeId);
   if (match) return Number(match[1]) as ChapterNumber;
   return 1;
 }
@@ -289,7 +299,7 @@ function unlockedChapterFor(
   endings: string[],
 ): ChapterNumber {
   let unlocked = 1;
-  for (const chapter of [1, 2, 3, 4, 5] as ChapterNumber[]) {
+  for (const chapter of [1, 2, 3, 4, 5, 6] as ChapterNumber[]) {
     // Sequencial de verdade: um final isolado de capítulo avançado (dado
     // inconsistente) não pula os capítulos anteriores.
     if (!CHAPTER_ENDING_IDS[chapter].some((id) => endings.includes(id))) break;
@@ -301,11 +311,11 @@ function unlockedChapterFor(
       unlocked = Math.max(unlocked, chapterOfNodeId(nodeId));
     }
     for (const flag of save.flags) {
-      const match = /^cap([2-6])_started$/.exec(flag);
+      const match = /^cap([2-7])_started$/.exec(flag);
       if (match) unlocked = Math.max(unlocked, Number(match[1]));
     }
   }
-  return Math.min(6, unlocked) as ChapterNumber;
+  return Math.min(7, unlocked) as ChapterNumber;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -351,6 +361,14 @@ const DIFFICULTY_INFO: Record<
       "Para quem quer sofrer com gosto: dívida e alucinações mais rápidas, recuperação menor, eventos de sono mais prováveis e café/rituais menos eficazes. Avisos continuam justos.",
   },
 };
+
+// Fallback defensivo: dificuldade desconhecida nunca derruba a tela.
+function diffParams(difficulty: Difficulty): DifficultyParams {
+  return DIFF_PARAMS[difficulty] ?? DIFF_PARAMS.mare;
+}
+function difficultyInfo(difficulty: Difficulty): { label: string; description: string } {
+  return DIFFICULTY_INFO[difficulty] ?? DIFFICULTY_INFO.mare;
+}
 
 interface DifficultyParams {
   sleepReqScale: number;
@@ -411,14 +429,6 @@ const DIFF_PARAMS: Record<Difficulty, DifficultyParams> = {
     lucidityDrain: 1.5,
   },
 };
-
-// Fallback defensivo: dificuldade desconhecida nunca derruba a tela.
-function diffParams(difficulty: Difficulty): DifficultyParams {
-  return DIFF_PARAMS[difficulty] ?? DIFF_PARAMS.mare;
-}
-function difficultyInfo(difficulty: Difficulty): { label: string; description: string } {
-  return DIFFICULTY_INFO[difficulty] ?? DIFFICULTY_INFO.mare;
-}
 
 // --- Retratos dos NPCs (nanquim, três expressões) --------------------------
 type Expression = "neutra" | "tensa" | "estranha";
@@ -495,6 +505,7 @@ type Screen =
   | "chapters"
   | "album"
   | "codex"
+  | "contos"
   | "finais"
   | "rotas"
   | "settings"
@@ -1225,7 +1236,7 @@ function currentObjective(game: GameState): string {
   if (node?.ending) {
     return node.ending.id === MADNESS_ENDING_ID
       ? "Você se perdeu na vigília. Reinicie o capítulo, carregue um save ou volte ao menu — os desbloqueios foram preservados."
-      : chapter >= 6
+      : chapter >= 7
         ? "A história de Porto Cinzento terminou. Veja a galeria de finais, o mapa de rotas ou comece um New Game+."
         : `Capítulo ${CHAPTER_ROMAN[chapter]} concluído. Continue para o Capítulo ${CHAPTER_ROMAN[(chapter + 1) as ChapterNumber]} quando estiver pronto.`;
   }
@@ -1238,6 +1249,7 @@ function currentObjective(game: GameState): string {
     4: "A maré alta não baixa: ancore, atravesse ou fique — mas decida antes que as correntes cedam.",
     5: "O mar parou. Reúna as âncoras da máquina e prepare-se para a última noite.",
     6: "É a última noite. Faça suas despedidas e suba para encarar o olho que não pisca.",
+    7: "A maré baixou. Visite quem segurou a vila com você e, quando estiver pronto, suba ao farol e feche o diário.",
   };
   const base = byChapter[chapter];
   return game.flags.includes("ng_plus")
@@ -1714,7 +1726,7 @@ export function App() {
   );
   const completedChapters = useMemo(
     () =>
-      ([1, 2, 3, 4, 5, 6] as ChapterNumber[]).filter((chapter) =>
+      ([1, 2, 3, 4, 5, 6, 7] as ChapterNumber[]).filter((chapter) =>
         CHAPTER_ENDING_IDS[chapter].some((id) => endingsSeen.includes(id)),
       ),
     [endingsSeen],
@@ -2110,8 +2122,27 @@ export function App() {
         ],
         flags: ["cap6_started", ...initialSleepFlags(600)],
       },
+      7: {
+        lucidity: 90, knowledge: 16, fatigue: 18, clockMinutes: 7 * 60 + 30,
+        clues: ["carta", "ruas_submersas", "indice_nomes", "mare_parada", "quatro_ancoras", "intervalo_333", "ceu_de_olhos"],
+        items: [
+          "lanterna", "amuleto", "sal_grosso", "vela", "chave_arquivo",
+          "chave_caverna", "chave_mecanismo", "engrenagem_sal",
+          "pagina_em_branco", "tinta_mare", "cera_ouvidos",
+        ],
+        flags: ["cap7_started", ...initialSleepFlags(90)],
+      },
     };
     let initial: GameState = { ...base, ...(presets[chapter] ?? {}) };
+    // v9.0: quem já recompôs o diário de Tobias (Codex do perfil) carrega a
+    // flag na partida nova — a Página XII pode ser cumprida no Capítulo VII.
+    if (
+      chapter === 7 &&
+      DIARY_PAGES.every((page) => codexUnlocked.includes(page.codexId)) &&
+      !initial.flags.includes("paginas_todas")
+    ) {
+      initial = { ...initial, flags: [...initial.flags, "paginas_todas"] };
+    }
     if (opts?.ngPlus || (activeProfile.ngPlus > 0 && chapter === 1)) {
       initial = {
         ...initial,
@@ -2164,6 +2195,7 @@ export function App() {
       4: 17 * 60 + 20,
       5: 6 * 60 + 10,
       6: 18 * 60 + 20,
+      7: 7 * 60 + 30,
     };
     const achievementByChapter: Record<number, string> = {
       2: "cidade-submersa",
@@ -2171,6 +2203,7 @@ export function App() {
       4: "mare-alta",
       5: "mare-parada",
       6: "olho-nao-pisca",
+      7: "mare-baixa",
     };
     let next: GameState = {
       ...from,
@@ -2178,7 +2211,7 @@ export function App() {
       locationLabel: startNode.location,
       day: from.day + 1,
       clockMinutes: clockByChapter[chapter] ?? 17 * 60 + 20,
-      fatigue: chapter === 2 ? 30 : 28,
+      fatigue: chapter === 2 ? 30 : chapter === 7 ? 18 : 28,
       lucidity: clamp(from.lucidity + 20, 0, 100),
       sleepDebt: Math.floor(from.sleepDebt / 2),
       flags: [
@@ -2190,7 +2223,15 @@ export function App() {
           ...(endingId ? [`cap${chapter - 1}_${endingId}`] : []),
           `cap${chapter}_started`,
           ...initialSleepFlags(
-            chapter === 5 ? 120 : chapter === 6 ? 600 : chapter === 2 ? 540 : 510,
+            chapter === 5
+              ? 120
+              : chapter === 6
+                ? 600
+                : chapter === 7
+                  ? 90
+                  : chapter === 2
+                    ? 540
+                    : 510,
           ),
         ]),
       ],
@@ -2198,6 +2239,14 @@ export function App() {
       returnNodeId: null,
     };
     next = applyEffects(next, startNode.onEnter);
+    // v9.0: diário recomposto em partidas anteriores vale no epílogo.
+    if (
+      chapter === 7 &&
+      DIARY_PAGES.every((page) => codexUnlocked.includes(page.codexId)) &&
+      !next.flags.includes("paginas_todas")
+    ) {
+      next = { ...next, flags: [...next.flags, "paginas_todas"] };
+    }
     autosaveRef.current = "";
     setGame(next);
     setGameProfileId(activeProfile.id);
@@ -2732,6 +2781,7 @@ export function App() {
             4: "final-cap4",
             5: "final-cap5",
             6: "final-cap6",
+            7: "final-cap7",
           };
           const allOfChapter: Record<number, string> = {
             1: "todos-finais",
@@ -2740,6 +2790,7 @@ export function App() {
             4: "todos-finais-cap4",
             5: "todos-finais-cap5",
             6: "todos-finais-cap6",
+            7: "final-cap7",
           };
           achievementIds.push(firstOfChapter[chapter] ?? "");
           if (CHAPTER_ENDING_IDS[chapter].every((id) => seen.has(id))) {
@@ -2748,7 +2799,7 @@ export function App() {
           const alreadyCompleted = CHAPTER_ENDING_IDS[chapter].some((id) =>
             endingsSeen.includes(id),
           );
-          if (chapter < 6 && !alreadyCompleted) {
+          if (chapter < 7 && !alreadyCompleted) {
             notes.push(
               `Capítulo ${CHAPTER_ROMAN[(chapter + 1) as ChapterNumber]} desbloqueado neste perfil`,
             );
@@ -2765,6 +2816,26 @@ export function App() {
         notes.push(`Álbum: ${place.name}`);
         if (visitedPlaces.size + 1 >= 8) achievementIds.push("album-lugares");
       }
+
+      // v9.0: diário de Tobias recomposto (as 12 páginas no Codex do
+      // perfil) — libera a flag do epílogo, a conquista e o lugar secreto
+      // do álbum, como a Página XII pede.
+      let secretPlaceEntry: string | null = null;
+      const allPagesFound = DIARY_PAGES.every(
+        (page) =>
+          codexUnlocked.includes(page.codexId) || codexIds.includes(page.codexId),
+      );
+      if (allPagesFound && !next.flags.includes("paginas_todas")) {
+        next = { ...next, flags: [...next.flags, "paginas_todas"] };
+      }
+      if (allPagesFound && !visitedPlaces.has(SECRET_PLACE_ID)) {
+        achievementIds.push("paginas-de-tobias");
+        secretPlaceEntry = `${SECRET_PLACE_ID}|Dia ${next.day} • ${formatClock(next.clockMinutes)}`;
+        notes.push(
+          "Diário de Tobias recomposto: as 12 páginas! Álbum secreto: O Quarto de Tobias, no Farol",
+        );
+        if (visitedPlaces.size + 1 >= 8) achievementIds.push("album-lugares");
+      }
       if (!slept && actionMinutes > 0) {
         notes.push(
           `Ação: ${formatDuration(actionMinutes)}${actionNote ? ` (${actionNote})` : ""} • Relógio: Dia ${next.day}, ${formatClock(next.clockMinutes)} (${periodLabel(next.clockMinutes)}) • acordado há ${formatAwake(sleepState(next).awakeMinutes)}`,
@@ -2776,7 +2847,10 @@ export function App() {
           codexIds,
           destination.ending ? [destination.ending.id] : [],
           achievementIds,
-          placeEntry ? [placeEntry] : [],
+          [
+            ...(placeEntry ? [placeEntry] : []),
+            ...(secretPlaceEntry ? [secretPlaceEntry] : []),
+          ],
           [from.nodeId],
           [destinationId],
         ) ?? [];
@@ -3024,6 +3098,7 @@ export function App() {
           onChapters={() => setScreen("chapters")}
           onAlbum={() => setScreen("album")}
           onCodex={() => setScreen("codex")}
+          onContos={() => setScreen("contos")}
           onFinais={() => setScreen("finais")}
           onRotas={() => setScreen("rotas")}
           onNewGamePlus={
@@ -3063,7 +3138,7 @@ export function App() {
             const chapter = autosave
               ? endingChapter(NODES[autosave.nodeId]?.ending?.id)
               : null;
-            return chapter && chapter < 6
+            return chapter && chapter < 7
               ? ((chapter + 1) as ChapterNumber)
               : null;
           })()}
@@ -3086,6 +3161,28 @@ export function App() {
 
       {effectiveScreen === "codex" && (
         <CodexScreen unlocked={codexUnlocked} achievements={achievementsUnlocked} />
+      )}
+
+      {effectiveScreen === "contos" && (
+        <TalesScreen
+          visitedNodes={visitedNodes}
+          codexUnlocked={codexUnlocked}
+          profileName={activeProfile?.displayName ?? null}
+          onTaleRead={(tale) => {
+            const isNew = !codexUnlocked.includes(tale.codexId);
+            recordUnlocks([tale.codexId], [], [], [], [], []);
+            const allRead = NPC_TALES.every(
+              (t) =>
+                t.id === tale.id || codexUnlocked.includes(t.codexId),
+            );
+            if (allRead) {
+              recordUnlocks([], [], ["contos-da-vila"], [], [], []);
+            }
+            if (isNew) {
+              showToast(`Conto registrado no Codex: ${tale.title}`);
+            }
+          }}
+        />
       )}
 
       {effectiveScreen === "finais" && (
@@ -3229,7 +3326,9 @@ export function App() {
           onClose={() => setOverlay(null)}
         >
           <p className="font-story text-[17px] leading-relaxed text-[#d8cfb8]">
-            {pendingChapter === 6
+            {pendingChapter === 7
+              ? "A última noite passou, a maré baixou de verdade e Porto Cinzento acorda para o dia seguinte — que vai depender do seu final e do que a vila lembra de você. Como a maré baixa deve guardar o seu nome, "
+              : pendingChapter === 6
               ? "A última noite caiu sobre Porto Cinzento e o céu inteiro pisca — menos uma estrela. Como a atenção deve guardar o seu nome, "
               : pendingChapter === 5
                 ? "O mar parou como vidro, os relógios voltaram às 3h33 e a vila inteira se revelou uma só máquina. Como o mar parado deve sussurrar o seu nome, "
@@ -4099,6 +4198,41 @@ function DiaryModal({
         </p>
       </div>
 
+      <h3 className="font-display mt-6 flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-[#c8aa6e]">
+        <ScrollText className="h-4 w-4" aria-hidden /> PÁGINAS DO DIÁRIO DE
+        TOBIAS
+      </h3>
+      {(() => {
+        const foundHere = DIARY_PAGES.filter((page) =>
+          game.items.includes(page.itemId),
+        );
+        return (
+          <>
+            <p className="font-story mt-2 text-[15px] italic leading-relaxed text-[#a09b8c]">
+              Tobias espalhou o diário pela vila: 12 páginas escondidas nos
+              capítulos I a VI. Vasculhar lugares com calma pode revelar uma —
+              cada página vira registro permanente no Codex deste perfil, e as
+              12 juntas abrem um lugar secreto no álbum. Nesta partida:{" "}
+              {foundHere.length} de {DIARY_PAGES.length} páginas com você.
+            </p>
+            {foundHere.length > 0 && (
+              <ul className="mt-2 space-y-1.5">
+                {foundHere.map((page) => (
+                  <li
+                    key={page.nodeId}
+                    className="border border-[#463714] bg-[#0e1a2e] px-3.5 py-2"
+                  >
+                    <p className="font-story text-[15px] text-[#d8cfb8]">
+                      {page.title}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        );
+      })()}
+
       <h3 className="font-display mt-6 text-xs font-bold tracking-[0.25em] text-[#c8aa6e]">
         REPUTAÇÃO EM PORTO CINZENTO
       </h3>
@@ -4316,6 +4450,7 @@ function MenuScreen({
   onChapters,
   onAlbum,
   onCodex,
+  onContos,
   onFinais,
   onRotas,
   onNewGamePlus,
@@ -4339,6 +4474,7 @@ function MenuScreen({
   onChapters: () => void;
   onAlbum: () => void;
   onCodex: () => void;
+  onContos: () => void;
   onFinais: () => void;
   onRotas: () => void;
   onNewGamePlus: (() => void) | null;
@@ -4360,7 +4496,7 @@ function MenuScreen({
         <div className="absolute inset-x-0 bottom-0">
           <div className="mx-auto max-w-6xl px-4 pb-5">
             <p className="font-display max-w-full break-words text-[10px] font-bold leading-relaxed tracking-[0.22em] text-[#0ac8b9] sm:text-[11px] sm:tracking-[0.4em]">
-              CAPÍTULOS I A VI • VISUAL NOVEL DE TERROR CÓSMICO
+              CAPÍTULOS I A VII • VISUAL NOVEL DE TERROR CÓSMICO
             </p>
             <h1 className="font-display mt-2 max-w-2xl text-[clamp(2.3rem,9vw,4rem)] font-black leading-[1.05] tracking-wide text-[#f0e6d2] drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
               A MARÉ QUE
@@ -4447,7 +4583,7 @@ function MenuScreen({
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-            <MenuButton icon={MapIcon} label="Capítulos" sub="Seis capítulos, em ordem" onClick={onChapters} />
+            <MenuButton icon={MapIcon} label="Capítulos" sub="Sete capítulos, em ordem" onClick={onChapters} />
             <MenuButton
               icon={Images}
               label="Álbum"
@@ -4459,6 +4595,12 @@ function MenuScreen({
               label="Codex"
               sub={`${codexCount} de ${CODEX.length} registros`}
               onClick={onCodex}
+            />
+            <MenuButton
+              icon={ScrollText}
+              label="Contos da Vila"
+              sub="Histórias curtas dos moradores"
+              onClick={onContos}
             />
             <MenuButton
               icon={Users}
@@ -4507,8 +4649,8 @@ function MenuScreen({
               <p>
                 <strong className="text-[#f0e6d2]">Rituais e memória.</strong>{" "}
                 Use itens do inventário em rituais pelo diário — e cuidado: a
-                vila lembra de cada favor e de cada mentira. Vinte e um
-                finais de capítulo nos Capítulos I a VI — cada capítulo
+                vila lembra de cada favor e de cada mentira. Vinte e dois
+                finais de capítulo nos Capítulos I a VII — cada capítulo
                 libera o seguinte ao ser concluído — mais o final especial
                 de loucura, e um álbum de lugares visitados.
               </p>
@@ -4527,19 +4669,20 @@ function MenuScreen({
                   VERSÃO {GAME_VERSION} • VERSÃO OFICIAL
                 </p>
                 <h3 className="font-display mt-1 text-base font-bold text-[#f0e6d2]">
-                  A versão final de A Maré que Sussurra
+                  Capítulo VII, o diário de Tobias e os Contos da Vila
                 </h3>
                 <p className="font-story mt-1 text-[15px] leading-relaxed text-[#a09b8c]">
-                  A 8.0.1 é a varredura de bugs: apagar o último perfil não
-                  prende mais ninguém no menu de criação, saves longos não
-                  falham em silêncio e nenhum menu fica sem saída. Da 8.0:
-                  histórico de diálogos, pular só texto já lido, modo
-                  automático, saves manuais nomeados, resumo
-                  “anteriormente…”, objetivo no diário, três dificuldades
-                  (História, Maré e Abismo), acessibilidade, paisagem sonora
-                  com sussurros, retratos em nanquim dos moradores, galeria
-                  de finais, mapa de rotas, epílogos e New Game+. Perfis e
-                  saves preservados.
+                  A 9.0 é conteúdo novo, sem tocar no que já existia: o
+                  Capítulo VII “A Maré Baixa”, epílogo que reage ao seu final
+                  do Capítulo VI e a tudo que a vila lembra de você; as 12
+                  páginas do diário de Tobias escondidas pelos capítulos I a
+                  VI — cada uma vira registro no Codex, e as 12 juntas abrem
+                  um lugar secreto no álbum; e os Contos da Vila, histórias
+                  curtas de Silas, Odete, Inês, Marta, Anselmo e Lívia. Da
+                  8.0/8.0.1 ficam o histórico de diálogos, os saves nomeados,
+                  as três dificuldades, a paisagem sonora, a galeria de
+                  finais, o mapa de rotas e o New Game+. Perfis e saves
+                  preservados.
                 </p>
               </article>
               <article className="border-l-2 border-[#463714] pl-3">
@@ -4953,7 +5096,7 @@ function ChaptersScreen({
         capítulo só é liberado para{" "}
         {profileName ? <strong className="text-[#d8cfb8]">{profileName}</strong> : "este jogador"}{" "}
         depois de concluir o anterior, para não estragar a experiência. Você
-        descobriu {endingsCount} de {TOTAL_ENDINGS} finais (21 de capítulo
+        descobriu {endingsCount} de {TOTAL_ENDINGS} finais (22 de capítulo
         + o especial de loucura, que não desbloqueia capítulo). Cada capítulo
         continua a partir de qualquer final do anterior, mantendo itens,
         pistas, reputação — e tudo que a vila lembra de você.
@@ -5325,6 +5468,221 @@ function CodexScreen({
 }
 
 
+/**
+ * v9.0 — Contos da Vila: histórias curtas dos seis moradores, com os
+ * retratos em nanquim. Um conto libera quando o perfil já encontrou aquele
+ * morador em alguma partida (cena visitada com a voz dele); ler até o fim
+ * registra o conto no Codex do perfil.
+ */
+function TalesScreen({
+  visitedNodes,
+  codexUnlocked,
+  profileName,
+  onTaleRead,
+}: {
+  visitedNodes: string[];
+  codexUnlocked: string[];
+  profileName: string | null;
+  onTaleRead: (tale: NpcTale) => void;
+}) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const metNpc = (tale: NpcTale) =>
+    visitedNodes.some((nodeId) => {
+      const speaker = NODES[nodeId]?.speaker;
+      return speaker ? speaker.includes(tale.npc) : false;
+    });
+  const selected = NPC_TALES.find((tale) => tale.id === selectedId) ?? null;
+  const readCount = NPC_TALES.filter((tale) =>
+    codexUnlocked.includes(tale.codexId),
+  ).length;
+
+  if (selected && metNpc(selected)) {
+    const portrait = PORTRAITS[selected.npc];
+    const isLast = page >= selected.paragraphs.length - 1;
+    return (
+      <main className="mx-auto max-w-3xl px-4 pb-12 pt-6">
+        <button
+          type="button"
+          onClick={() => {
+            setSelectedId(null);
+            setPage(0);
+          }}
+          className="btn-gold font-display px-4 py-2.5 text-xs font-bold tracking-[0.18em]"
+        >
+          ← VOLTAR AOS CONTOS
+        </button>
+        <article className="gold-frame mt-5 bg-[#0a1428] p-5 sm:p-7">
+          <div className="flex items-start gap-4">
+            {portrait && (
+              <img
+                src={portrait.neutra}
+                alt={portrait.alt}
+                className="h-28 w-[84px] shrink-0 border border-[#785a28] object-cover sm:h-36 sm:w-[108px]"
+              />
+            )}
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold tracking-[0.25em] text-[#0ac8b9]">
+                CONTO DA VILA
+              </p>
+              <h1 className="font-display mt-1 text-2xl font-black leading-tight sm:text-3xl">
+                {selected.title}
+              </h1>
+              <p className="font-story mt-1 text-[16px] italic text-[#a09b8c]">
+                {selected.npcName} — página {page + 1} de{" "}
+                {selected.paragraphs.length}
+              </p>
+            </div>
+          </div>
+          <p className="font-story mt-6 min-h-[120px] text-lg leading-relaxed text-[#f0e6d2]">
+            {selected.paragraphs[page]}
+          </p>
+          <div className="mt-6 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={page === 0}
+              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              className="btn-gold font-display px-4 py-2.5 text-xs font-bold tracking-[0.18em] disabled:opacity-40"
+            >
+              ← ANTERIOR
+            </button>
+            <span className="flex gap-1.5" aria-hidden>
+              {selected.paragraphs.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 w-4 ${i <= page ? "bg-[#c8aa6e]" : "bg-[#463714]"}`}
+                />
+              ))}
+            </span>
+            {isLast ? (
+              <button
+                type="button"
+                onClick={() => {
+                  onTaleRead(selected);
+                  setSelectedId(null);
+                  setPage(0);
+                }}
+                className="btn-play font-display px-5 py-2.5 text-xs font-black tracking-[0.18em]"
+              >
+                FECHAR O CONTO
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  setPage((p) =>
+                    Math.min(selected.paragraphs.length - 1, p + 1),
+                  )
+                }
+                className="btn-gold font-display px-4 py-2.5 text-xs font-bold tracking-[0.18em]"
+              >
+                CONTINUAR →
+              </button>
+            )}
+          </div>
+        </article>
+      </main>
+    );
+  }
+
+  return (
+    <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
+      <h1 className="font-display flex items-center gap-3 text-3xl font-black tracking-wide">
+        <ScrollText className="h-8 w-8 text-[#c8aa6e]" aria-hidden /> CONTOS DA
+        VILA
+      </h1>
+      <p className="font-story mt-2 max-w-2xl text-lg leading-relaxed text-[#a09b8c]">
+        Histórias curtas dos moradores de Porto Cinzento
+        {profileName ? `, guardadas por ${profileName}` : ""}. Cada conto
+        libera quando você encontra aquele morador em alguma partida — e ler
+        até o fim registra o conto no Codex. {readCount} de {NPC_TALES.length}{" "}
+        contos lidos.
+      </p>
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {NPC_TALES.map((tale) => {
+          const unlocked = metNpc(tale);
+          const read = codexUnlocked.includes(tale.codexId);
+          const portrait = PORTRAITS[tale.npc];
+          if (!unlocked) {
+            return (
+              <article
+                key={tale.id}
+                aria-label={`Conto de ${tale.npcName} bloqueado. ${tale.unlockHint}`}
+                className="gold-frame flex flex-col overflow-hidden bg-[#0a1428] opacity-90"
+              >
+                <div className="relative flex h-40 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,#16263f_0%,#050d1a_75%)]">
+                  {portrait && (
+                    <img
+                      src={portrait.neutra}
+                      alt=""
+                      aria-hidden
+                      className="absolute inset-0 h-full w-full object-cover object-top opacity-25 blur-[2px] grayscale"
+                    />
+                  )}
+                  <Lock className="relative h-10 w-10 text-[#785a28]" aria-hidden />
+                  <span className="font-display absolute right-3 top-3 flex items-center gap-1.5 border border-[#463714] bg-[#091428]/90 px-2.5 py-1 text-[10px] font-bold tracking-[0.2em] text-[#a09b8c]">
+                    <Lock className="h-3.5 w-3.5" aria-hidden /> BLOQUEADO
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h2 className="font-display text-lg font-black leading-tight text-[#a09b8c]">
+                    {tale.npcName}
+                  </h2>
+                  <p className="font-story mt-2 flex-1 text-[16px] leading-relaxed text-[#a09b8c]">
+                    {tale.unlockHint}
+                  </p>
+                </div>
+              </article>
+            );
+          }
+          return (
+            <article
+              key={tale.id}
+              className="gold-frame flex flex-col overflow-hidden bg-[#0a1428]"
+            >
+              <div className="relative">
+                {portrait && (
+                  <img
+                    src={portrait.neutra}
+                    alt={portrait.alt}
+                    className="h-40 w-full object-cover object-top"
+                  />
+                )}
+                {read && (
+                  <span className="absolute right-3 top-3 flex items-center gap-1.5 border border-[#0ac8b9] bg-[#091428]/90 px-2.5 py-1 text-[10px] font-bold tracking-[0.2em] text-[#0ac8b9]">
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden /> NO CODEX
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <h2 className="font-display text-lg font-black leading-tight">
+                  {tale.title}
+                </h2>
+                <p className="font-story mt-2 flex-1 text-[16px] leading-relaxed text-[#a09b8c]">
+                  {tale.npcName} — uma história de antes de você chegar a
+                  Porto Cinzento.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedId(tale.id);
+                    setPage(0);
+                  }}
+                  aria-label={`Ler o conto ${tale.title}, de ${tale.npcName}`}
+                  className="btn-gold font-display mt-4 flex min-h-12 w-full items-center justify-center gap-2 px-4 text-sm font-bold tracking-[0.22em]"
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden />
+                  {read ? "LER DE NOVO" : "LER O CONTO"}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </main>
+  );
+}
+
 function EndingsGalleryScreen({
   endings,
   endingsMeta,
@@ -5343,6 +5701,7 @@ function EndingsGalleryScreen({
     { chapter: 4, label: "Capítulo IV" },
     { chapter: 5, label: "Capítulo V" },
     { chapter: 6, label: "Capítulo VI" },
+    { chapter: 7, label: "Capítulo VII" },
     { chapter: null, label: "Final especial" },
   ];
   return (
@@ -5444,7 +5803,7 @@ function RouteMapScreen({
         Cinzento, capítulo a capítulo. Cenas não visitadas aparecem só como
         sombra — sem nome, sem spoiler.
       </p>
-      {([1, 2, 3, 4, 5, 6] as ChapterNumber[]).map((chapter) => {
+      {([1, 2, 3, 4, 5, 6, 7] as ChapterNumber[]).map((chapter) => {
         const chapterNodes = Object.values(NODES).filter(
           (node) =>
             chapterOfNodeId(node.id) === chapter && !INTERLUDE_NODES.has(node.id),
@@ -5923,9 +6282,9 @@ function CreditsScreen() {
           <div>
             <h2 className="font-display text-xl font-black">A MARÉ QUE SUSSURRA</h2>
             <p className="font-story mt-1 text-[16px] italic text-[#a09b8c]">
-              Crônicas do Abismo — seis capítulos, do Farol de Pedra Negra
-              ao arco final, liberados em ordem para cada jogador. Versão{" "}
-              {GAME_VERSION}, a versão final e oficial.
+              Crônicas do Abismo — sete capítulos, do Farol de Pedra Negra
+              ao epílogo da maré baixa, liberados em ordem para cada
+              jogador. Versão {GAME_VERSION}, a versão oficial.
             </p>
             <p className="mt-3 border border-[#c8aa6e]/50 bg-[#0e1a2e] px-4 py-3 text-center">
               <span className="block text-[10px] tracking-[0.35em] text-[#a09b8c]">
@@ -5943,7 +6302,7 @@ function CreditsScreen() {
                 Narrativa original de terror cósmico, escrita para este jogo no
                 espírito de H. P. Lovecraft — com tempo por ação, relógio,
                 sono, alucinações, rituais, memória dos NPCs, reputação,
-                álbum de lugares, vinte e um finais de capítulo e o final
+                álbum de lugares, vinte e dois finais de capítulo e o final
                 especial de loucura aos cinco dias acordado.
               </dd>
             </div>
@@ -5967,10 +6326,11 @@ function CreditsScreen() {
             <div>
               <dt className="font-display text-xs font-bold tracking-[0.25em] text-[#c8aa6e]">O ARCO FINAL</dt>
               <dd className="font-story mt-1 text-[#d8cfb8]">
-                Os Capítulos V e VI, os mais longos do jogo, fecham a
-                história. Perfis, saves, Codex, conquistas e álbum são
-                mantidos — e cada capítulo libera o seguinte ao ser
-                concluído.
+                Os Capítulos V e VI, os mais longos do jogo, fecham o arco —
+                e o Capítulo VII, “A Maré Baixa”, é o epílogo: o dia seguinte
+                à última noite, conforme o seu final e a memória da vila.
+                Perfis, saves, Codex, conquistas e álbum são mantidos — e
+                cada capítulo libera o seguinte ao ser concluído.
               </dd>
             </div>
           </dl>
@@ -6150,11 +6510,27 @@ function GameScreen({
         : "text-[20px] leading-relaxed";
 
   const level = hallucinationLevel(game, difficulty);
-  const choices = nodeChoices;
+  // v9.0: páginas do diário de Tobias — interação opcional NOVA oferecida
+  // nas cenas hospedeiras, sem alterar o texto nem as escolhas originais:
+  // some desta partida quando a página é guardada (flag da página).
+  const diaryPage = DIARY_PAGE_BY_HOST[node.id];
+  const choices =
+    diaryPage && !node.ending && !game.flags.includes(diaryPage.itemId)
+      ? [
+          ...nodeChoices,
+          {
+            label: "Vasculhar este lugar com calma",
+            hint: `Páginas soltas de um diário antigo podem estar escondidas por aqui… (${diaryPage.title})`,
+            minutes: 15,
+            next: diaryPage.nodeId,
+          } as Choice,
+        ]
+      : nodeChoices;
   const showFalseChoice =
     level >= 3 &&
     !node.ending &&
     !INTERLUDE_NODES.has(node.id) &&
+    !DIARY_PAGES.some((page) => page.nodeId === node.id) &&
     !game.flags.includes(`voz_${node.id}`);
 
   const tapGuard = () => {
@@ -6534,7 +6910,7 @@ function GameScreen({
               {(() => {
                 const chapter = endingChapter(node.ending.id);
                 if (!chapter) return null;
-                if (chapter >= 6) {
+                if (chapter >= 7) {
                   return (
                     <p className="font-display mt-3 border border-[#c8aa6e]/60 bg-[#0e1a2e] px-3 py-2 text-xs font-bold tracking-[0.22em] text-[#c8aa6e]">
                       FIM DA HISTÓRIA DE PORTO CINZENTO
@@ -6567,7 +6943,9 @@ function GameScreen({
               })()}
               {(() => {
                 const chapter = endingChapter(node.ending.id);
-                if (!chapter || chapter < 5) return null;
+                // O Capítulo VII já é o epílogo jogável: sem repetir os
+                // epílogos resumidos no painel do próprio final dele.
+                if (!chapter || chapter < 5 || chapter > 6) return null;
                 return (
                   <div className="mt-4 border-t border-[#463714] pt-4 text-left">
                     <h3 className="font-display text-center text-xs font-black tracking-[0.25em] text-[#c8aa6e]">
@@ -6744,7 +7122,7 @@ function GameScreen({
                           return "FIM ESPECIAL — SEM DESBLOQUEIO";
                         const chapter = endingChapter(node.ending.id);
                         return chapter
-                          ? chapter >= 6
+                          ? chapter >= 7
                             ? "FIM DA HISTÓRIA"
                             : `FIM DO CAPÍTULO ${CHAPTER_ROMAN[chapter]}`
                           : "FIM DO CAPÍTULO";
