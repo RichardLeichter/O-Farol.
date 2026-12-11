@@ -1,4 +1,9 @@
-@import "tailwindcss";
+/* Fontes de classes explícitas: o scan automático lia binários (placas
+   WebP e o dist-cvm com assets inline) e sequências de bytes viravam
+   "candidatos" que quebravam o CSS gerado. As classes vivem no App. */
+@import "tailwindcss" source(none);
+@source "./App.tsx";
+@source "../index.html";
 @import "tailwindcss-safe-area";
 
 @theme {
@@ -275,16 +280,80 @@ input:focus-visible,
   line-height: 1.75;
 }
 
-/* Alturas de tela com fallback: navegadores/WebViews antigos sem dvh
-   usam vh; os modernos usam dvh (acompanha a barra de endereço). */
+/* v9.8 — tema de leitura "Papel sépia": painel de leitura e botões de
+   escolha em papel envelhecido com texto em tinta escura (contraste alto:
+   tinta #2a2013 sobre papel #e8dcc0) e acentos em dourado profundo/teal
+   escuro. Vale no modo normal e no Imersivo; o resto da interface fica
+   como está. */
+.reading-sepia-panel {
+  background:
+    radial-gradient(ellipse at 30% 15%, rgba(120, 90, 40, 0.16), transparent 55%),
+    radial-gradient(ellipse at 80% 90%, rgba(90, 64, 28, 0.2), transparent 50%),
+    linear-gradient(165deg, #efe3c6, #e2d2ac 60%, #d9c9a3) !important;
+  color: #2a2013;
+}
+.reading-sepia-panel .sepia-ink {
+  color: #2a2013 !important;
+}
+.reading-sepia-panel .sepia-dim {
+  color: #5d4c2c !important;
+}
+.reading-sepia-panel .sepia-accent {
+  color: #0b5a52 !important;
+}
+.reading-sepia-panel .sepia-chip {
+  border-color: #8a6d2f !important;
+  background: #f4ead0 !important;
+  color: #5d4310 !important;
+}
+.reading-sepia-choice {
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(120, 90, 40, 0.14), transparent 55%),
+    linear-gradient(165deg, #efe3c6, #ddcba4) !important;
+  border-color: #8a6d2f !important;
+  color: #2a2013 !important;
+}
+.reading-sepia-choice:hover:not(:disabled),
+.reading-sepia-choice:active:not(:disabled) {
+  border-color: #5d4310 !important;
+  background:
+    radial-gradient(ellipse at 25% 20%, rgba(120, 90, 40, 0.2), transparent 55%),
+    linear-gradient(165deg, #f4ead0, #e6d6ae) !important;
+  box-shadow: 0 0 18px rgba(122, 90, 40, 0.35);
+}
+.reading-sepia-choice .sepia-dim {
+  color: #5d4c2c !important;
+}
+.reading-sepia-choice .sepia-badge {
+  border-color: #b39b5e !important;
+  background: rgba(244, 234, 208, 0.9) !important;
+  color: #0b5a52 !important;
+}
+
+/* v9.7 — placeholder em textura de papel de mapa de tesouro enquanto a
+   placa em nanquim carrega (e como fallback se uma imagem falhar). */
+.ink-paper {
+  background-color: #d9c9a3;
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(120, 90, 40, 0.25), transparent 55%),
+    radial-gradient(ellipse at 75% 80%, rgba(90, 64, 28, 0.3), transparent 50%),
+    repeating-linear-gradient(0deg, rgba(70, 50, 20, 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #e8dcc0, #cbb98f);
+}
+
+/* Alturas de tela com fallback (robustez da versão pública): navegadores
+   e WebViews antigos sem dvh usam vh; os modernos usam dvh (acompanha a
+   barra de endereço). Substituem as classes h-dvh/min-h-dvh/max-h-[Ndvh]
+   do App.tsx sem mudar o visual. */
 .screen-h { height: 100vh; height: 100dvh; }
 .min-screen-h { min-height: 100vh; min-height: 100dvh; }
 .h-62s { height: 62vh; height: 62dvh; }
 .max-h-92s { max-height: 92vh; max-height: 92dvh; }
 .max-h-88s { max-height: 88vh; max-height: 88dvh; }
 .max-h-74s { max-height: 74vh; max-height: 74dvh; }
-.max-h-34s { max-height: 34vh; max-height: 34dvh; }
 .max-h-64s { max-height: 64vh; max-height: 64dvh; }
 .max-h-55s { max-height: 55vh; max-height: 55dvh; }
+.max-h-52s { max-height: 52vh; max-height: 52dvh; }
+.max-h-34s { max-height: 34vh; max-height: 34dvh; }
 .max-h-24s { max-height: 24vh; max-height: 24dvh; }
 @media (min-width: 768px) { .md-h-58s { height: 58vh; height: 58dvh; } }

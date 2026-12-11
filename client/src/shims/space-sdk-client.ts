@@ -19,3 +19,15 @@ export function setFailureNoticeText(getText: () => string): void {
 export function getFailureNoticeText(): string | null {
   return failureNoticeText ? failureNoticeText() : null;
 }
+
+// No Muse, o SDK converte bytes para base64 (usado pelo código de
+// transferência do perfil portátil). Aqui é o mesmo btoa em blocos, sem
+// depender de APIs de servidor.
+export function bytesToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const CHUNK = 0x8000;
+  for (let i = 0; i < bytes.length; i += CHUNK) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + CHUNK));
+  }
+  return btoa(binary);
+}

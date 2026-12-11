@@ -1,6 +1,8 @@
 // Teste de fumaça do adaptador localStorage (client/src/api.ts compilado).
 // Uso: node tests/adapter-smoke.mjs <caminho-do-api.js-compilado>
 
+import { createHash } from "node:crypto";
+
 const store = new Map();
 globalThis.localStorage = {
   getItem: (k) => (store.has(k) ? store.get(k) : null),
@@ -20,6 +22,17 @@ const initial = await api.getState({});
 check("getState inicial sem perfis", initial.profiles.length === 0 && initial.activeProfileId === null);
 check("settings default textSpeed normal", initial.settings.textSpeed === "normal");
 check("settings default immersiveScenes false (v9.1)", initial.settings.immersiveScenes === false);
+check(
+  "v10.0: defaults das settings 9.2–9.8",
+  initial.settings.envTracks === true &&
+    initial.settings.sleepRecovery === false &&
+    initial.settings.tapAdvance === true &&
+    initial.settings.newsSeenVersion === "" &&
+    initial.settings.confirmDangerousSleep === true &&
+    initial.settings.lineHeight === "normal" &&
+    initial.settings.immersiveWidth === "normal" &&
+    initial.settings.readingTheme === "noite",
+);
 
 const created = await api.createProfile({ displayName: "  Elias  ", difficulty: "abismo" });
 check("createProfile retorna id 1", created.ok === true && created.profileId === 1);
@@ -53,6 +66,16 @@ const saved = await api.saveGame({ profileId: 1, slot: 0, state, label: "ignorad
 check("saveGame slot 0", saved.ok === true && saved.slot === 0);
 await api.saveGame({ profileId: 1, slot: 2, state, label: "  antes do farol  " });
 
+// v10.0: tetos de flags (800) e history (2000) do saveState.
+const bigState = {
+  ...state,
+  flags: Array.from({ length: 500 }, (_, i) => `flag-${i}`),
+  history: Array.from({ length: 1200 }, (_, i) => `no-${i}`),
+};
+const bigSaved = await api.saveGame({ profileId: 1, slot: 3, state: bigState });
+check("v10.0: save com 500 flags e 1200 de histórico é aceito", bigSaved.ok === true);
+await api.deleteSave({ profileId: 1, slot: 3 });
+
 const progress = await api.recordProgress({
   profileId: 1,
   codex: ["farol"],
@@ -63,6 +86,15 @@ const progress = await api.recordProgress({
   visitedNodes: ["c1_inicio"],
 });
 check("recordProgress merge + endingsMeta", progress.codex.includes("farol") && typeof progress.endingsMeta.final1 === "string");
+check(
+  "v10.0: progresso novo nasce com rituais/platina/visto vazios",
+  Array.isArray(progress.rituals) &&
+    progress.platinumCeremonySeen === false &&
+    progress.platinumUnlockedAt === null &&
+    progress.seen === null &&
+    Array.isArray(progress.snapshots) &&
+    progress.snapshots.length === 0,
+);
 
 const progress2 = await api.recordProgress({
   profileId: 1,
@@ -72,6 +104,77 @@ const progress2 = await api.recordProgress({
   places: [],
 });
 check("recordProgress sem duplicatas e data preservada", progress2.codex.length === 2 && progress2.endingsMeta.final1 === progress.endingsMeta.final1);
+
+// v9.6/v10.0: rituais unem; cerimônia só liga; data da platina grava 1x.
+const progRitual = await api.recordProgress({
+  profileId: 1,
+  codex: [],
+  endings: [],
+  achievements: ["vigilia-completa"],
+  places: [],
+  rituals: ["ritual-sal", "ritual-sal", "ritual-vela"],
+  platinumCeremonySeen: true,
+});
+check(
+  "v10.0: rituais unem sem duplicar e cerimônia liga",
+  progRitual.rituals.length === 2 && progRitual.platinumCeremonySeen === true,
+);
+check(
+  "v10.0: data da platina gravada ao entrar vigilia-completa",
+  typeof progRitual.platinumUnlockedAt === "string",
+);
+const progRitual2 = await api.recordProgress({
+  profileId: 1,
+  codex: [],
+  endings: [],
+  achievements: [],
+  places: [],
+  rituals: ["ritual-vela"],
+  platinumCeremonySeen: false,
+});
+check(
+  "v10.0: cerimônia não desliga e data da platina não muda",
+  progRitual2.platinumCeremonySeen === true &&
+    progRitual2.platinumUnlockedAt === progRitual.platinumUnlockedAt,
+);
+
+// v9.8: seen só substitui quando não-null; snapshots são ignorados.
+const progSeen = await api.recordProgress({
+  profileId: 1,
+  codex: [],
+  endings: [],
+  achievements: [],
+  places: [],
+  seen: { codex: ["farol"], tales: ["conto-silas"] },
+  snapshots: [
+    {
+      id: "snap-1",
+      chapter: 1,
+      nodeId: "c1_inicio",
+      location: "Arquivo",
+      day: 1,
+      clockMinutes: 1080,
+      takenAt: "2026-12-11T00:00:00.000Z",
+      state,
+    },
+  ],
+});
+check(
+  "v10.0: seen substitui e snapshots enviados são ignorados",
+  progSeen.seen.codex.includes("farol") && progSeen.snapshots.length === 0,
+);
+const progSeen2 = await api.recordProgress({
+  profileId: 1,
+  codex: [],
+  endings: [],
+  achievements: [],
+  places: [],
+  seen: null,
+});
+check(
+  "v10.0: seen null mantém o gravado",
+  progSeen2.seen.codex.includes("farol") && progSeen2.seen.tales.includes("conto-silas"),
+);
 
 const ng = await api.startNewGamePlus({ profileId: 1 });
 check("startNewGamePlus incrementa", ng.ngPlus === 1);
@@ -100,6 +203,15 @@ check("deleteSave + renameProfile", renamed.profiles[0].saves.length === 1 && re
 await api.resetProgress({ profileId: 1 });
 const reset = await api.getState({});
 check("resetProgress zera saves/progresso/ngPlus", reset.profiles[0].saves.length === 0 && reset.profiles[0].codex.length === 0 && reset.profiles[0].ngPlus === 0);
+check(
+  "v10.0: reset zera rituais/platina e registra visto vazio",
+  reset.profiles[0].rituals.length === 0 &&
+    reset.profiles[0].platinumCeremonySeen === false &&
+    reset.profiles[0].platinumUnlockedAt === null &&
+    reset.profiles[0].seen !== null &&
+    reset.profiles[0].seen.codex.length === 0 &&
+    reset.profiles[0].snapshots.length === 0,
+);
 
 await api.deleteProfile({ profileId: 1 });
 const empty = await api.getState({});
@@ -129,36 +241,34 @@ check(
     typeof prog90.endingsMeta["olho-que-nao-pisca"] === "string",
 );
 
-// Teto de finais da 9.0: 23 aceitos (inclui o final do Capítulo VII), 24 recusados.
+// Teto de finais da 10.0: 25 aceitos (17 desfechos + 6 definitivos + 2
+// secretos), 26 recusados.
 const pCap = await api.createProfile({ displayName: "Teto", difficulty: "historia" });
-const endings23 = Array.from({ length: 22 }, (_, i) => `final-${i + 1}`).concat("mare-baixa");
-const prog23 = await api.recordProgress({
+const endings25 = Array.from({ length: 25 }, (_, i) => `final-${i + 1}`);
+const prog25 = await api.recordProgress({
   profileId: pCap.profileId,
   codex: [],
-  endings: endings23,
+  endings: endings25,
   achievements: [],
   places: [],
 });
-check(
-  "v9.0: 23 finais aceitos, incluindo mare-baixa (Cap. VII)",
-  prog23.endings.length === 23 && prog23.endings.includes("mare-baixa"),
-);
+check("v10.0: 25 finais aceitos", prog25.endings.length === 25);
 let capError = false;
 try {
   await api.recordProgress({
     profileId: pCap.profileId,
     codex: [],
-    endings: endings23.concat("final-extra"),
+    endings: endings25.concat("final-extra"),
     achievements: [],
     places: [],
   });
 } catch {
   capError = true;
 }
-check("v9.0: 24 finais são recusados pelo teto", capError);
+check("v10.0: 26 finais são recusados pelo teto", capError);
 await api.deleteProfile({ profileId: pCap.profileId });
 
-// Save antigo (8.0.2): progresso gravado sem campos novos abre com defaults.
+// Save antigo (9.1): progresso gravado sem campos novos abre com defaults.
 store.set(
   `a-mare-que-sussurra:profile:${pid90}:progress`,
   JSON.stringify({ codex: ["farol"], endings: ["final1"], achievements: [], places: [] }),
@@ -166,11 +276,16 @@ store.set(
 const legacy = await api.getState({});
 const lp = legacy.profiles.find((x) => x.id === pid90);
 check(
-  "v9.0: progresso antigo sem campos novos abre com defaults",
+  "v10.0: progresso 9.1 sem campos novos abre com defaults",
   lp.codex.includes("farol") &&
     Array.isArray(lp.readNodes) &&
     Array.isArray(lp.visitedNodes) &&
-    typeof lp.endingsMeta === "object",
+    typeof lp.endingsMeta === "object" &&
+    Array.isArray(lp.rituals) &&
+    lp.platinumCeremonySeen === false &&
+    lp.platinumUnlockedAt === null &&
+    lp.seen === null &&
+    Array.isArray(lp.snapshots),
 );
 const legacyMerge = await api.recordProgress({
   profileId: pid90,
@@ -180,10 +295,181 @@ const legacyMerge = await api.recordProgress({
   places: [],
 });
 check(
-  "v9.0: merge sobre progresso antigo preserva e acrescenta",
+  "v10.0: merge sobre progresso 9.1 preserva e acrescenta",
   legacyMerge.codex.includes("farol") && legacyMerge.codex.includes("diario-pagina-3"),
 );
+
+// Settings 9.1 gravadas (sem os campos 9.2–9.8) ganham os defaults novos.
+store.set(
+  "a-mare-que-sussurra:device",
+  JSON.stringify({
+    settings: {
+      textSpeed: "rapida",
+      fontSize: "grande",
+      effects: false,
+      ambientSound: true,
+      confirmExit: false,
+      autoSpeed: "lenta",
+      reduceMotion: true,
+      highContrast: false,
+      readableFont: true,
+      muted: false,
+      volumeMaster: 90,
+      volumeAmbient: 60,
+      volumeEffects: 40,
+      immersiveScenes: true,
+    },
+    activeProfileId: pid90,
+    nextProfileId: 50,
+  }),
+);
+const legacySettings = await api.getState({});
+check(
+  "v10.0: settings 9.1 preservam valores e ganham defaults novos",
+  legacySettings.settings.textSpeed === "rapida" &&
+    legacySettings.settings.immersiveScenes === true &&
+    legacySettings.settings.envTracks === true &&
+    legacySettings.settings.tapAdvance === true &&
+    legacySettings.settings.newsSeenVersion === "" &&
+    legacySettings.settings.readingTheme === "noite",
+);
 await api.deleteProfile({ profileId: pid90 });
+
+// --- v9.8/v10.0: perfil portátil (importProfile) ---
+function canonicalJson(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const entries = Object.entries(value)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(",")}}`;
+}
+function signBundle(unsigned) {
+  const hex = createHash("sha256").update(canonicalJson(unsigned), "utf8").digest("hex");
+  return { ...unsigned, checksum: `sha256:${hex}` };
+}
+
+const srcProfile = await api.createProfile({ displayName: "Origem", difficulty: "mare" });
+await api.saveGame({ profileId: srcProfile.profileId, slot: 0, state });
+await api.recordProgress({
+  profileId: srcProfile.profileId,
+  codex: ["farol", "lente"],
+  endings: ["final1"],
+  achievements: ["vigilia-completa"],
+  places: ["porto|Dia 1 • 18:00"],
+  rituals: ["ritual-sal"],
+  platinumCeremonySeen: true,
+  seen: { codex: ["farol"], tales: [] },
+});
+const srcState = await api.getState({});
+const src = srcState.profiles.find((x) => x.id === srcProfile.profileId);
+const unsigned = {
+  format: "a-mare-que-sussurra/perfil",
+  formatVersion: 1,
+  gameVersion: "10.0",
+  exportedAt: new Date().toISOString(),
+  profile: {
+    displayName: src.displayName,
+    difficulty: src.difficulty,
+    ngPlus: src.ngPlus,
+    createdAt: src.createdAt,
+  },
+  progress: {
+    codex: [...src.codex],
+    endings: [...src.endings],
+    achievements: [...src.achievements],
+    places: [...src.places],
+    readNodes: [...src.readNodes],
+    visitedNodes: [...src.visitedNodes],
+    endingsMeta: { ...src.endingsMeta },
+    rituals: [...src.rituals],
+    platinumCeremonySeen: src.platinumCeremonySeen,
+    platinumUnlockedAt: src.platinumUnlockedAt,
+    seen: src.seen ? { codex: [...src.seen.codex], tales: [...src.seen.tales] } : null,
+    snapshots: [],
+  },
+  saves: src.saves.map((s) => ({ ...s, clues: [...s.clues], items: [...s.items], flags: [...s.flags], history: [...s.history], reputation: { ...s.reputation } })),
+  settings: { ...srcState.settings },
+};
+const bundle = signBundle(unsigned);
+
+// Checksum adulterado é recusado sem tocar em perfis.
+let tamperError = "";
+try {
+  await api.importProfile({
+    bundle: { ...bundle, profile: { ...bundle.profile, displayName: "Adulterado" } },
+    mode: "novo",
+    displayName: "Adulterado",
+  });
+} catch (e) {
+  tamperError = e.message;
+}
+check(
+  "v10.0: bundle adulterado é recusado pelo checksum",
+  tamperError.includes("corrompido ou foi adulterado"),
+);
+
+// Nome repetido no modo novo é recusado.
+let clashError = "";
+try {
+  await api.importProfile({ bundle, mode: "novo", displayName: "origem" });
+} catch (e) {
+  clashError = e.message;
+}
+check("v10.0: importação novo com nome repetido é recusada", clashError.includes("Já existe um jogador chamado"));
+
+// Importação válida cria perfil novo completo.
+const imported = await api.importProfile({ bundle, mode: "novo", displayName: "Destino" });
+check("v10.0: importação válida cria perfil", imported.ok === true && imported.profileId > 0);
+const afterImport = await api.getState({});
+const dest = afterImport.profiles.find((x) => x.id === imported.profileId);
+check(
+  "v10.0: perfil importado traz progresso, saves e platina",
+  dest.displayName === "Destino" &&
+    dest.codex.includes("lente") &&
+    dest.saves.length === 1 &&
+    dest.saves[0].label === null &&
+    dest.rituals.includes("ritual-sal") &&
+    dest.platinumCeremonySeen === true &&
+    typeof dest.platinumUnlockedAt === "string" &&
+    dest.snapshots.length === 0,
+);
+check("v10.0: importação torna o perfil ativo", afterImport.activeProfileId === imported.profileId);
+
+// Substituir sem escolher o alvo é recusado (nunca sobrescreve em silêncio).
+let silentError = "";
+try {
+  await api.importProfile({ bundle, mode: "substituir", displayName: "Destino" });
+} catch (e) {
+  silentError = e.message;
+}
+check("v10.0: substituir sem alvo é recusado", silentError.includes("nunca sobrescreve em silêncio"));
+
+// Substituir explícito troca o conteúdo e aplica settings quando pedido.
+const replaced = await api.importProfile({
+  bundle,
+  mode: "substituir",
+  replaceProfileId: imported.profileId,
+  displayName: "Destino",
+  applySettings: true,
+});
+check("v10.0: substituir explícito funciona", replaced.profileId === imported.profileId);
+
+// Saves repetidos no bundle são recusados.
+const dupBundle = signBundle({
+  ...unsigned,
+  saves: [unsigned.saves[0], unsigned.saves[0]],
+});
+let dupError = "";
+try {
+  await api.importProfile({ bundle: dupBundle, mode: "novo", displayName: "Dup" });
+} catch (e) {
+  dupError = e.message;
+}
+check("v10.0: bundle com saves repetidos é recusado", dupError.includes("saves repetidos"));
+
+await api.deleteProfile({ profileId: srcProfile.profileId });
+await api.deleteProfile({ profileId: imported.profileId });
 
 let missingError = "";
 try {

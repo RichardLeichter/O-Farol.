@@ -65,6 +65,24 @@ export const playerProgress = sqliteTable("player_progress", {
   readNodesJson: text("read_nodes_json").notNull().default("[]"),
   visitedNodesJson: text("visited_nodes_json").notNull().default("[]"),
   endingsMetaJson: text("endings_meta_json").notNull().default("{}"),
+  // v9.6: rituais já realizados pelo perfil (platina "A Vigília Completa"),
+  // se a cerimônia de desbloqueio já foi vista e quando a platina caiu.
+  ritualsJson: text("rituals_json").notNull().default("[]"),
+  platinumCeremonySeen: integer("platinum_ceremony_seen")
+    .notNull()
+    .default(0),
+  platinumUnlockedAt: integer("platinum_unlocked_at", {
+    mode: "timestamp_ms",
+  }),
+  // v9.8 (TESTE INTERNO): estado "visto" dos pontinhos de novidade
+  // ({"codex":[...],"tales":[...]}); '' = nunca registrado — o cliente
+  // grava a linha de base na primeira abertura para perfis antigos não
+  // acenderem pontinho para tudo que já tinham. snapshotsJson é legado
+  // da v9.8: os pontos de decisão foram removidos na v10.0 (escolha
+  // feita não tem volta) — a coluna fica por compatibilidade, valores
+  // antigos são ignorados e nada novo é registrado.
+  seenJson: text("seen_json").notNull().default(""),
+  snapshotsJson: text("snapshots_json").notNull().default("[]"),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),

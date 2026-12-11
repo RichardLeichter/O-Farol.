@@ -87,6 +87,18 @@ if (!rootEl) {
   throw new Error("missing generated space root element");
 }
 
+// Cache offline (só na versão pública): registra o service worker de forma
+// defensiva — se o navegador não suportar ou o registro falhar, o jogo
+// funciona normalmente online. O HTML é sempre buscado da rede primeiro,
+// então uma nova versão nunca fica presa atrás de um cache velho.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {
+      // Sem service worker o jogo continua jogável; só perde o offline.
+    });
+  });
+}
+
 // If you edit this file: keep `<QueryClientProvider client={spaceQueryClient}>`
 // wrapping the app (every space shares the SDK's QueryClient), and keep
 // BOTH the `hatch-space-root` class AND the `data-hatch-space-root`

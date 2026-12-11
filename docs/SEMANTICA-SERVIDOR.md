@@ -1,236 +1,291 @@
-# Semântica do servidor — “A Maré que Sussurra”
+# Semântica do servidor — “A Maré que Sussurra” (10.0)
 
-Resumo fiel e completo do retorno da ação somente leitura `exportServerSemantics`
-(versão do jogo **8.0.1**, criador **r_leichter**). Descrição da ação:
+Resumo fiel do retorno da ação somente leitura `exportServerSemantics`
+(versão do jogo **10.0**, criador **r_leichter**): descrição precisa das
+ações de perfil/save/configurações/progresso (formatos, limites,
+validações, defaults e merges) para implementar um adaptador
+`localStorage` equivalente sem mudar a interface. Nenhum dado de jogador
+faz parte deste retorno. O código de referência está em `server/src/`
+(`actions.ts`, `schema.ts`, `exportContent.ts`, `privileged.ts`).
 
-> Read-only precise description of the profile/save/settings/progress server actions (data formats, limits, validations, defaults and merge rules) so an equivalent localStorage adapter can be implemented without changing the interface. No player data.
+## Visão geral
 
-Ou seja: descrição precisa das ações de perfil/save/configurações/progresso
-(formatos de dados, limites, validações, defaults e regras de merge) para
-implementar um adaptador `localStorage` equivalente sem mudar a interface.
-Nenhum dado de jogador faz parte deste retorno.
+Estado do jogo no servidor: um registro único de aparelho (configurações
++ perfil ativo), até 8 perfis de jogador, saves por perfil em 7 slots
+(0 = autosave/Continuar, 1–6 = manuais nomeados) e progresso permanente
+por perfil (codex, finais, conquistas, álbum, cenas lidas/visitadas,
+datas dos finais, rituais realizados, platina e estado `seen` dos
+pontinhos de novidade). Todo o conteúdo do jogo (história, catálogos,
+imagens e sons) é estático. Reimplementar as **13 ações** abaixo com a
+mesma semântica sobre localStorage reproduz o comportamento sem mudar a
+interface, incluindo o perfil portátil (exportar/importar).
 
-## Visão geral (overview)
+> **Snapshots de pontos de decisão foram removidos na 10.0** (escolha
+> feita não tem volta). O campo `snapshots` permanece aceito por
+> compatibilidade com saves/backups antigos, mas é **ignorado**: nenhum
+> snapshot novo é registrado, exibido ou retomado, e importações gravam
+> `[]`. A Crônica da Maré é somente leitura.
 
-> Estado do jogo no servidor: um registro único de aparelho (configurações + perfil ativo), até 8 perfis de jogador, saves por perfil em 7 slots (0 = autosave/Continuar, 1–6 = manuais nomeados) e progresso permanente por perfil (codex, finais, conquistas, álbum, cenas lidas/visitadas, datas dos finais). Todo o conteúdo do jogo (história, catálogos, imagens e sons) é estático e não faz parte deste estado. Reimplementar as 12 ações abaixo com a mesma semântica sobre localStorage reproduz o comportamento sem mudar a interface.
-
-## Modelo de armazenamento (storageModel)
+## Modelo de armazenamento
 
 | Entidade | Tabela | Chave | Descrição |
 | --- | --- | --- | --- |
-| `device` | `profile` | `id = 1 (linha única)` | Configurações do aparelho (settingsJson) e o perfil ativo (activeProfileId). As colunas codexJson/endingsJson são legado da v1 e ficam sempre como '[]'. |
-| `player` | `players` | `id inteiro autoincrement` | Um perfil por pessoa que joga neste aparelho: nome personalizado, dificuldade e contagem de New Game+. |
-| `save` | `player_saves` | `(profileId, slot)` | Estado completo de uma partida daquele perfil. Slot 0 é o autosave usado por Continuar; slots 1–6 são saves manuais que podem ter nome (label). |
-| `progress` | `player_progress` | `profileId` | Progresso permanente do perfil, que sobrevive a saves individuais: codex, finais vistos, conquistas, lugares do álbum, cenas já lidas, cenas visitadas e data de descoberta de cada final. |
+| `device` | `profile` | `id = 1 (linha única)` | Settings do aparelho e perfil ativo. Colunas codex/endings são legado da v1 (`'[]'`). |
+| `player` | `players` | `id inteiro autoincrement` | Um perfil por pessoa: nome, dificuldade, contagem de New Game+. |
+| `save` | `player_saves` | `(profileId, slot)` | Estado completo de uma partida. Slot 0 = autosave; 1–6 = manuais com label opcional. |
+| `progress` | `player_progress` | `profileId` | Progresso permanente: codex, finais, conquistas, álbum, lidos/visitados, datas dos finais, rituais, platina, `seen` e o legado ignorado `snapshots`. |
 
-## Campos (fields)
+## Campos
 
 | Entidade | Campo | Tipo | Restrições | Default |
 | --- | --- | --- | --- | --- |
-| player | `id` | integer | chave primária, autoincrement, nunca reutilizado | — |
-| player | `displayName` | text | obrigatório; nas ações: trim e 1–24 caracteres; único entre perfis ignorando maiúsculas/minúsculas | — |
-| player | `difficulty` | text (enum) | 'historia' \| 'mare' \| 'abismo'; valor inválido gravado é lido como 'mare' | `'mare'` |
-| player | `ngPlus` | integer | ≥ 0; incrementado de 1 em 1 por startNewGamePlus | `0` |
-| player | `createdAt / updatedAt` | timestamp_ms | instantes; expostos à interface como ISO 8601 | agora |
-| player | `lastPlayedAt` | timestamp_ms \| null | atualizado em createProfile, selectProfile e saveGame | agora na criação |
-| save | `slot` | integer | 0–6; 0 = autosave/Continuar, 1–6 = manuais nomeados | — |
-| save | `playerName` | text | trim, 1–24 caracteres (nome do personagem dentro da partida) | — |
-| save | `nodeId` | text | 1–80 caracteres; id da cena atual em client/src/story.ts (NODES) | — |
-| save | `lucidity` | integer | 0–100 | — |
+| player | `id` | integer | autoincrement, nunca reutilizado | — |
+| player | `displayName` | text | trim, 1–24 caracteres; único ignorando caixa | — |
+| player | `difficulty` | text (enum) | `historia` \| `mare` \| `abismo`; inválido lê como `mare` | `'mare'` |
+| player | `ngPlus` | integer | ≥ 0; +1 por `startNewGamePlus` | `0` |
+| player | `createdAt / updatedAt / lastPlayedAt` | timestamp_ms | expostos como ISO 8601; `lastPlayedAt` em create/select/saveGame | agora |
+| save | `slot` | integer | 0–6 | — |
+| save | `playerName` | text | trim, 1–24 caracteres | — |
+| save | `nodeId` | text | 1–80 caracteres (id em `NODES`) | — |
+| save | `lucidity / fatigue / sleepDebt` | integer | 0–100 | — |
 | save | `knowledge` | integer | 0–999 | — |
-| save | `fatigue` | integer | 0–100 | — |
-| save | `sleepDebt` | integer | 0–100 (dívida de sono; alimenta alucinações) | — |
-| save | `clockMinutes` | integer | 0–1439 (minutos desde 00:00 do relógio do jogo) | — |
-| save | `day` | integer | 1–9999 (dia do relógio do jogo) | — |
-| save | `cluesJson / itemsJson` | text (JSON array) | array de ids string de até 60 caracteres, no máximo 120 itens | `'[]'` |
-| save | `flagsJson` | text (JSON array) | array de strings de até 80 caracteres, no máximo 400 (memórias de NPC, estado do sono, rituais etc.) | `'[]'` |
-| save | `historyJson` | text (JSON array) | array de ids de cena de até 80 caracteres, no máximo 300 (cenas por onde este save passou) | `'[]'` |
-| save | `locationLabel` | text | até 80 caracteres, pode ser string vazia (rótulo do lugar atual) | — |
-| save | `reputationJson` | text (JSON object) | objeto { pescadores, arquivo, culto }, cada um inteiro de −5 a 5; leitura inválida volta para {0,0,0} | `'{"pescadores":0,"arquivo":0,"culto":0}'` |
-| save | `returnNodeId` | text \| null | até 80 caracteres ou null (cena de retorno após interlúdios de sono/sonho/ritual) | `null` |
-| save | `label` | text \| null | nome do save manual: até 40 caracteres (após trim na ação); forçado para null no slot 0 | `null` |
-| save | `updatedAt` | timestamp_ms | instante do último saveGame naquele slot; exposto como ISO 8601 | agora |
-| progress | `codexJson / endingsJson / achievementsJson` | text (JSON array) | arrays de ids string desbloqueados pelo perfil, sem duplicatas | `'[]'` |
-| progress | `placesJson` | text (JSON array) | entradas 'placeId' ou 'placeId\|Dia X • HH:MM' (carimbo do relógio do jogo na primeira visita) | `'[]'` |
-| progress | `readNodesJson / visitedNodesJson` | text (JSON array) | ids de cenas lidas/visitadas; recordProgress mantém apenas os últimos 600 de cada | `'[]'` |
-| progress | `endingsMetaJson` | text (JSON object) | objeto endingId → data ISO 8601 da PRIMEIRA descoberta daquele final pelo perfil | `'{}'` |
-| device | `settingsJson` | text (JSON object) | objeto settings completo; ver settingsDefaults e settingsNotes | `settingsDefaults` |
-| device | `activeProfileId` | integer \| null | id do perfil ativo; getState faz fallback para o primeiro perfil se o id não existir mais | `null` |
+| save | `clockMinutes` | integer | 0–1439 | — |
+| save | `day` | integer | 1–9999 | — |
+| save | `cluesJson / itemsJson` | JSON array | ids ≤60 chars, máx. **120** itens | `'[]'` |
+| save | `flagsJson` | JSON array | strings ≤80 chars, máx. **800** | `'[]'` |
+| save | `historyJson` | JSON array | ids ≤80 chars, máx. **2000** | `'[]'` |
+| save | `locationLabel` | text | até 80 chars (pode ser vazio) | — |
+| save | `reputationJson` | JSON object | `{pescadores, arquivo, culto}` inteiros −5..5; inválido → `{0,0,0}` | `'{"pescadores":0,"arquivo":0,"culto":0}'` |
+| save | `returnNodeId` | text \| null | até 80 chars ou null | `null` |
+| save | `label` | text \| null | trim, até 40 chars; forçado null no slot 0 | `null` |
+| progress | `codexJson / endingsJson / achievementsJson` | JSON array | ids sem duplicatas | `'[]'` |
+| progress | `placesJson` | JSON array | `'placeId'` ou `'placeId\|Dia X • HH:MM'` | `'[]'` |
+| progress | `readNodesJson / visitedNodesJson` | JSON array | mantidos apenas os últimos 600 de cada | `'[]'` |
+| progress | `endingsMetaJson` | JSON object | endingId → ISO 8601 da **primeira** descoberta | `'{}'` |
+| progress | `ritualsJson` | JSON array | rituais já realizados (platina), sem duplicatas | `'[]'` |
+| progress | `platinumCeremonySeen` | integer 0/1 | 1 após a cerimônia vista; só volta a 0 em `resetProgress` | `0` |
+| progress | `platinumUnlockedAt` | timestamp_ms \| null | gravado uma vez quando `vigilia-completa` entra | `null` |
+| progress | `seenJson` | JSON object \| `''` | `{codex:[], tales:[]}` dos pontinhos; `''` = linha de base ainda não gravada (exposto como `seen: null`) | `''` |
+| progress | `snapshotsJson` | JSON array | **Legado v9.8 ignorado na 10.0** (teto histórico: últimos 40/capítulo, 280 no total) | `'[]'` |
+| device | `settingsJson` | JSON object | ver defaults abaixo | defaults |
+| device | `activeProfileId` | integer \| null | fallback para o primeiro perfil se o id sumiu | `null` |
 
 ## Configurações padrão (settingsDefaults)
 
 ```json
 {
-  "textSpeed": "normal",
-  "fontSize": "media",
-  "effects": true,
   "ambientSound": false,
-  "confirmExit": true,
   "autoSpeed": "normal",
-  "reduceMotion": false,
+  "confirmDangerousSleep": true,
+  "confirmExit": true,
+  "effects": true,
+  "envTracks": true,
+  "fontSize": "media",
   "highContrast": false,
-  "readableFont": false,
+  "immersiveScenes": false,
+  "immersiveWidth": "normal",
+  "lineHeight": "normal",
   "muted": false,
-  "volumeMaster": 80,
+  "newsSeenVersion": "",
+  "readableFont": false,
+  "readingTheme": "noite",
+  "reduceMotion": false,
+  "sleepRecovery": false,
+  "tapAdvance": true,
+  "textSpeed": "normal",
   "volumeAmbient": 70,
-  "volumeEffects": 50
+  "volumeEffects": 50,
+  "volumeMaster": 80
 }
 ```
 
-### Notas das configurações (settingsNotes)
+Leitura tolerante: settings gravadas em versões anteriores (ex.: 9.1)
+ganham os defaults dos campos que faltarem, preservando os valores
+existentes; JSON inteiro inválido volta a todos os defaults.
+`saveSettings` grava o objeto completo e preserva o `activeProfileId`.
+Enums: `textSpeed` lenta/normal/rapida/instantanea; `fontSize`
+pequena/media/grande; `autoSpeed` lenta/normal/rapida; `lineHeight` e
+`immersiveWidth` normal/…; `readingTheme` noite/sepia; volumes inteiros
+0–100.
 
-- textSpeed: 'lenta' | 'normal' | 'rapida' | 'instantanea'. fontSize: 'pequena' | 'media' | 'grande'. autoSpeed: 'lenta' | 'normal' | 'rapida'.
-- effects, ambientSound, confirmExit, reduceMotion, highContrast, readableFont, muted: booleanos.
-- volumeMaster, volumeAmbient, volumeEffects: inteiros de 0 a 100.
-- Leitura tolerante: settings gravadas antes da v8 ganham os defaults dos campos novos que faltarem; se o JSON inteiro for inválido, voltam todos os defaults. saveSettings sempre grava o objeto completo e preserva o activeProfileId.
-
-## Ações (actions) — as 12
+## Ações — as 13
 
 ### 1. `getState`
 
 - **Entrada:** `{}`
-- **Comportamento:** Retorna { profiles, activeProfileId, settings }: perfis ordenados por id, cada um com seus saves (ordenados por slot) e seu progresso embutidos; settings do aparelho. Se activeProfileId não corresponder a nenhum perfil, devolve o id do primeiro perfil (ou null se não houver nenhum). Não escreve nada.
-- **Validações:** nenhuma.
-- **Erros:** nenhum.
+- **Comportamento:** retorna `{ profiles, activeProfileId, settings }`:
+  perfis por id, cada um com saves (por slot) e progresso embutidos
+  (incl. `rituals`, `platinumCeremonySeen`, `platinumUnlockedAt`, `seen`
+  — `null` quando a linha de base ainda não foi gravada — e o legado
+  `snapshots`). `activeProfileId` inexistente cai para o primeiro perfil
+  (ou null). Não escreve nada.
 
 ### 2. `createProfile`
 
-- **Entrada:** `{ displayName: string, difficulty?: 'historia'|'mare'|'abismo' } (difficulty padrão 'mare')`
-- **Comportamento:** Cria o perfil com createdAt/updatedAt/lastPlayedAt = agora, cria o progresso vazio dele, torna-o o perfil ativo e retorna { ok: true, profileId }.
-- **Validações:**
-  - displayName: trim, 1–24 caracteres
-  - nome único entre perfis, comparando após trim e ignorando maiúsculas/minúsculas
-  - máximo de 8 perfis por aparelho
-- **Erros (mensagens em português):**
-  - `Já existe um jogador chamado “<nome>”. Escolha outro nome para não misturar os saves.`
-  - `Limite de 8 perfis atingido. Apague um perfil antigo para criar outro.`
-  - `Não foi possível criar o perfil. Tente de novo.`
+- **Entrada:** `{ displayName, difficulty? = 'mare' }`
+- Cria perfil + progresso vazio, torna-o ativo, retorna
+  `{ ok: true, profileId }`. Validações: nome trim 1–24, único ignorando
+  caixa, máximo de 8 perfis.
+- Erros: `Já existe um jogador chamado “<nome>”. Escolha outro nome para
+  não misturar os saves.` · `Limite de 8 perfis atingido. Apague um
+  perfil antigo para criar outro.` · `Não foi possível criar o perfil.
+  Tente de novo.`
 
 ### 3. `renameProfile`
 
-- **Entrada:** `{ profileId: number, displayName: string }`
-- **Comportamento:** Renomeia o perfil e atualiza updatedAt. Retorna { ok: true }.
-- **Validações:**
-  - displayName: trim, 1–24 caracteres
-  - nome único entre os OUTROS perfis (mesma comparação de createProfile)
-- **Erros:**
-  - `Este perfil de jogador não existe mais.`
-  - `Já existe um jogador chamado “<nome>”. Escolha outro nome.`
+- **Entrada:** `{ profileId, displayName }` — renomeia (nome único entre
+  os **outros** perfis), atualiza `updatedAt`, retorna `{ ok: true }`.
+- Erros: `Este perfil de jogador não existe mais.` · `Já existe um
+  jogador chamado “<nome>”. Escolha outro nome.`
 
 ### 4. `selectProfile`
 
-- **Entrada:** `{ profileId: number }`
-- **Comportamento:** Define o perfil como ativo no aparelho e marca lastPlayedAt/updatedAt = agora. Retorna { ok: true }.
-- **Validações:**
-  - o perfil precisa existir
-- **Erros:**
-  - `Este perfil de jogador não existe mais.`
+- **Entrada:** `{ profileId }` — torna o perfil ativo e marca
+  `lastPlayedAt`. Erro: `Este perfil de jogador não existe mais.`
 
 ### 5. `deleteProfile`
 
-- **Entrada:** `{ profileId: number }`
-- **Comportamento:** Apaga o perfil, TODOS os saves dele e o progresso dele. Se era o ativo, o ativo passa a ser o primeiro perfil restante (ou null). Retorna { ok: true }.
-- **Validações:**
-  - o perfil precisa existir
-- **Erros:**
-  - `Este perfil de jogador não existe mais.`
+- **Entrada:** `{ profileId }` — apaga perfil, saves e progresso; se era
+  o ativo, o ativo recai para o primeiro restante (ou null).
 
 ### 6. `saveGame`
 
-- **Entrada:** `{ profileId: number, slot: 0–6, state: { playerName, nodeId, lucidity, knowledge, fatigue, sleepDebt, clockMinutes, day, clues[], items[], flags[], history[], locationLabel, reputation{pescadores,arquivo,culto}, returnNodeId }, label?: string|null }`
-- **Comportamento:** Upsert do save em (profileId, slot): cria ou sobrescreve o slot inteiro com updatedAt = agora; no slot 0 o label é sempre gravado como null; nos slots 1–6 grava label ?? null. Também marca lastPlayedAt do perfil. Retorna { ok: true, slot }.
-- **Validações:**
-  - o perfil precisa existir
-  - todos os limites numéricos e de tamanho dos campos de save (ver fields)
-  - label: trim, até 40 caracteres
-- **Erros:**
-  - `Este perfil de jogador não existe mais.`
+- **Entrada:** `{ profileId, slot, state: { playerName, nodeId, lucidity,
+  knowledge, fatigue, sleepDebt, clockMinutes, day, clues[], items[],
+  flags[], history[], locationLabel, reputation, returnNodeId },
+  label? }`
+- Upsert em `(profileId, slot)` com `updatedAt = agora`; slot 0 força
+  `label = null`; marca `lastPlayedAt`. Retorna `{ ok: true, slot }`.
+  Limites dos campos de save valem (flags ≤800, history ≤2000 etc.).
 
 ### 7. `deleteSave`
 
-- **Entrada:** `{ profileId: number, slot: 0–6 }`
-- **Comportamento:** Apaga aquele slot daquele perfil, se existir (sem erro se não existir). Retorna { ok: true }.
-- **Validações:** nenhuma.
-- **Erros:** nenhum.
+- **Entrada:** `{ profileId, slot }` — apaga o slot se existir (sem erro
+  se não existir). Retorna `{ ok: true }`.
 
 ### 8. `saveSettings`
 
-- **Entrada:** `{ settings: <objeto settings completo> }`
-- **Comportamento:** Substitui as configurações do aparelho pelo objeto enviado (campos v8 omitidos ganham os defaults na validação) e preserva o activeProfileId atual. Retorna { ok: true }.
-- **Validações:**
-  - enums e faixas do objeto settings (ver settingsNotes)
-- **Erros:** nenhum.
+- **Entrada:** `{ settings }` — substitui as settings do aparelho
+  (campos omitidos ganham defaults na validação) e preserva o
+  `activeProfileId`. Retorna `{ ok: true }`.
 
 ### 9. `recordProgress`
 
-- **Entrada:** `{ profileId: number, codex: string[], endings: string[], achievements: string[], places: string[], readNodes?: string[], visitedNodes?: string[] }`
-- **Comportamento (merge):** MERGE no progresso do perfil: cada lista vira a união (sem duplicatas, ordem existente primeiro, novos ao final) da lista gravada com a enviada; readNodes/visitedNodes são cortados nos últimos 600; para cada final novo, endingsMeta[final] = agora (ISO 8601) apenas se ainda não tiver data. Retorna o progresso mesclado completo { codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta }.
-- **Validações:**
-  - o perfil precisa existir
-  - codex ≤ 60 itens de até 60 caracteres; endings ≤ 22; achievements ≤ 60; places ≤ 40 itens de até 80 caracteres; readNodes/visitedNodes ≤ 600 itens de até 80 caracteres
-- **Erros:**
-  - `Este perfil de jogador não existe mais.`
+- **Entrada:** `{ profileId, codex[], endings[], achievements[],
+  places[], readNodes?, visitedNodes?, rituals?,
+  platinumCeremonySeen?, seen?, snapshots? }`
+- **Merge:** cada lista vira a união sem duplicatas (ordem gravada
+  primeiro, novos ao final); `readNodes`/`visitedNodes` cortados nos
+  últimos 600; final novo ganha `endingsMeta[final] = agora` só se ainda
+  não tiver data; `rituals` também é união; `platinumCeremonySeen` só
+  liga (OR) e nunca desliga; quando `vigilia-completa` entra e
+  `platinumUnlockedAt` é null, grava agora uma única vez; `seen`
+  não-null **substitui** o gravado (o cliente manda a lista completa),
+  `null`/ausente mantém; **`snapshots` é aceito e ignorado** (o já
+  gravado é preservado com o teto histórico, nada novo entra).
+- Retorna o progresso mesclado completo `{ codex, endings, achievements,
+  places, readNodes, visitedNodes, endingsMeta, rituals,
+  platinumCeremonySeen, platinumUnlockedAt, seen, snapshots }`.
+- Tetos por chamada: codex ≤60 (≤60 chars), **endings ≤25** (17
+  desfechos de capítulo + 6 definitivos + 2 secretos), achievements ≤60,
+  places ≤40 (≤80 chars), readNodes/visitedNodes ≤600 (≤80 chars),
+  rituals ≤20 (≤60 chars), seen.codex ≤200, seen.tales ≤50, snapshots
+  ≤280 (validados por schema, mesmo ignorados).
 
 ### 10. `resetProgress`
 
-- **Entrada:** `{ profileId: number }`
-- **Comportamento:** Apaga TODOS os saves do perfil e zera o progresso (codex, finais, conquistas, lugares, lidos, visitados, endingsMeta) e ngPlus = 0. Mantém o perfil, a dificuldade e as configurações. Retorna { ok: true }.
-- **Validações:**
-  - o perfil precisa existir
-- **Erros:**
-  - `Este perfil de jogador não existe mais.`
+- **Entrada:** `{ profileId }` — apaga todos os saves e zera o progresso
+  (codex, finais, conquistas, lugares, lidos, visitados, endingsMeta,
+  rituais, platina/cerimônia e o legado snapshots) e `ngPlus = 0`;
+  `seen` fica gravado como `{ codex: [], tales: [] }`. Mantém perfil,
+  dificuldade e settings.
 
 ### 11. `setDifficulty`
 
-- **Entrada:** `{ profileId: number, difficulty: 'historia'|'mare'|'abismo' }`
-- **Comportamento:** Troca só a dificuldade do perfil (vale daí em diante, sem punição retroativa) e atualiza updatedAt. Retorna { ok: true }.
-- **Validações:**
-  - o perfil precisa existir
-- **Erros:**
-  - `Este perfil de jogador não existe mais.`
+- **Entrada:** `{ profileId, difficulty }` — troca só a dificuldade (vale
+  daí em diante, sem punição retroativa).
 
 ### 12. `startNewGamePlus`
 
-- **Entrada:** `{ profileId: number }`
-- **Comportamento:** Incrementa ngPlus do perfil de 1 e retorna { ok: true, ngPlus }. Não apaga nada: quem zera o estado da história é o cliente (novo save), preservando codex, álbum, conquistas, galeria de finais e desbloqueios.
-- **Validações:**
-  - o perfil precisa existir
-- **Erros:**
-  - `Este perfil de jogador não existe mais.`
+- **Entrada:** `{ profileId }` — incrementa `ngPlus` de 1 e retorna
+  `{ ok: true, ngPlus }`. Não apaga nada: quem recomeça a história é o
+  cliente, preservando codex, álbum, conquistas e galeria.
 
-## Limites (limits)
+### 13. `importProfile`
+
+- **Entrada:** `{ bundle, mode: 'novo' | 'substituir', displayName?,
+  replaceProfileId?, applySettings? }` — o cliente mostra prévia e pede
+  confirmação explícita antes; **nunca sobrescreve em silêncio**.
+- O pacote é versionado (`MARE1.` + base64url no transporte do cliente)
+  com `checksum: "sha256:<64 hex>"` = SHA-256 do JSON canônico (chaves
+  ordenadas, sem espaços) do pacote sem o campo checksum. O checksum é
+  conferido **antes** de tocar em qualquer perfil; pacote adulterado ou
+  fora do schema é recusado com mensagem em português.
+- `mode 'novo'`: cria perfil novo (respeita o teto de 8 e nome único;
+  `displayName` opcional substitui o nome do pacote), grava progresso e
+  saves do pacote e torna o importado ativo.
+- `mode 'substituir'`: exige `replaceProfileId` explícito (sem alvo,
+  recusa); apaga os saves do alvo e sobrescreve nome/dificuldade/ngPlus/
+  progresso/saves mantendo o id; torna-o ativo.
+- Saves repetidos (mesmo slot) no pacote são recusados.
+  `applySettings = true` também substitui as settings do aparelho.
+  Snapshots de bundles antigos são ignorados (grava `[]`).
+- Retorna `{ ok: true, profileId }`.
+
+## Limites
 
 | Nome | Valor |
 | --- | --- |
 | `maxProfiles` | 8 perfis por aparelho |
-| `saveSlotsPerProfile` | 7 (slots 0–6; 0 = autosave, 1–6 = manuais) |
+| `saveSlotsPerProfile` | 7 (0 = autosave, 1–6 = manuais) |
 | `displayName` | 1–24 caracteres após trim, único ignorando caixa |
 | `saveLabel` | até 40 caracteres após trim; sempre null no slot 0 |
-| `volumes` | inteiros de 0 a 100 (master, ambiente, efeitos) |
-| `recordProgressCaps` | codex ≤60, endings ≤22, achievements ≤60, places ≤40, readNodes/visitedNodes ≤600 por chamada |
-| `saveStateCaps` | clues/items ≤120 itens (≤60 chars), flags ≤400 (≤80 chars), history ≤300 (≤80 chars) |
+| `volumes` | inteiros de 0 a 100 |
+| `recordProgressCaps` | codex ≤60, endings ≤25, achievements ≤60, places ≤40, readNodes/visitedNodes ≤600, rituals ≤20, seen.codex ≤200, seen.tales ≤50, snapshots ≤280 |
+| `saveStateCaps` | clues/items ≤120 (≤60 chars), flags ≤800 (≤80 chars), history ≤2000 (≤80 chars) |
+| `snapshots` (legado) | últimos 40 por capítulo, 280 no total — aceito e ignorado na 10.0 |
 
-## Adaptador localStorage (localStorageAdapter)
+## Adaptador localStorage
 
-### Chaves sugeridas (suggestedKeys)
+Chaves:
 
 - `a-mare-que-sussurra:device`
 - `a-mare-que-sussurra:profiles`
 - `a-mare-que-sussurra:profile:<id>:saves`
 - `a-mare-que-sussurra:profile:<id>:progress`
 
-### Orientação (guidance)
+Orientação:
 
-- Troque apenas a camada de dados: client/src/api.ts passa a chamar funções locais com as mesmas assinaturas e respostas das 12 ações; App.tsx, story.ts, theme.css e os assets ficam idênticos.
-- device guarda { settings, activeProfileId, nextProfileId }: ids de perfil são inteiros sequenciais crescentes e NUNCA reutilizados após exclusão.
-- getState local deve montar exatamente o mesmo objeto { profiles: [{ id, displayName, createdAt, lastPlayedAt, difficulty, ngPlus, codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta, saves: [{ slot, label, updatedAt, ...estado }] }], activeProfileId, settings }, com timestamps em ISO 8601.
-- Aplique as mesmas validações, limites e mensagens de erro em português das ações — a interface mostra essas mensagens ao jogador.
-- recordProgress local: união por conjunto preservando a ordem gravada e anexando os novos; corte de 600 nos lidos/visitados; endingsMeta só registra a primeira data de cada final.
-- saveGame local: upsert por (profileId, slot), label forçado para null no slot 0, updatedAt = agora e lastPlayedAt do perfil atualizado; deleteProfile apaga saves e progresso do perfil e recai o ativo para o primeiro restante.
-- Settings ausentes ou parciais (JSON antigo) ganham os defaults de settingsDefaults; settings totalmente inválidas voltam aos defaults.
-- Tudo fica no navegador de cada jogador (sem conta e sem servidor); o volume é pequeno (saves são JSON de poucos KB), bem abaixo do limite típico de ~5 MB do localStorage por origem.
+- Troque apenas a camada de dados: `client/src/api.ts` chama funções
+  locais com as mesmas assinaturas e respostas das 13 ações.
+- `device` guarda `{ settings, activeProfileId, nextProfileId }`: ids de
+  perfil são sequenciais crescentes e **nunca reutilizados**.
+- `getState` local monta exatamente o mesmo objeto, com timestamps ISO
+  8601 e os campos novos (`rituals`, platina, `seen`, `snapshots`).
+- Aplique as mesmas validações, limites e mensagens em português — a
+  interface mostra essas mensagens ao jogador.
+- `recordProgress` local: união preservando a ordem gravada; corte de
+  600 em lidos/visitados; `endingsMeta` só na primeira descoberta;
+  rituais unem; cerimônia só liga; data da platina uma única vez;
+  `seen` não-null substitui; snapshots ignorados.
+- `importProfile` local: valide schema + checksum SHA-256 do JSON
+  canônico antes de qualquer escrita; modos `novo`/`substituir` como
+  acima; nunca sobrescreva sem alvo explícito.
+- `saveGame` local: upsert por `(profileId, slot)`, label null no slot
+  0, `updatedAt = agora`, `lastPlayedAt` atualizado; `deleteProfile`
+  apaga saves/progresso e recai o ativo.
+- Settings/progresso/saves antigos (9.1) abrem com defaults tolerantes:
+  campos novos que faltam ganham default sem apagar o que existe.
+- Escrita resiliente: se o `localStorage` falhar (modo privado/quota), o
+  adaptador mantém espelho em memória e o jogo continua jogável na
+  sessão em vez de quebrar.
 
-## Notas (notes)
+## Notas
 
-- As ações de conteúdo (exportStoryChapter, exportCatalog, exportAssets) e as de fidelidade (exportClientManifest, exportClientFile, exportAssetPart) são somente leitura e não fazem parte do estado do jogador; o adaptador localStorage não precisa delas em tempo de jogo.
-- Nenhum telefone, conta ou verificação de WhatsApp é coletado nesta versão; a verificação real ficou para a etapa pública futura, como combinado com o criador.
+- As ações de conteúdo/fidelidade (`exportStoryChapter`, `exportCatalog`,
+  `exportClientManifest`, `exportClientFile`, `exportAssetPart`,
+  `exportServerSemantics`) são somente leitura e não fazem parte do
+  estado do jogador.
+- Nenhum telefone, conta ou verificação de WhatsApp é coletado nesta
+  versão; a verificação real ficou para a etapa pública futura com
+  backend, como combinado com o criador.

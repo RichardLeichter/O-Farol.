@@ -3,10 +3,10 @@ import { FidelityContracts } from "@space/privileged";
 import { and, asc, eq } from "drizzle-orm";
 import * as schema from "./schema";
 import {
-  assetsExport,
-  catalogExport,
-  chapterExport,
-  type ChapterNumber,
+assetsExport,
+catalogExport,
+chapterExport,
+type ChapterNumber,
 } from "./exportContent";
 
 const MAX_PROFILES = 8;
@@ -31,6 +31,34 @@ const settingsSchema = z.object({
   // jogo, com Fullscreen API quando disponível). Default false: saves e
   // configurações antigos continuam válidos.
   immersiveScenes: z.boolean().default(false),
+  // v9.2 (TESTE INTERNO) — Trilha por ambiente: cada lugar do jogo ganha uma
+  // paisagem sonora procedural própria (WebAudio, sem arquivos), com
+  // crossfade entre ambientes. Default true neste teste interno para
+  // comparar com o som clássico; configurações antigas ganham o default.
+  envTracks: z.boolean().default(true),
+  // v9.3 (TESTE INTERNO) — marca de recuperação do sono: gravada ao
+  // escolher dormir e limpa ao acordar bem; se o app recarregar no meio
+  // do sono, a abertura volta direto para a cena salva (nunca ao menu).
+  // Default false: configurações antigas continuam válidas.
+  sleepRecovery: z.boolean().default(false),
+  // v9.4 (TESTE INTERNO) — Toque para avançar o texto tocando em qualquer
+  // lugar da área de leitura da cena (fora de botões/controles). Default
+  // true neste teste; configurações antigas ganham o default na leitura.
+  tapAdvance: z.boolean().default(true),
+  // v9.5 (TESTE INTERNO) — última versão cujas novidades já foram abertas
+  // neste aparelho (tela Novidades). Default "" = nunca abriu: o selo
+  // "novo" aparece uma vez para a versão atual, inclusive em saves antigos.
+  newsSeenVersion: z.string().max(20).default(""),
+  // v9.8 (TESTE INTERNO) — confirmação antes de dormir em lugar de
+  // qualidade improvisado/perigoso (modal com lugar, horas e riscos).
+  // Default true; sono seguro nunca mostra o modal.
+  confirmDangerousSleep: z.boolean().default(true),
+  // v9.8 (TESTE INTERNO) — conforto de leitura: altura de linha do texto
+  // da história, largura do painel no Modo Imersivo e tema de leitura
+  // (noite = atual; sepia = painel em papel envelhecido, tinta escura).
+  lineHeight: z.enum(["compacta", "normal", "espacosa"]).default("normal"),
+  immersiveWidth: z.enum(["estreita", "normal", "larga"]).default("normal"),
+  readingTheme: z.enum(["noite", "sepia"]).default("noite"),
 });
 
 // ---------------------------------------------------------------------------
@@ -161,6 +189,14 @@ const defaultSettings: Settings = {
   volumeAmbient: 70,
   volumeEffects: 50,
   immersiveScenes: false,
+  envTracks: true,
+  sleepRecovery: false,
+  tapAdvance: true,
+  newsSeenVersion: "",
+  confirmDangerousSleep: true,
+  lineHeight: "normal",
+  immersiveWidth: "normal",
+  readingTheme: "noite",
 };
 
 const reputationSchema = z.object({
@@ -180,8 +216,8 @@ const saveStateSchema = z.object({
   day: z.number().int().min(1).max(9999),
   clues: z.array(z.string().max(60)).max(120),
   items: z.array(z.string().max(60)).max(120),
-  flags: z.array(z.string().max(80)).max(400),
-  history: z.array(z.string().max(80)).max(300),
+  flags: z.array(z.string().max(80)).max(800),
+  history: z.array(z.string().max(80)).max(2000),
   locationLabel: z.string().max(80),
   reputation: reputationSchema,
   returnNodeId: z.string().max(80).nullable(),
@@ -192,6 +228,177 @@ const saveRowSchema = saveStateSchema.extend({
   label: z.string().nullable(),
   updatedAt: z.string(),
 });
+
+// v9.8 (TESTE INTERNO) — snapshot de ponto de decisão. REMOVIDO na v10.0
+// por decisão do criador ("escolha feita não tem volta"): nenhuma
+// interface exibe ou retoma snapshots e nenhum snapshot novo é registrado.
+// O schema permanece apenas por compatibilidade — bundles antigos de
+// perfil portátil podem trazer o campo; ele é aceito e ignorado.
+const decisionSnapshotSchema = z.object({
+  id: z.string().min(1).max(60),
+  chapter: z.number().int().min(1).max(7),
+  nodeId: z.string().min(1).max(80),
+  location: z.string().max(80),
+  day: z.number().int().min(1).max(9999),
+  clockMinutes: z.number().int().min(0).max(1439),
+  takenAt: z.string().max(40),
+  state: saveStateSchema,
+});
+type DecisionSnapshot = z.infer<typeof decisionSnapshotSchema>;
+
+// v9.8 — estado "visto" dos pontinhos de novidade: registros do Codex e
+// contos desbloqueados que o jogador já viu ao abrir as telas. null =
+// nunca registrado (perfil anterior à v9.8): o cliente grava a linha de
+// base na primeira abertura, sem acender pontinho para o passado.
+const seenStateSchema = z.object({
+  codex: z.array(z.string().max(60)).max(200),
+  tales: z.array(z.string().max(60)).max(50),
+});
+type SeenState = z.infer<typeof seenStateSchema>;
+
+// Teto de snapshots: últimos 40 por capítulo (7 capítulos = 280).
+const MAX_SNAPSHOTS_PER_CHAPTER = 40;
+const MAX_SNAPSHOTS = MAX_SNAPSHOTS_PER_CHAPTER * 7;
+
+function capSnapshots(snapshots: DecisionSnapshot[]): DecisionSnapshot[] {
+  const kept: DecisionSnapshot[] = [];
+  const counts = new Map<number, number>();
+  for (let i = snapshots.length - 1; i >= 0; i--) {
+    const snapshot = snapshots[i];
+    if (!snapshot) continue;
+    const count = counts.get(snapshot.chapter) ?? 0;
+    if (count >= MAX_SNAPSHOTS_PER_CHAPTER) continue;
+    counts.set(snapshot.chapter, count + 1);
+    kept.push(snapshot);
+  }
+  return kept.reverse();
+}
+
+// ---------------------------------------------------------------------------
+// v9.8 — Perfil portátil (exportar/importar): formato de backup versionado
+// com checksum SHA-256 sobre o JSON canônico (chaves ordenadas) do pacote
+// sem o campo checksum. O mesmo algoritmo roda no cliente (App.tsx) e aqui:
+// o cliente confere antes da prévia e o servidor confere de novo antes de
+// tocar em qualquer perfil. Dados importados são só dados validados por
+// schema — nunca código. O código de transferência é "MARE1." + base64url
+// do JSON do pacote (mesmo conteúdo do arquivo .json).
+// ---------------------------------------------------------------------------
+const PROFILE_BUNDLE_FORMAT = "a-mare-que-sussurra/perfil";
+const PROFILE_BUNDLE_VERSION = 1;
+
+const profileBundleSchema = z.object({
+  format: z.literal(PROFILE_BUNDLE_FORMAT),
+  formatVersion: z.literal(PROFILE_BUNDLE_VERSION),
+  gameVersion: z.string().max(20),
+  exportedAt: z.string().max(40),
+  profile: z.object({
+    displayName: z.string().trim().min(1).max(24),
+    difficulty: difficultySchema,
+    ngPlus: z.number().int().min(0).max(999),
+    createdAt: z.string().max(40),
+  }),
+  progress: z.object({
+    codex: z.array(z.string().max(60)).max(200),
+    endings: z.array(z.string().max(60)).max(60),
+    achievements: z.array(z.string().max(60)).max(200),
+    places: z.array(z.string().max(80)).max(100),
+    readNodes: z.array(z.string().max(80)).max(600),
+    visitedNodes: z.array(z.string().max(80)).max(600),
+    endingsMeta: z.record(z.string().max(60), z.string().max(40)),
+    rituals: z.array(z.string().max(60)).max(50),
+    platinumCeremonySeen: z.boolean(),
+    platinumUnlockedAt: z.string().max(40).nullable(),
+    seen: seenStateSchema.nullable(),
+    snapshots: z.array(decisionSnapshotSchema).max(MAX_SNAPSHOTS),
+  }),
+  saves: z.array(saveRowSchema).max(7),
+  settings: settingsSchema,
+  checksum: z.string().regex(/^sha256:[0-9a-f]{64}$/),
+});
+type ProfileBundle = z.infer<typeof profileBundleSchema>;
+
+/** JSON canônico: chaves de objeto ordenadas, sem espaços. */
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value) ?? "null";
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries
+    .map(([key, v]) => `${JSON.stringify(key)}:${canonicalJson(v)}`)
+    .join(",")}}`;
+}
+
+const SHA256_K = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1,
+  0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+  0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
+  0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
+  0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+  0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+  0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
+  0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+  0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+];
+
+/** SHA-256 em TypeScript puro (idêntico no cliente e no servidor). */
+function sha256Hex(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  const bitLength = bytes.length * 8;
+  const paddedLength = Math.ceil((bytes.length + 9) / 64) * 64;
+  const padded = new Uint8Array(paddedLength);
+  padded.set(bytes);
+  padded[bytes.length] = 0x80;
+  const view = new DataView(padded.buffer);
+  view.setUint32(paddedLength - 4, bitLength >>> 0);
+  view.setUint32(paddedLength - 8, Math.floor(bitLength / 0x100000000));
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
+  for (let block = 0; block < paddedLength; block += 64) {
+    for (let i = 0; i < 16; i++) {
+      w[i] = view.getUint32(block + i * 4);
+    }
+    for (let i = 16; i < 64; i++) {
+      const a = w[i - 15] ?? 0;
+      const b = w[i - 2] ?? 0;
+      const s0 = rotr(a, 7) ^ rotr(a, 18) ^ (a >>> 3);
+      const s1 = rotr(b, 17) ^ rotr(b, 19) ^ (b >>> 10);
+      w[i] = ((w[i - 16] ?? 0) + s0 + (w[i - 7] ?? 0) + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const s1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const temp1 =
+        (h + s1 + ch + (SHA256_K[i] ?? 0) + (w[i] ?? 0)) >>> 0;
+      const s0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const temp2 = (s0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + temp1) >>> 0;
+      d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0;
+    h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0;
+    h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7]
+    .map((value) => value.toString(16).padStart(8, "0"))
+    .join("");
+}
+
+/** Checksum do pacote: SHA-256 do JSON canônico sem o campo checksum. */
+function bundleChecksum(bundle: Omit<ProfileBundle, "checksum">): string {
+  return `sha256:${sha256Hex(canonicalJson(bundle))}`;
+}
 
 const profileSchema = z.object({
   id: z.number().int(),
@@ -207,6 +414,14 @@ const profileSchema = z.object({
   readNodes: z.array(z.string()),
   visitedNodes: z.array(z.string()),
   endingsMeta: z.record(z.string(), z.string()),
+  // v9.6: rituais realizados (platina), cerimônia vista e data da platina.
+  rituals: z.array(z.string()),
+  platinumCeremonySeen: z.boolean(),
+  platinumUnlockedAt: z.string().nullable(),
+  // v9.8: estado "visto" dos pontinhos (null = linha de base pendente) e
+  // snapshots: legado v9.8 ignorado desde a v10.0 (ver nota acima).
+  seen: seenStateSchema.nullable(),
+  snapshots: z.array(decisionSnapshotSchema),
   saves: z.array(saveRowSchema),
 });
 
@@ -235,6 +450,33 @@ function parseEndingsMeta(raw: string): Record<string, string> {
     // fall through
   }
   return {};
+}
+
+/** Estado "visto" gravado; '' ou JSON inválido = linha de base pendente. */
+function parseSeenState(raw: string): SeenState | null {
+  if (!raw) return null;
+  try {
+    const parsed = seenStateSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Snapshots gravados; entradas inválidas são descartadas, nunca travam. */
+function parseSnapshots(raw: string): DecisionSnapshot[] {
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return [];
+    const snapshots: DecisionSnapshot[] = [];
+    for (const entry of value) {
+      const parsed = decisionSnapshotSchema.safeParse(entry);
+      if (parsed.success) snapshots.push(parsed.data);
+    }
+    return capSnapshots(snapshots);
+  } catch {
+    return [];
+  }
 }
 
 function parseReputation(raw: string): z.infer<typeof reputationSchema> {
@@ -311,6 +553,11 @@ async function loadProgress(ctx: Ctx, profileId: number) {
       readNodes: [] as string[],
       visitedNodes: [] as string[],
       endingsMeta: {} as Record<string, string>,
+      rituals: [] as string[],
+      platinumCeremonySeen: false,
+      platinumUnlockedAt: null as Date | null,
+      seen: null as SeenState | null,
+      snapshots: [] as DecisionSnapshot[],
     };
   return {
     codex: parseJsonArray(row.codexJson),
@@ -320,6 +567,11 @@ async function loadProgress(ctx: Ctx, profileId: number) {
     readNodes: parseJsonArray(row.readNodesJson),
     visitedNodes: parseJsonArray(row.visitedNodesJson),
     endingsMeta: parseEndingsMeta(row.endingsMetaJson),
+    rituals: parseJsonArray(row.ritualsJson),
+    platinumCeremonySeen: row.platinumCeremonySeen !== 0,
+    platinumUnlockedAt: row.platinumUnlockedAt ?? null,
+    seen: parseSeenState(row.seenJson),
+    snapshots: parseSnapshots(row.snapshotsJson),
   };
 }
 
@@ -334,6 +586,11 @@ async function storeProgress(
     readNodes?: string[];
     visitedNodes?: string[];
     endingsMeta?: Record<string, string>;
+    rituals?: string[];
+    platinumCeremonySeen?: boolean;
+    platinumUnlockedAt?: Date | null;
+    seen?: SeenState | null;
+    snapshots?: DecisionSnapshot[];
   },
 ) {
   const db = ctx.db<typeof schema>();
@@ -346,6 +603,11 @@ async function storeProgress(
     readNodesJson: JSON.stringify(next.readNodes ?? []),
     visitedNodesJson: JSON.stringify(next.visitedNodes ?? []),
     endingsMetaJson: JSON.stringify(next.endingsMeta ?? {}),
+    ritualsJson: JSON.stringify(next.rituals ?? []),
+    platinumCeremonySeen: next.platinumCeremonySeen ? 1 : 0,
+    platinumUnlockedAt: next.platinumUnlockedAt ?? null,
+    seenJson: next.seen ? JSON.stringify(next.seen) : "",
+    snapshotsJson: JSON.stringify(capSnapshots(next.snapshots ?? [])),
     updatedAt: new Date(),
   };
   await db
@@ -509,6 +771,15 @@ export const Actions = {
           readNodes: progress ? parseJsonArray(progress.readNodesJson) : [],
           visitedNodes: progress ? parseJsonArray(progress.visitedNodesJson) : [],
           endingsMeta: progress ? parseEndingsMeta(progress.endingsMetaJson) : {},
+          rituals: progress ? parseJsonArray(progress.ritualsJson) : [],
+          platinumCeremonySeen: progress
+            ? progress.platinumCeremonySeen !== 0
+            : false,
+          platinumUnlockedAt: progress?.platinumUnlockedAt
+            ? progress.platinumUnlockedAt.toISOString()
+            : null,
+          seen: progress ? parseSeenState(progress.seenJson) : null,
+          snapshots: progress ? parseSnapshots(progress.snapshotsJson) : [],
           saves: saveRows
             .filter((row) => row.profileId === player.id)
             .map((row) => ({
@@ -762,15 +1033,29 @@ export const Actions = {
 
   recordProgress: defineAction({
     description:
-      "Merges newly unlocked codex entries, endings (with discovery dates), achievements, visited album places, read scenes and visited scenes into a player profile's permanent progress.",
+      "Merges newly unlocked codex entries, endings (with discovery dates), achievements, visited album places, read scenes, visited scenes and performed rituals into a player profile's permanent progress; also records the platinum ceremony as seen.",
     request: z.object({
       profileId: z.number().int().positive(),
       codex: z.array(z.string().max(60)).max(60),
-      endings: z.array(z.string().max(60)).max(23),
+      endings: z.array(z.string().max(60)).max(25), // v10.0: 17 desfechos + 6 definitivos + 2 secretos
       achievements: z.array(z.string().max(60)).max(60),
       places: z.array(z.string().max(80)).max(40),
       readNodes: z.array(z.string().max(80)).max(600).default([]),
       visitedNodes: z.array(z.string().max(80)).max(600).default([]),
+      // v9.6: rituais realizados (platina) e cerimônia vista. Defaults
+      // mantêm chamadas antigas válidas.
+      rituals: z.array(z.string().max(60)).max(20).default([]),
+      platinumCeremonySeen: z.boolean().default(false),
+      // v9.8: quando presente (não-null), substitui o estado "visto"
+      // dos pontinhos do perfil (o cliente sempre manda a lista
+      // completa). null/ausente = manter o que está gravado.
+      // v10.0: snapshots é aceito por compatibilidade e ignorado.
+      seen: seenStateSchema.nullable().default(null),
+      snapshots: z
+        .array(decisionSnapshotSchema)
+        .max(MAX_SNAPSHOTS)
+        .nullable()
+        .default(null),
     }),
     response: z.object({
       codex: z.array(z.string()),
@@ -780,29 +1065,59 @@ export const Actions = {
       readNodes: z.array(z.string()),
       visitedNodes: z.array(z.string()),
       endingsMeta: z.record(z.string(), z.string()),
+      rituals: z.array(z.string()),
+      platinumCeremonySeen: z.boolean(),
+      platinumUnlockedAt: z.string().nullable(),
+      seen: seenStateSchema.nullable(),
+      snapshots: z.array(decisionSnapshotSchema),
     }),
     async handler(ctx, args) {
       await requirePlayer(ctx, args.profileId);
       const current = await loadProgress(ctx, args.profileId);
       const endingsMeta = { ...current.endingsMeta };
-      const nowIso = new Date().toISOString();
+      const now = new Date();
+      const nowIso = now.toISOString();
       for (const endingId of args.endings) {
         if (!endingsMeta[endingId]) endingsMeta[endingId] = nowIso;
       }
+      const achievements = [
+        ...new Set([...current.achievements, ...args.achievements]),
+      ];
+      // A data da platina é gravada uma única vez, quando a conquista
+      // master entra no perfil; a cerimônia vista nunca é desmarcada.
+      const platinumUnlockedAt =
+        current.platinumUnlockedAt ??
+        (achievements.includes("vigilia-completa") ? now : null);
       const next = {
         codex: [...new Set([...current.codex, ...args.codex])],
         endings: [...new Set([...current.endings, ...args.endings])],
-        achievements: [...new Set([...current.achievements, ...args.achievements])],
+        achievements,
         places: [...new Set([...current.places, ...args.places])],
         readNodes: [...new Set([...current.readNodes, ...args.readNodes])].slice(-600),
         visitedNodes: [
           ...new Set([...current.visitedNodes, ...args.visitedNodes]),
         ].slice(-600),
         endingsMeta,
+        rituals: [...new Set([...current.rituals, ...args.rituals])],
+        platinumCeremonySeen:
+          current.platinumCeremonySeen || args.platinumCeremonySeen,
+        platinumUnlockedAt,
+        // v9.8: seen só muda quando o cliente manda a lista completa;
+        // desbloqueios comuns preservam o que está gravado.
+        seen: args.seen ?? current.seen,
+        // v10.0: snapshots de decisão removidos — o campo é aceito por
+        // compatibilidade, mas ignorado; o que já estava gravado fica
+        // como está (nunca exibido, nunca retomado, nada novo entra).
+        snapshots: capSnapshots(current.snapshots),
       };
       await storeProgress(ctx, args.profileId, next);
       ctx.invalidateQueries();
-      return next;
+      return {
+        ...next,
+        platinumUnlockedAt: platinumUnlockedAt
+          ? platinumUnlockedAt.toISOString()
+          : null,
+      };
     },
   }),
 
@@ -825,6 +1140,14 @@ export const Actions = {
         readNodes: [],
         visitedNodes: [],
         endingsMeta: {},
+        rituals: [],
+        platinumCeremonySeen: false,
+        platinumUnlockedAt: null,
+        // v9.8: progresso zerado também zera pontinhos e pontos de
+        // decisão; o "visto" fica registrado como vazio para os próximos
+        // desbloqueios acenderem o pontinho normalmente.
+        seen: { codex: [], tales: [] },
+        snapshots: [],
       });
       await db
         .update(schema.players)
@@ -870,6 +1193,161 @@ export const Actions = {
         .where(eq(schema.players.id, args.profileId));
       ctx.invalidateQueries();
       return { ok: true, ngPlus };
+    },
+  }),
+
+  importProfile: defineAction({
+    description:
+      "Imports a portable profile backup (v9.8): strictly validates the versioned bundle and its SHA-256 checksum, then either creates a new profile (respecting the 8-profile cap and unique names) or replaces an explicitly chosen existing profile, optionally applying the bundle's device settings. Never overwrites silently — the client shows a preview and explicit confirmation first.",
+    request: z.object({
+      bundle: profileBundleSchema,
+      mode: z.enum(["novo", "substituir"]),
+      replaceProfileId: z.number().int().positive().nullable().default(null),
+      displayName: z.string().trim().min(1).max(24).nullable().default(null),
+      applySettings: z.boolean().default(false),
+    }),
+    response: z.object({ ok: z.literal(true), profileId: z.number() }),
+    async handler(ctx, args): Promise<{ ok: true; profileId: number }> {
+      const { bundle } = args;
+      // Integridade: o checksum é conferido de novo aqui — arquivo ou
+      // código corrompido/adulterado é recusado sem tocar em nenhum perfil.
+      const { checksum, ...unsigned } = bundle;
+      if (bundleChecksum(unsigned) !== checksum) {
+        throw new Error(
+          "Este backup está corrompido ou foi adulterado (a soma de verificação não confere). Nenhum perfil foi alterado — gere o arquivo ou o código de novo no aparelho de origem.",
+        );
+      }
+      const slots = bundle.saves.map((save) => save.slot);
+      if (new Set(slots).size !== slots.length) {
+        throw new Error(
+          "Este backup tem saves repetidos no mesmo espaço e não pode ser importado. Nenhum perfil foi alterado.",
+        );
+      }
+      const displayName = (args.displayName ?? bundle.profile.displayName).trim();
+      const db = ctx.db<typeof schema>();
+      const existing = await db.select().from(schema.players);
+      const now = new Date();
+      let profileId: number;
+      if (args.mode === "novo") {
+        if (existing.length >= MAX_PROFILES) {
+          throw new Error(
+            `Limite de ${MAX_PROFILES} perfis atingido neste aparelho. Apague um perfil antigo ou escolha substituir um existente — nada foi importado.`,
+          );
+        }
+        if (
+          existing.some(
+            (player) =>
+              player.displayName.trim().toLowerCase() ===
+              displayName.toLowerCase(),
+          )
+        ) {
+          throw new Error(
+            `Já existe um jogador chamado “${displayName}” neste aparelho. Mude o nome na prévia ou escolha substituir esse perfil — nada foi importado.`,
+          );
+        }
+        const createdAt = new Date(bundle.profile.createdAt);
+        const inserted = await db
+          .insert(schema.players)
+          .values({
+            displayName,
+            difficulty: bundle.profile.difficulty,
+            ngPlus: bundle.profile.ngPlus,
+            createdAt: Number.isNaN(createdAt.getTime()) ? now : createdAt,
+            updatedAt: now,
+            lastPlayedAt: now,
+          })
+          .returning({ id: schema.players.id });
+        const insertedId = inserted[0]?.id;
+        if (!insertedId) {
+          throw new Error("Não foi possível importar o perfil. Tente de novo.");
+        }
+        profileId = insertedId;
+      } else {
+        if (!args.replaceProfileId) {
+          throw new Error(
+            "Escolha qual perfil existente será substituído — a importação nunca sobrescreve em silêncio.",
+          );
+        }
+        await requirePlayer(ctx, args.replaceProfileId);
+        if (
+          existing.some(
+            (player) =>
+              player.id !== args.replaceProfileId &&
+              player.displayName.trim().toLowerCase() ===
+                displayName.toLowerCase(),
+          )
+        ) {
+          throw new Error(
+            `Já existe outro jogador chamado “${displayName}” neste aparelho. Mude o nome na prévia — nada foi importado.`,
+          );
+        }
+        profileId = args.replaceProfileId;
+        await db
+          .delete(schema.playerSaves)
+          .where(eq(schema.playerSaves.profileId, profileId));
+        await db
+          .update(schema.players)
+          .set({
+            displayName,
+            difficulty: bundle.profile.difficulty,
+            ngPlus: bundle.profile.ngPlus,
+            updatedAt: now,
+            lastPlayedAt: now,
+          })
+          .where(eq(schema.players.id, profileId));
+      }
+      const platinumUnlockedAt = bundle.progress.platinumUnlockedAt
+        ? new Date(bundle.progress.platinumUnlockedAt)
+        : null;
+      await storeProgress(ctx, profileId, {
+        codex: [...new Set(bundle.progress.codex)],
+        endings: [...new Set(bundle.progress.endings)],
+        achievements: [...new Set(bundle.progress.achievements)],
+        places: [...new Set(bundle.progress.places)],
+        readNodes: [...new Set(bundle.progress.readNodes)].slice(-600),
+        visitedNodes: [...new Set(bundle.progress.visitedNodes)].slice(-600),
+        endingsMeta: bundle.progress.endingsMeta,
+        rituals: [...new Set(bundle.progress.rituals)],
+        platinumCeremonySeen: bundle.progress.platinumCeremonySeen,
+        platinumUnlockedAt:
+          platinumUnlockedAt && !Number.isNaN(platinumUnlockedAt.getTime())
+            ? platinumUnlockedAt
+            : null,
+        seen: bundle.progress.seen,
+        // v10.0: snapshots de bundles antigos são ignorados.
+        snapshots: [],
+      });
+      for (const save of bundle.saves) {
+        const updatedAt = new Date(save.updatedAt);
+        await db.insert(schema.playerSaves).values({
+          profileId,
+          slot: save.slot,
+          playerName: save.playerName,
+          nodeId: save.nodeId,
+          lucidity: save.lucidity,
+          knowledge: save.knowledge,
+          fatigue: save.fatigue,
+          sleepDebt: save.sleepDebt,
+          clockMinutes: save.clockMinutes,
+          day: save.day,
+          cluesJson: JSON.stringify(save.clues),
+          itemsJson: JSON.stringify(save.items),
+          flagsJson: JSON.stringify(save.flags),
+          historyJson: JSON.stringify(save.history),
+          locationLabel: save.locationLabel,
+          reputationJson: JSON.stringify(save.reputation),
+          returnNodeId: save.returnNodeId,
+          label: save.slot === 0 ? null : save.label,
+          updatedAt: Number.isNaN(updatedAt.getTime()) ? now : updatedAt,
+        });
+      }
+      const device = await loadDevice(ctx);
+      await storeDevice(ctx, {
+        settings: args.applySettings ? bundle.settings : device.settings,
+        activeProfileId: profileId,
+      });
+      ctx.invalidateQueries();
+      return { ok: true, profileId };
     },
   }),
 
@@ -968,6 +1446,29 @@ export const Actions = {
         }),
       ),
       secretPlaceId: z.string(),
+      platinum: z.object({
+        achievement: z.object({
+          id: z.string(),
+          title: z.string(),
+          description: z.string(),
+        }),
+        requirements: z.object({
+          achievements: z.number(),
+          places: z.number(),
+          rituals: z.number(),
+        }),
+        artFile: z.string(),
+        note: z.string(),
+      }),
+      tideHints: z.object({
+        endings: z.record(z.string(), z.object({ chapter: z.number().nullable(), whisper: z.string(), direct: z.string() })),
+        pages: z.record(z.string(), z.object({ chapter: z.number().nullable(), whisper: z.string(), direct: z.string() })),
+        rituals: z.record(z.string(), z.object({ chapter: z.number().nullable(), whisper: z.string(), direct: z.string() })),
+        achievements: z.record(z.string(), z.object({ chapter: z.number().nullable(), whisper: z.string(), direct: z.string() })),
+        codex: z.record(z.string(), z.object({ chapter: z.number().nullable(), whisper: z.string(), direct: z.string() })),
+        places: z.record(z.string(), z.object({ chapter: z.number().nullable(), whisper: z.string(), direct: z.string() })),
+        tales: z.record(z.string(), z.object({ chapter: z.number().nullable(), whisper: z.string(), direct: z.string() })),
+      }),
       npcTales: z.array(
         z.object({
           id: z.string(),
@@ -988,6 +1489,7 @@ export const Actions = {
             neutra: z.string(),
             tensa: z.string(),
             estranha: z.string(),
+            exausta: z.string(),
           }),
           expressions: z.array(z.string()),
         }),
@@ -1012,6 +1514,7 @@ export const Actions = {
         endings: z.number(),
         codex: z.number(),
         achievements: z.number(),
+        platinumAchievements: z.number(),
         places: z.number(),
         rituals: z.number(),
         clues: z.number(),
@@ -1038,7 +1541,7 @@ export const Actions = {
       images: z.array(
         z.object({
           id: z.string(),
-          kind: z.enum(["cena", "emblema", "fundo-menu", "retrato", "folha-retratos"]),
+          kind: z.enum(["cena", "emblema", "fundo-menu", "retrato", "folha-retratos", "platina"]),
           file: z.string(),
           format: z.literal("webp"),
           width: z.number(),
@@ -1078,6 +1581,7 @@ export const Actions = {
         scenePlates: z.number(),
         portraits: z.number(),
         portraitSheets: z.number(),
+        platinumArt: z.number(),
         audioFiles: z.number(),
       }),
       note: z.string(),
@@ -1141,9 +1645,9 @@ export const Actions = {
       return {
         game: "A Maré que Sussurra",
         creator: "r_leichter",
-        gameVersion: "9.1",
+        gameVersion: "10.0",
         overview:
-          "Estado do jogo no servidor: um registro único de aparelho (configurações + perfil ativo), até 8 perfis de jogador, saves por perfil em 7 slots (0 = autosave/Continuar, 1–6 = manuais nomeados) e progresso permanente por perfil (codex, finais, conquistas, álbum, cenas lidas/visitadas, datas dos finais). Todo o conteúdo do jogo (história, catálogos, imagens e sons) é estático e não faz parte deste estado. Reimplementar as 12 ações abaixo com a mesma semântica sobre localStorage reproduz o comportamento sem mudar a interface.",
+          "Estado do jogo no servidor: um registro único de aparelho (configurações + perfil ativo), até 8 perfis de jogador, saves por perfil em 7 slots (0 = autosave/Continuar, 1–6 = manuais nomeados) e progresso permanente por perfil (codex, finais, conquistas, álbum, cenas lidas/visitadas, datas dos finais, rituais realizados, platina e estado 'visto' dos pontinhos de novidade — v9.8; snapshots de pontos de decisão foram removidos na v10.0 e o campo é só compatibilidade ignorada). Todo o conteúdo do jogo (história, catálogos, imagens e sons) é estático e não faz parte deste estado. Reimplementar as 13 ações abaixo com a mesma semântica sobre localStorage reproduz o comportamento sem mudar a interface, incluindo o perfil portátil (exportar/importar) descrito nas notas.",
         storageModel: [
           {
             entity: "device",
@@ -1171,7 +1675,7 @@ export const Actions = {
             table: "player_progress",
             key: "profileId",
             description:
-              "Progresso permanente do perfil, que sobrevive a saves individuais: codex, finais vistos, conquistas, lugares do álbum, cenas já lidas, cenas visitadas e data de descoberta de cada final.",
+              "Progresso permanente do perfil, que sobrevive a saves individuais: codex, finais vistos, conquistas, lugares do álbum, cenas já lidas, cenas visitadas, data de descoberta de cada final, rituais realizados, estado da platina (cerimônia vista/data), estado 'visto' dos pontinhos de novidade. (snapshotsJson é legado da v9.8: pontos de decisão removidos na v10.0 — ignorado, nunca exibido.)",
           },
         ],
         fields: [
@@ -1191,8 +1695,8 @@ export const Actions = {
           { entity: "save", field: "clockMinutes", type: "integer", constraints: "0–1439 (minutos desde 00:00 do relógio do jogo)", defaultValue: "—" },
           { entity: "save", field: "day", type: "integer", constraints: "1–9999 (dia do relógio do jogo)", defaultValue: "—" },
           { entity: "save", field: "cluesJson / itemsJson", type: "text (JSON array)", constraints: "array de ids string de até 60 caracteres, no máximo 120 itens", defaultValue: "'[]'" },
-          { entity: "save", field: "flagsJson", type: "text (JSON array)", constraints: "array de strings de até 80 caracteres, no máximo 400 (memórias de NPC, estado do sono, rituais etc.)", defaultValue: "'[]'" },
-          { entity: "save", field: "historyJson", type: "text (JSON array)", constraints: "array de ids de cena de até 80 caracteres, no máximo 300 (cenas por onde este save passou)", defaultValue: "'[]'" },
+          { entity: "save", field: "flagsJson", type: "text (JSON array)", constraints: "array de strings de até 80 caracteres, no máximo 800 (memórias de NPC, estado do sono, rituais, flags visto:<nó> da v9.3 etc.)", defaultValue: "'[]'" },
+          { entity: "save", field: "historyJson", type: "text (JSON array)", constraints: "array de ids de cena de até 80 caracteres, no máximo 2000 (cenas por onde este save passou)", defaultValue: "'[]'" },
           { entity: "save", field: "locationLabel", type: "text", constraints: "até 80 caracteres, pode ser string vazia (rótulo do lugar atual)", defaultValue: "—" },
           { entity: "save", field: "reputationJson", type: "text (JSON object)", constraints: "objeto { pescadores, arquivo, culto }, cada um inteiro de −5 a 5; leitura inválida volta para {0,0,0}", defaultValue: "'{\"pescadores\":0,\"arquivo\":0,\"culto\":0}'" },
           { entity: "save", field: "returnNodeId", type: "text | null", constraints: "até 80 caracteres ou null (cena de retorno após interlúdios de sono/sonho/ritual)", defaultValue: "null" },
@@ -1202,13 +1706,26 @@ export const Actions = {
           { entity: "progress", field: "placesJson", type: "text (JSON array)", constraints: "entradas 'placeId' ou 'placeId|Dia X • HH:MM' (carimbo do relógio do jogo na primeira visita)", defaultValue: "'[]'" },
           { entity: "progress", field: "readNodesJson / visitedNodesJson", type: "text (JSON array)", constraints: "ids de cenas lidas/visitadas; recordProgress mantém apenas os últimos 600 de cada", defaultValue: "'[]'" },
           { entity: "progress", field: "endingsMetaJson", type: "text (JSON object)", constraints: "objeto endingId → data ISO 8601 da PRIMEIRA descoberta daquele final pelo perfil", defaultValue: "'{}'" },
+          { entity: "progress", field: "ritualsJson", type: "text (JSON array)", constraints: "ids dos rituais já realizados pelo perfil (v9.6, platina), sem duplicatas; perfis antigos derivam de flags/histórico dos saves na leitura do cliente", defaultValue: "'[]'" },
+          { entity: "progress", field: "platinumCeremonySeen", type: "integer (0/1)", constraints: "1 depois que a cerimônia da platina foi vista e confirmada; nunca volta a 0 exceto em resetProgress", defaultValue: "0" },
+          { entity: "progress", field: "platinumUnlockedAt", type: "timestamp_ms | null", constraints: "instante em que a conquista master 'vigilia-completa' entrou no perfil; gravado uma única vez", defaultValue: "null" },
+          { entity: "progress", field: "seenJson", type: "text (JSON object ou '')", constraints: "v9.8: objeto { codex: string[], tales: string[] } com os registros do Codex e contos desbloqueados já vistos pelo jogador (pontinhos de novidade); '' = nunca registrado (perfil anterior à v9.8) — o cliente grava a linha de base com tudo que já estava desbloqueado na primeira abertura, para o passado não acender pontinho; leitura inválida volta para '' (null na interface)", defaultValue: "''" },
+          { entity: "progress", field: "snapshotsJson", type: "text (JSON array)", constraints: "LEGADO v9.8, removido na v10.0: snapshots de pontos de decisão não são mais registrados, exibidos nem retomados (escolha feita não tem volta). A coluna/campo permanece aceito por compatibilidade; valores antigos são ignorados e importações gravam []. Formato antigo de cada item: { id, chapter 1–7, nodeId, location, day, clockMinutes, takenAt ISO, state } com state no formato de um save", defaultValue: "'[]'" },
           { entity: "device", field: "settingsJson", type: "text (JSON object)", constraints: "objeto settings completo; ver settingsDefaults e settingsNotes", defaultValue: "settingsDefaults" },
           { entity: "device", field: "activeProfileId", type: "integer | null", constraints: "id do perfil ativo; getState faz fallback para o primeiro perfil se o id não existir mais", defaultValue: "null" },
         ],
         settingsDefaults: defaultSettings,
         settingsNotes: [
           "textSpeed: 'lenta' | 'normal' | 'rapida' | 'instantanea'. fontSize: 'pequena' | 'media' | 'grande'. autoSpeed: 'lenta' | 'normal' | 'rapida'.",
-          "effects, ambientSound, confirmExit, reduceMotion, highContrast, readableFont, muted: booleanos.",
+          "effects, ambientSound, confirmExit, reduceMotion, highContrast, readableFont, muted, immersiveScenes, envTracks, sleepRecovery: booleanos.",
+          "envTracks (v9.2, teste interno): trilha sonora procedural por ambiente; default true — configurações anteriores à v9.2 ganham true na leitura tolerante.",
+          "sleepRecovery (v9.3, teste interno): marca interna de recuperação do sono; default false. O cliente grava true ao escolher dormir e limpa ao acordar; se o app recarregar no meio, a abertura restaura a cena salva em vez do menu. Não é uma preferência do jogador.",
+          "tapAdvance (v9.4, teste interno): toque em qualquer lugar da área de leitura avança o texto; default true.",
+          "newsSeenVersion (v9.5, teste interno): string com a última versão cujas novidades foram abertas neste aparelho; default '' (nunca abriu — o selo de novidade aparece uma vez para a versão atual). Abrir a tela Novidades grava a versão atual. Na v9.6 o selo reaparece uma vez para as novidades da platina.",
+          "confirmDangerousSleep (v9.8, teste interno): booleano, default true. Ao escolher dormir em lugar de qualidade improvisado/perigoso, o cliente mostra modal de confirmação (lugar, qualidade em palavras, horas, horário de acordar e riscos) com 'Dormir mesmo assim'/'Voltar', no modo normal e no Imersivo; sono seguro nunca mostra o modal; escolha de sono bloqueada (sem sono/recarga/maré) continua mostrando só o motivo do bloqueio.",
+          "lineHeight (v9.8, teste interno): 'compacta' | 'normal' | 'espacosa', default 'normal' — altura de linha do texto da história (normal = o comportamento anterior: 1.625 no modo normal, 1.9 no Imersivo; compacta = 1.45; espacosa = 2.05), combinada com fontSize.",
+          "immersiveWidth (v9.8, teste interno): 'estreita' (52ch) | 'normal' (68ch) | 'larga' (84ch), default 'normal' — largura do painel de leitura, das escolhas e da barra de controles no Modo Imersivo.",
+          "readingTheme (v9.8, teste interno): 'noite' (atual) | 'sepia', default 'noite' — painel de leitura e botões de escolha em papel envelhecido com texto em tinta escura e acentos ajustados, no modo normal e no Imersivo; o restante da interface não muda.",
           "volumeMaster, volumeAmbient, volumeEffects: inteiros de 0 a 100.",
           "Leitura tolerante: settings gravadas antes da v8 ganham os defaults dos campos novos que faltarem; se o JSON inteiro for inválido, voltam todos os defaults. saveSettings sempre grava o objeto completo e preserva o activeProfileId.",
         ],
@@ -1217,7 +1734,7 @@ export const Actions = {
             name: "getState",
             request: "{}",
             behavior:
-              "Retorna { profiles, activeProfileId, settings }: perfis ordenados por id, cada um com seus saves (ordenados por slot) e seu progresso embutidos; settings do aparelho. Se activeProfileId não corresponder a nenhum perfil, devolve o id do primeiro perfil (ou null se não houver nenhum). Não escreve nada.",
+              "Retorna { profiles, activeProfileId, settings }: perfis ordenados por id, cada um com seus saves (ordenados por slot) e seu progresso embutidos (incluindo rituals, platinumCeremonySeen e platinumUnlockedAt da v9.6, e seen da v9.8 — seen null quando a linha de base dos pontinhos ainda não foi gravada; snapshots é legado ignorado (removido na v10.0)); settings do aparelho. Se activeProfileId não corresponder a nenhum perfil, devolve o id do primeiro perfil (ou null se não houver nenhum). Não escreve nada.",
             validations: [],
             errors: [],
           },
@@ -1298,12 +1815,13 @@ export const Actions = {
           {
             name: "recordProgress",
             request:
-              "{ profileId: number, codex: string[], endings: string[], achievements: string[], places: string[], readNodes?: string[], visitedNodes?: string[] }",
+              "{ profileId: number, codex: string[], endings: string[], achievements: string[], places: string[], readNodes?: string[], visitedNodes?: string[], rituals?: string[], platinumCeremonySeen?: boolean, seen?: { codex: string[], tales: string[] } | null, snapshots?: Snapshot[] | null }",
             behavior:
-              "MERGE no progresso do perfil: cada lista vira a união (sem duplicatas, ordem existente primeiro, novos ao final) da lista gravada com a enviada; readNodes/visitedNodes são cortados nos últimos 600; para cada final novo, endingsMeta[final] = agora (ISO 8601) apenas se ainda não tiver data. Retorna o progresso mesclado completo { codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta }.",
+              "MERGE no progresso do perfil: cada lista vira a união (sem duplicatas, ordem existente primeiro, novos ao final) da lista gravada com a enviada; readNodes/visitedNodes são cortados nos últimos 600; para cada final novo, endingsMeta[final] = agora (ISO 8601) apenas se ainda não tiver data; rituals (v9.6) também é união; platinumCeremonySeen só liga (OR) e nunca desliga; quando a conquista 'vigilia-completa' entra e platinumUnlockedAt ainda é null, grava agora uma única vez. v9.8: seen, quando enviado não-null, SUBSTITUI o gravado (o cliente manda sempre a lista completa); null/ausente mantém o gravado. v10.0: snapshots é aceito por compatibilidade e IGNORADO (pontos de decisão removidos; nenhum snapshot novo é gravado). Retorna o progresso mesclado completo { codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta, rituals, platinumCeremonySeen, platinumUnlockedAt, seen, snapshots }.",
             validations: [
               "o perfil precisa existir",
-              "codex ≤ 60 itens de até 60 caracteres; endings ≤ 23; achievements ≤ 60; places ≤ 40 itens de até 80 caracteres; readNodes/visitedNodes ≤ 600 itens de até 80 caracteres",
+              "codex ≤ 60 itens de até 60 caracteres; endings ≤ 25 (v10.0: 17 desfechos de capítulo + 6 finais definitivos + 2 secretos); achievements ≤ 60; places ≤ 40 itens de até 80 caracteres; readNodes/visitedNodes ≤ 600 itens de até 80 caracteres; rituals ≤ 20 itens de até 60 caracteres",
+              "seen.codex ≤ 200 e seen.tales ≤ 50 itens de até 60 caracteres; snapshots (legado ignorado) ≤ 280 itens validados por schema",
             ],
             errors: ["Este perfil de jogador não existe mais."],
           },
@@ -1311,7 +1829,7 @@ export const Actions = {
             name: "resetProgress",
             request: "{ profileId: number }",
             behavior:
-              "Apaga TODOS os saves do perfil e zera o progresso (codex, finais, conquistas, lugares, lidos, visitados, endingsMeta) e ngPlus = 0. Mantém o perfil, a dificuldade e as configurações. Retorna { ok: true }.",
+              "Apaga TODOS os saves do perfil e zera o progresso (codex, finais, conquistas, lugares, lidos, visitados, endingsMeta, rituais, platina/cerimônia e o legado snapshots) e ngPlus = 0; seen fica gravado como { codex: [], tales: [] } para os próximos desbloqueios acenderem o pontinho. Mantém o perfil, a dificuldade e as configurações. Retorna { ok: true }.",
             validations: ["o perfil precisa existir"],
             errors: ["Este perfil de jogador não existe mais."],
           },
@@ -1331,6 +1849,27 @@ export const Actions = {
             validations: ["o perfil precisa existir"],
             errors: ["Este perfil de jogador não existe mais."],
           },
+          {
+            name: "importProfile",
+            request:
+              "{ bundle: <pacote de perfil portátil v1, ver notas>, mode: 'novo' | 'substituir', replaceProfileId?: number | null, displayName?: string | null, applySettings?: boolean }",
+            behavior:
+              "Importa um backup de perfil (v9.8) depois da prévia e confirmação explícita do jogador no cliente. Confere o checksum SHA-256 do pacote de novo no servidor antes de tocar em qualquer perfil. mode 'novo': cria perfil novo (respeita o teto de 8 e nome único; displayName opcional substitui o nome do pacote), grava progresso e saves do pacote e torna o importado o perfil ativo. mode 'substituir': apaga os saves do perfil replaceProfileId escolhido, sobrescreve nome/dificuldade/ngPlus/progresso/saves dele com os do pacote (mantém o id) e o torna ativo. applySettings=true também substitui as configurações do aparelho pelas do pacote. Retorna { ok: true, profileId }. Nunca sobrescreve em silêncio: sem replaceProfileId em mode 'substituir', recusa.",
+            validations: [
+              "pacote validado por schema estrito: format 'a-mare-que-sussurra/perfil', formatVersion 1, limites de tamanho em todas as listas e campos (ver notas), saves ≤ 7 com slots 0–6 sem repetição; snapshots ≤ 280 aceitos e ignorados (legado v9.8, removido na v10.0 — a importação grava [])",
+              "checksum 'sha256:<hex>' confere com o SHA-256 do JSON canônico do pacote sem o campo checksum",
+              "mode 'novo': máximo de 8 perfis e nome único ignorando caixa; mode 'substituir': perfil alvo existe e nome não colide com outro perfil",
+              "dados importados são apenas dados validados — nunca executam código",
+            ],
+            errors: [
+              "Este backup está corrompido ou foi adulterado (a soma de verificação não confere). Nenhum perfil foi alterado — gere o arquivo ou o código de novo no aparelho de origem.",
+              "Este backup tem saves repetidos no mesmo espaço e não pode ser importado. Nenhum perfil foi alterado.",
+              "Limite de 8 perfis atingido neste aparelho. Apague um perfil antigo ou escolha substituir um existente — nada foi importado.",
+              "Já existe um jogador chamado “<nome>” neste aparelho. Mude o nome na prévia ou escolha substituir esse perfil — nada foi importado.",
+              "Escolha qual perfil existente será substituído — a importação nunca sobrescreve em silêncio.",
+              "Este perfil de jogador não existe mais.",
+            ],
+          },
         ],
         limits: [
           { name: "maxProfiles", value: "8 perfis por aparelho" },
@@ -1341,12 +1880,22 @@ export const Actions = {
           {
             name: "recordProgressCaps",
             value:
-              "codex ≤60, endings ≤23, achievements ≤60, places ≤40, readNodes/visitedNodes ≤600 por chamada",
+              "codex ≤60, endings ≤23, achievements ≤60, places ≤40, readNodes/visitedNodes ≤600, rituals ≤20 por chamada",
           },
           {
             name: "saveStateCaps",
             value:
-              "clues/items ≤120 itens (≤60 chars), flags ≤400 (≤80 chars), history ≤300 (≤80 chars)",
+              "clues/items ≤120 itens (≤60 chars), flags ≤800 (≤80 chars; inclui flags visto:<nó> da v9.3), history ≤2000 (≤80 chars)",
+          },
+          {
+            name: "decisionSnapshots",
+            value:
+              "v10.0: snapshots de pontos de decisão REMOVIDOS — nenhum registro, exibição ou retorno a decisões; o campo permanece só para bundles antigos não quebrarem (aceito, ignorado, exportado como [])",
+          },
+          {
+            name: "profileBundle",
+            value:
+              "v9.8: arquivo/código de backup aceito até 2 MB de texto no cliente; pacote formatVersion 1 com checksum SHA-256 obrigatório",
           },
         ],
         localStorageAdapter: {
@@ -1357,12 +1906,13 @@ export const Actions = {
             "a-mare-que-sussurra:profile:<id>:progress",
           ],
           guidance: [
-            "Troque apenas a camada de dados: client/src/api.ts passa a chamar funções locais com as mesmas assinaturas e respostas das 12 ações; App.tsx, story.ts, theme.css e os assets ficam idênticos.",
+            "Troque apenas a camada de dados: client/src/api.ts passa a chamar funções locais com as mesmas assinaturas e respostas das 13 ações; App.tsx, story.ts, theme.css e os assets ficam idênticos.",
             "device guarda { settings, activeProfileId, nextProfileId }: ids de perfil são inteiros sequenciais crescentes e NUNCA reutilizados após exclusão.",
-            "getState local deve montar exatamente o mesmo objeto { profiles: [{ id, displayName, createdAt, lastPlayedAt, difficulty, ngPlus, codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta, saves: [{ slot, label, updatedAt, ...estado }] }], activeProfileId, settings }, com timestamps em ISO 8601.",
+            "getState local deve montar exatamente o mesmo objeto { profiles: [{ id, displayName, createdAt, lastPlayedAt, difficulty, ngPlus, codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta, rituals, platinumCeremonySeen, platinumUnlockedAt, seen, snapshots (legado ignorado, pode ser []), saves: [{ slot, label, updatedAt, ...estado }] }], activeProfileId, settings }, com timestamps em ISO 8601; seen null = linha de base dos pontinhos ainda não gravada.",
             "Aplique as mesmas validações, limites e mensagens de erro em português das ações — a interface mostra essas mensagens ao jogador.",
-            "recordProgress local: união por conjunto preservando a ordem gravada e anexando os novos; corte de 600 nos lidos/visitados; endingsMeta só registra a primeira data de cada final.",
+            "recordProgress local: união por conjunto preservando a ordem gravada e anexando os novos; corte de 600 nos lidos/visitados; endingsMeta só registra a primeira data de cada final; rituals é união, platinumCeremonySeen só liga e platinumUnlockedAt grava uma vez quando 'vigilia-completa' entra; seen não-null substitui o gravado; snapshots é ignorado (removido na v10.0).",
             "saveGame local: upsert por (profileId, slot), label forçado para null no slot 0, updatedAt = agora e lastPlayedAt do perfil atualizado; deleteProfile apaga saves e progresso do perfil e recai o ativo para o primeiro restante.",
+            "importProfile local: mesma validação estrita e conferência de checksum do servidor antes de tocar em qualquer perfil; mode 'novo' respeita teto de 8 e nome único; mode 'substituir' exige o perfil alvo explícito e mantém o id dele; applySettings substitui as settings do aparelho; o perfil importado vira o ativo.",
             "Settings ausentes ou parciais (JSON antigo) ganham os defaults de settingsDefaults; settings totalmente inválidas voltam aos defaults.",
             "Tudo fica no navegador de cada jogador (sem conta e sem servidor); o volume é pequeno (saves são JSON de poucos KB), bem abaixo do limite típico de ~5 MB do localStorage por origem.",
           ],
@@ -1370,6 +1920,14 @@ export const Actions = {
         notes: [
           "As ações de conteúdo (exportStoryChapter, exportCatalog, exportAssets) e as de fidelidade (exportClientManifest, exportClientFile, exportAssetPart) são somente leitura e não fazem parte do estado do jogador; o adaptador localStorage não precisa delas em tempo de jogo.",
           "Nenhum telefone, conta ou verificação de WhatsApp é coletado nesta versão; a verificação real ficou para a etapa pública futura, como combinado com o criador.",
+          "v9.8 PERFIL PORTÁTIL — formato do pacote (arquivo .json e código de transferência têm o MESMO conteúdo): { format: 'a-mare-que-sussurra/perfil', formatVersion: 1, gameVersion: string, exportedAt: ISO 8601, profile: { displayName, difficulty, ngPlus, createdAt ISO }, progress: { codex[], endings[], achievements[], places[], readNodes[], visitedNodes[], endingsMeta{}, rituals[], platinumCeremonySeen, platinumUnlockedAt ISO|null, seen {codex[],tales[]}|null, snapshots[] (legado: exportado vazio desde a v10.0; bundles antigos com snapshots são aceitos e o campo é ignorado) }, saves: [{ slot, label, updatedAt ISO, ...estado completo do save }], settings: <objeto settings completo do aparelho de origem>, checksum: 'sha256:<64 hex>' }.",
+          "v9.8 checksum: SHA-256 (hex minúsculo) do JSON canônico do pacote SEM o campo checksum; JSON canônico = chaves de objeto ordenadas alfabeticamente em todos os níveis, arrays na ordem, sem espaços, strings/números como JSON.stringify. A implementação de referência é sha256Hex/canonicalJson em server/src/actions.ts, replicada idêntica no cliente (App.tsx) — qualquer implementação SHA-256 correta sobre os bytes UTF-8 do JSON canônico produz o mesmo valor.",
+          "v9.8 código de transferência: o texto 'MARE1.' seguido do base64url (sem padding, alfabeto A–Z a–z 0–9 - _) dos bytes UTF-8 do JSON do pacote completo (com checksum). Arquivo de backup: o mesmo JSON, formatado com indentação de 2 espaços, nome sugerido 'a-mare-que-sussurra-perfil-<nome>.json'.",
+          "v9.8 importação no cliente: aceita arquivo ou código colado até 2 MB de texto; valida formato/versão/checksum e mostra PRÉVIA (nome, dificuldade, capítulos desbloqueados derivados dos finais, registros de fim x/25, Codex, conquistas, % rumo à platina, data do backup, saves incluídos) antes de qualquer escrita; o jogador escolhe explicitamente criar novo perfil (nome editável na prévia; teto de 8 avisado) ou substituir um perfil existente escolhido (com aviso de que o atual será apagado) e se as configurações do backup serão aplicadas; só então chama importProfile, que revalida tudo. Backup corrompido/adulterado/versão desconhecida é recusado com mensagem em português sem tocar nos perfis.",
+          "v10.0 ESCOLHA SEM VOLTA: os pontos de decisão da v9.8 foram removidos por decisão do criador. O cliente não registra snapshots, nenhuma tela lista pontos visitados e não existe voltar a um estado anterior de decisão; a Crônica da Maré é somente-leitura (rotas visitadas + linha do tempo de consequências). Saves manuais e autosave continuam normais. Compatibilidade: o campo snapshots segue aceito nos schemas (recordProgress, bundle) e ignorado; valores antigos gravados nunca são exibidos nem retomados, exportações mandam snapshots: [] e importações gravam [].",
+          "v9.8 PONTINHOS DE NOVIDADE: pontinho dourado discreto (1) na escolha que leva a um menu de NPC com tópicos ainda não ouvidos e disponíveis naquele capítulo (inclusive submenu dentro de menu), (2) no botão Contos da Vila quando há conto desbloqueado ainda não visto, (3) no botão Codex quando há registro desbloqueado ainda não visto. Abrir a tela de destino marca como visto (seen) e apaga o pontinho. NUNCA há pontinho em 'Vasculhar este lugar com calma', em páginas escondidas do diário nem em conteúdo de capítulo bloqueado. Linha de base: perfil com seen null grava tudo que já estava desbloqueado como visto na primeira abertura da v9.8.",
+          "v9.8 REPORTAR PROBLEMA: botão na pausa e nas Configurações; formulário com categoria (Travou/quebrou, Visual, Som, Texto, Outro) + descrição livre; o relatório em texto anexa só contexto técnico (versão do jogo, capítulo, cena/nó atual, lugar, dificuldade, aparelho/navegador resumido do user agent, tamanho de tela, data/hora e os rótulos das últimas 3 escolhas da sessão) — nunca conteúdo de save nem dados pessoais; nome do perfil só se o jogador marcar a opção. O texto é mostrado antes, com 'Copiar relatório' e compartilhar quando o aparelho oferece. Nada é enviado automaticamente: quem manda é o jogador.",
+          "v9.8 CONFORTO DE LEITURA: lineHeight/immersiveWidth/readingTheme (ver settingsNotes) valem no modo normal e no Imersivo, combinam com fontSize/readableFont/highContrast e têm prévia ao vivo nas Configurações.",
         ],
       };
     },

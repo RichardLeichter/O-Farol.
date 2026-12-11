@@ -2,18 +2,19 @@
 
 Visual novel de terror cósmico lovecraftiano, criada por **r_leichter**.
 
-Esta é a versão pública do jogo, reconstruída com **fidelidade 100%** à
-versão original do Muse: mesmo código-fonte do cliente (`client/src/App.tsx`,
-`story.ts`, `theme.css`), mesmas **44 imagens originais** em WebP (conferidas
-por sha256, arquivo a arquivo, contra o manifesto de exportação), mesmos
-sons sintetizados por WebAudio, mesmas fontes (Cinzel e Crimson Pro) e o
-mesmo rodapé “Criado por r_leichter · VERSÃO 8.0.1 — VERSÃO OFICIAL”.
+Esta é a versão pública do jogo, sincronizada com **fidelidade 100%** à
+versão 10.0 do Muse: mesmo cliente (`client/src/App.tsx`, `story.ts`,
+`theme.css`), mesmas **158 imagens WebP** conferidas por sha256 contra o
+manifesto de exportação, mesmos sons sintetizados por WebAudio, mesmas
+fontes (Cinzel e Crimson Pro) e o rodapé “Criado por r_leichter ·
+VERSÃO 10.0 — VERSÃO OFICIAL”.
 
-A única diferença em relação ao Muse é a camada de dados: lá, perfis e
-saves viviam num servidor; aqui, as mesmas 12 ações de perfil/save/progresso
-rodam sobre o `localStorage` do navegador de cada jogador, com os mesmos
-formatos, limites e mensagens (ver `docs/SEMANTICA-SERVIDOR.md`). Nenhuma
-tela, texto, imagem ou som muda.
+A única diferença estrutural em relação ao Muse é a camada de dados: lá,
+perfis e saves viviam num servidor; aqui, as mesmas **13 ações** de
+perfil/save/progresso rodam sobre o `localStorage` do navegador de cada
+jogador, com os mesmos formatos, limites, merges e mensagens em português
+(ver `docs/SEMANTICA-SERVIDOR.md`). Nenhuma tela, texto, imagem ou som
+muda por causa disso.
 
 ## Como rodar
 
@@ -21,25 +22,42 @@ tela, texto, imagem ou som muda.
 npm install
 npm run dev     # decodifica as imagens e sobe o Vite
 npm run build   # decodifica as imagens e gera dist/
+npm run typecheck
 ```
 
-As imagens originais viajam no repositório em base64 (`assets-b64/*.b64`),
-porque o transporte de arquivos é somente texto. No build,
-`tools/decode-assets.mjs` decodifica cada uma para `client/src/assets/` e
+As imagens originais viajam no repositório em base64 (`assets-b64/*.b64` e
+partes `.b64.partNNN`), porque o transporte de arquivos é somente texto.
+No build, `tools/decode-assets.mjs` decodifica cada uma para
+`client/src/assets/` seguindo a lista explícita de partes do manifesto e
 confere o sha256 contra `assets-b64/manifest.json` — se qualquer byte
 divergir, o build falha.
+
+## Otimizações públicas da 10.0
+
+Sem mudar interface, textos, arte ou sons:
+
+- **Code-splitting no Vite**: chunks separados `vendor` (bibliotecas),
+  `story` (conteúdo da história) e `index` (o App), cada um com hash
+  próprio. Atualizações futuras baixam só o chunk que mudou.
+- **Service worker versionado** (`client/public/sw.js`): HTML
+  network-first (uma versão nova nunca fica presa atrás de cache velho),
+  JS/CSS com hash em cache-first, imagens visitadas em cache com teto de
+  entradas e precache do HTML + JS/CSS na instalação. Depois da primeira
+  visita o jogo abre offline; os saves já eram locais.
 
 ## Estrutura
 
 - `client/src/` — o jogo (interface, história, tema, sons e o adaptador de dados)
-- `client/src/api.ts` — adaptador localStorage das 12 ações originais
-- `client/src/shims/` — equivalentes locais dos dois símbolos do SDK do Muse
-- `assets-b64/` — as 44 imagens originais em base64 + manifesto de hashes
-- `server/src/` — código original do servidor, mantido como referência
+- `client/src/api.ts` — adaptador localStorage das 13 ações originais
+- `client/src/shims/` — equivalentes locais dos símbolos do SDK do Muse
+- `client/public/sw.js` — service worker offline/atualização segura
+- `assets-b64/` — as 158 imagens originais em base64 + manifesto de hashes
+- `server/src/` — código original do servidor 10.0, mantido como referência
 - `docs/` — arquitetura e semântica completa das ações
-- `export-manifest.json` — manifesto fiel da exportação (hashes de tudo)
+- `export-manifest.json` — manifesto fiel da exportação 10.0 (hashes de tudo)
+- `tests/adapter-smoke.mjs` — testes de fumaça do adaptador localStorage
 
 Saves e perfis ficam no navegador de cada jogador (sem conta e sem
-servidor). A verificação de jogadores pelo WhatsApp é uma etapa futura.
-
-<!-- redeploy: verificacao de disponibilidade -->
+servidor). Saves da versão pública anterior (9.1) abrem na 10.0 com os
+defaults novos aplicados sem apagar progresso. A verificação de jogadores
+pelo WhatsApp é uma etapa futura, com backend de verdade.

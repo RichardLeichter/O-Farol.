@@ -8,9 +8,9 @@
 // actions.ts importam apenas os descritores de @space/privileged.
 
 import {
-  definePrivilegedContracts,
-  definePrivilegedHandlers,
-  z,
+definePrivilegedContracts,
+definePrivilegedHandlers,
+z,
 } from "@hatch/space-sdk";
 
 export const FidelityContracts = definePrivilegedContracts({
@@ -292,7 +292,7 @@ export const FidelityHandlers = definePrivilegedHandlers(FidelityContracts, {
     return {
       game: "A Maré que Sussurra",
       creator: "r_leichter",
-      gameVersion: "9.1",
+      gameVersion: "10.0",
       textPartMaxBytes: TEXT_PART_MAX_BYTES,
       assetPartMaxBytes: ASSET_PART_MAX_BYTES,
       dependencies,
