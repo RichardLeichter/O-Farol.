@@ -120,7 +120,9 @@ SECRET_ENDING_IDS,
 endingWing,
 chapterFloorFromSignals,
 currentChapterFromState,
+explicitReturnChapter,
 hasExplicitChapterReturn,
+isExplicitChapterReturnActive,
 unlockedFloorFromState,
 EXPLICIT_RETURN_FLAG_PREFIX,
 INTERLUDE_TOBIAS,
@@ -314,7 +316,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "10.0.4";
+const GAME_VERSION = "10.0.5";
 
 const SCENES: Record<SceneKey, { src: string; srcSmall: string; alt: string }> = {
   hero: {
@@ -754,6 +756,7 @@ function unlockedChapterFor(
   profile: ProfileRow | null,
   endings: string[],
   currentGame?: GameState | null,
+  extraSignals?: { achievements?: string[]; places?: string[] },
 ): ChapterNumber {
   return chapterFloorFromSignals({
     stored: profile?.maxUnlockedChapter ?? 1,
@@ -778,6 +781,11 @@ function unlockedChapterFor(
     ],
     visitedNodes: profile?.visitedNodes ?? [],
     readNodes: profile?.readNodes ?? [],
+    achievements: [
+      ...(profile?.achievements ?? []),
+      ...(extraSignals?.achievements ?? []),
+    ],
+    places: [...(profile?.places ?? []), ...(extraSignals?.places ?? [])],
   });
 }
 
@@ -831,7 +839,10 @@ function buildContinuePlan(
     currentGame &&
     (!autosave ||
       unlockedFloorFromState(currentGame) >=
-        unlockedFloorFromState(stateFromRow(autosave)))
+        unlockedFloorFromState(stateFromRow(autosave)) ||
+      // Replay confirmado em andamento manda no Continuar mesmo antes de
+      // o autosave gravar por cima do ponto antigo.
+      isExplicitChapterReturnActive(currentGame, floor))
       ? currentGame
       : null;
   const sourceState = live ?? (autosave ? stateFromRow(autosave) : null);
@@ -860,13 +871,52 @@ function buildContinuePlan(
     return best;
   };
   if (sourceState) {
-    const explicit = hasExplicitChapterReturn(sourceState.flags);
     const current = currentChapterFromState(sourceState);
     const endingId = NODES[sourceState.nodeId]?.ending?.id;
     const endChapter = endingChapter(endingId);
     const collapseOutsideChapter =
       endingId === "loucura" && current > 1;
-    if (explicit) {
+    // v10.0.5: final de capítulo manda ANTES da marca de retorno. A
+    // marca (replay/NG+ antigo) nunca pode fazer o Continuar oferecer o
+    // capítulo do final — ou um anterior — depois de concluir um
+    // capítulo: o alvo é sempre o piso desbloqueado, nunca menor.
+    if (endChapter && endChapter < 7 && !collapseOutsideChapter) {
+      const target = Math.max(endChapter + 1, floor) as ChapterNumber;
+      return {
+        kind: target === endChapter + 1 ? "ending" : "recover",
+        chapter: target,
+        row: autosave,
+        source: target === endChapter + 1 ? sourceState : bestSource(),
+        recovered: target !== endChapter + 1,
+        label:
+          target === endChapter + 1
+            ? `Capítulo ${CHAPTER_ROMAN[target]} • a partir do seu final do Capítulo ${CHAPTER_ROMAN[endChapter]}`
+            : `Capítulo ${CHAPTER_ROMAN[target]} • seu progresso registrado já estava aqui`,
+      };
+    }
+    // Replay/NG+/save antigo confirmado, ainda abaixo do piso e sem
+    // final atingido: o Continuar respeita o retorno explícito — salvo
+    // se o autosave é DEFASADO: o final que comprova o piso foi
+    // registrado DEPOIS da última gravação do autosave, então ele é um
+    // resíduo de antes do final, não um replay em andamento (v10.0.5).
+    const staleExplicitAutosave =
+      !live &&
+      autosave !== null &&
+      endings.some((endingId) => {
+        const chapter = endingChapter(endingId);
+        const discoveredAt = profile.endingsMeta[endingId];
+        return (
+          chapter !== null &&
+          chapter >= floor - 1 &&
+          discoveredAt !== undefined &&
+          new Date(discoveredAt).getTime() >
+            new Date(autosave.updatedAt).getTime()
+        );
+      });
+    if (
+      isExplicitChapterReturnActive(sourceState, floor) &&
+      !staleExplicitAutosave
+    ) {
       return {
         kind: live ? "resume" : "load",
         chapter: current,
@@ -874,27 +924,6 @@ function buildContinuePlan(
         source: live,
         recovered: false,
         label: `Capítulo ${CHAPTER_ROMAN[current]} • ${sourceState.locationLabel} • Dia ${sourceState.day}, ${formatClock(sourceState.clockMinutes)}`,
-      };
-    }
-    if (endChapter && endChapter < 7 && !collapseOutsideChapter) {
-      const target = Math.max(endChapter + 1, floor) as ChapterNumber;
-      if (target === endChapter + 1) {
-        return {
-          kind: "ending",
-          chapter: target,
-          row: autosave,
-          source: sourceState,
-          recovered: false,
-          label: `Capítulo ${CHAPTER_ROMAN[target]} • a partir do seu final do Capítulo ${CHAPTER_ROMAN[endChapter]}`,
-        };
-      }
-      return {
-        kind: "recover",
-        chapter: floor,
-        row: autosave,
-        source: bestSource(),
-        recovered: true,
-        label: `Capítulo ${CHAPTER_ROMAN[floor]} • seu progresso registrado já estava aqui`,
       };
     }
     if (current >= floor) {
@@ -975,7 +1004,7 @@ const DIFFICULTY_INFO: Record<
   mare: {
     label: "Maré",
     description:
-      "O balanceamento oficial da 10.0: cansaço tem estágios com dentes (ações longas mais lentas, mãos tremendo, colapso em 100), clareza baixa abre escolhas falsas, capítulo novo não apaga a exaustão e o final de loucura espera aos 120h. É o modo padrão dos perfis existentes.",
+      "O balanceamento oficial do jogo: cansaço tem estágios com dentes (ações longas mais lentas, mãos tremendo, colapso em 100), clareza baixa abre escolhas falsas, capítulo novo não apaga a exaustão e o final de loucura espera aos 120h. É o modo padrão dos perfis existentes.",
   },
   abismo: {
     label: "Abismo",
@@ -1961,6 +1990,8 @@ function chapterFromBundle(bundle: ProfileBundle): ChapterNumber {
     })),
     visitedNodes: bundle.progress.visitedNodes,
     readNodes: bundle.progress.readNodes,
+    achievements: bundle.progress.achievements,
+    places: bundle.progress.places,
   });
 }
 
@@ -4708,8 +4739,9 @@ export function App() {
         activeProfile,
         endingsSeen,
         game && gameProfileId === activeProfile?.id ? game : null,
+        { achievements: localAchievements, places: localPlaces },
       ),
-    [activeProfile, endingsSeen, game, gameProfileId],
+    [activeProfile, endingsSeen, game, gameProfileId, localAchievements, localPlaces],
   );
   // v10.0.3: plano único do Continuar — menu, boas-vindas, recap e tela
   // de capítulos leem daqui, então nenhum caminho volta capítulo atrás.
@@ -4896,6 +4928,10 @@ export function App() {
     profileId: number;
     state: GameState;
     key: string;
+    // v10.0.5: sequência carimbada quando o estado foi GERADO. Gravação
+    // defasada (outra aba/sessão antiga) chega com sequência menor e é
+    // ignorada no servidor, mesmo com marca de retorno explícito.
+    clientSeq: number;
   } | null>(null);
   const autosaveTimerRef = useRef<number | null>(null);
   const nextClientSeq = useCallback(() => {
@@ -4911,17 +4947,20 @@ export function App() {
       state: GameState;
       label?: string | null;
       allowChapterRegression?: boolean;
-    }) =>
-      enqueueWrite(() =>
+      clientSeq?: number;
+    }) => {
+      const clientSeq = args.clientSeq ?? nextClientSeq();
+      return enqueueWrite(() =>
         api.saveGame({
           profileId: args.profileId,
           slot: args.slot,
           state: args.state,
           label: args.label ?? null,
-          clientSeq: nextClientSeq(),
+          clientSeq,
           allowChapterRegression: args.allowChapterRegression ?? false,
         }),
-      ),
+      );
+    },
     onSuccess: (_data, args) => {
       invalidate();
       if (args.slot > 0)
@@ -5367,7 +5406,10 @@ export function App() {
       profileId: pending.profileId,
       slot: 0,
       state: pending.state,
-      allowChapterRegression: hasExplicitChapterReturn(pending.state.flags),
+      clientSeq: pending.clientSeq,
+      allowChapterRegression:
+        explicitReturnChapter(pending.state.flags) ===
+        currentChapterFromState(pending.state),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -5378,7 +5420,12 @@ export function App() {
     if (!game || !gameProfileId) return;
     const key = `${gameProfileId}:${JSON.stringify(game)}`;
     if (autosaveRef.current === key) return;
-    pendingAutosaveRef.current = { profileId: gameProfileId, state: game, key };
+    pendingAutosaveRef.current = {
+      profileId: gameProfileId,
+      state: game,
+      key,
+      clientSeq: nextClientSeq(),
+    };
     const urgent =
       Boolean(NODES[game.nodeId]?.ending) ||
       game.nodeId.endsWith("_ponte") ||
@@ -5599,11 +5646,29 @@ export function App() {
    * desbloqueado no perfil (piso monotônico) mas o autosave ficou
    * defasado atrás dele. Acima do piso sem final anterior, bloqueia.
    */
-  const startChapterFromEnding = (chapter: ChapterNumber, source?: GameState) => {
+  const startChapterFromEnding = (
+    requestedChapter: ChapterNumber,
+    source?: GameState,
+    opts?: { replayArc?: boolean },
+  ) => {
     const from = source ?? game;
-    if (!from || !activeProfile || chapter < 2) return;
+    if (!from || !activeProfile || requestedChapter < 2) return;
     const sourceEndingId = NODES[from.nodeId]?.ending?.id;
-    const fromEnding = endingChapter(sourceEndingId) === chapter - 1;
+    const sourceEndingChapter = endingChapter(sourceEndingId);
+    // v10.0.5: o botão de próximo capítulo usa o piso como autoridade —
+    // nunca leva a capítulo menor que o já desbloqueado (a recorrência:
+    // finalizar um capítulo e cair num anterior). Só o arco de replay
+    // explicitamente escolhido na tela de final pode seguir abaixo.
+    const chapter = (
+      opts?.replayArc
+        ? requestedChapter
+        : Math.max(
+            requestedChapter,
+            unlockedChapter,
+            sourceEndingChapter ? Math.min(7, sourceEndingChapter + 1) : 1,
+          )
+    ) as ChapterNumber;
+    const fromEnding = sourceEndingChapter === chapter - 1;
     if (!fromEnding && chapter > unlockedChapter) {
       showToast(
         `Capítulo ${CHAPTER_ROMAN[chapter]} bloqueado: conclua o Capítulo ${CHAPTER_ROMAN[(chapter - 1) as ChapterNumber]} neste perfil para desbloquear.`,
@@ -5668,10 +5733,13 @@ export function App() {
               !flag.startsWith("loucura_") &&
               !flag.startsWith("graca10:") &&
               !flag.startsWith("chegou_quebrado_") &&
-              // Alcançou o capítulo do piso de novo: retorno explícito acaba.
-              !(chapter >= unlockedChapter &&
-                flag.startsWith(EXPLICIT_RETURN_FLAG_PREFIX)),
+              // A marca de retorno é sempre reescrita abaixo: expira ao
+              // alcançar o piso, ou acompanha o arco de replay/NG+.
+              !flag.startsWith(EXPLICIT_RETURN_FLAG_PREFIX),
           ),
+          ...(chapter < unlockedChapter
+            ? [`${EXPLICIT_RETURN_FLAG_PREFIX}${chapter}`]
+            : []),
           ...(endingId ? [`cap${chapter - 1}_${endingId}`] : []),
           `cap${chapter}_started`,
           ...(arrivedBroken ? [`chegou_quebrado_cap${chapter}`] : []),
@@ -5844,7 +5912,7 @@ export function App() {
         flags: [...loaded.flags, `graca10:${until}`],
       };
       graceNote +=
-        " Janela de graça da 10.0: você tem 6h de jogo para dormir antes de o cansaço cobrar colapso.";
+        " Janela de graça: você tem 6h de jogo para dormir antes de o cansaço cobrar colapso.";
     }
     // v10.0.3: save de capítulo anterior ao já alcançado só vira o ponto
     // do Continuar como retorno explícito confirmado; o piso desbloqueado
@@ -5886,7 +5954,10 @@ export function App() {
     if (!settings.sleepRecovery) return;
     updateSettings({ ...settings, sleepRecovery: false });
     if (autosave && activeProfile && NODES[autosave.nodeId]) {
-      loadSave(autosave);
+      // v10.0.5: pelo plano único do Continuar — autosave defasado
+      // abaixo do piso nunca ressuscita capítulo anterior ao acordar.
+      if (continuePlan) executeContinuePlan(continuePlan);
+      else loadSave(autosave);
       showToast(
         `Você acordou onde parou: ${autosave.locationLabel} • Dia ${autosave.day}, ${formatClock(autosave.clockMinutes)}. O sono não te derrubou para o menu.`,
       );
@@ -6687,13 +6758,28 @@ export function App() {
       }
       // Replay que alcança de novo o capítulo do piso perde a marca de
       // retorno explícito — daqui em diante é o ponto normal do Continuar.
-      if (currentChapterFromState(next) >= unlockedChapter) {
-        next = {
-          ...next,
-          flags: next.flags.filter(
-            (flag) => !flag.startsWith(EXPLICIT_RETURN_FLAG_PREFIX),
-          ),
-        };
+      // Abaixo do piso, a marca acompanha o capítulo atual do arco (uma
+      // marca vencida de capítulo anterior não autoriza voltar atrás).
+      {
+        const nextChapter = currentChapterFromState(next);
+        if (nextChapter >= unlockedChapter) {
+          next = {
+            ...next,
+            flags: next.flags.filter(
+              (flag) => !flag.startsWith(EXPLICIT_RETURN_FLAG_PREFIX),
+            ),
+          };
+        } else if (hasExplicitChapterReturn(next.flags)) {
+          next = {
+            ...next,
+            flags: [
+              ...next.flags.filter(
+                (flag) => !flag.startsWith(EXPLICIT_RETURN_FLAG_PREFIX),
+              ),
+              `${EXPLICIT_RETURN_FLAG_PREFIX}${nextChapter}`,
+            ],
+          };
+        }
       }
       setGame(next);
       const freshAchievements =
@@ -7307,6 +7393,7 @@ export function App() {
           }
           shake={shake}
           endingsCount={endingsSeen.length}
+          unlockedChapter={unlockedChapter}
           onAdvance={(nextId) => transitionTo(game, null, nextId)}
           onChoose={chooseChoice}
           onFalseChoice={() => {
@@ -7328,7 +7415,9 @@ export function App() {
           onBacklog={() => setOverlay("backlog")}
           onRestart={() => openNewGame(currentChapterFromState(game))}
           onLoad={() => setOverlay("load")}
-          onContinueChapter={(chapter) => startChapterFromEnding(chapter)}
+          onContinueChapter={(chapter, opts) =>
+            startChapterFromEnding(chapter, undefined, opts)
+          }
           onMenu={goMenu}
           onCodex={openCodex}
           onAlbum={() => setScreen("album")}
@@ -7565,10 +7654,10 @@ export function App() {
             <button
               type="button"
               onClick={() => executeContinuePlan(pendingRecap)}
-              className="btn-play font-display col-span-2 flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-black tracking-[0.2em]"
+              className="btn-play font-display col-span-2 flex flex-nowrap items-center justify-center gap-2 whitespace-nowrap px-4 py-3.5 text-center text-[13px] font-black tracking-[0.1em] sm:px-6 sm:text-sm sm:tracking-[0.18em]"
             >
-              <Play className="h-4 w-4 fill-current" aria-hidden /> CONTINUAR
-              — CAPÍTULO {CHAPTER_ROMAN[pendingRecap.chapter]}
+              <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden />
+              CONTINUAR — CAPÍTULO {CHAPTER_ROMAN[pendingRecap.chapter]}
             </button>
             <button
               type="button"
@@ -10232,9 +10321,9 @@ function ChaptersScreen({
                         type="button"
                         onClick={onContinue}
                         aria-label={`Continuar no ${chapter.numeral}: ${chapter.title}`}
-                        className="btn-play font-display flex min-h-12 flex-col items-center justify-center gap-0.5 px-4 py-2 text-center text-sm font-black tracking-[0.14em] sm:tracking-[0.22em]"
+                        className="btn-play font-display flex min-h-12 flex-col items-center justify-center gap-0.5 px-4 py-2 text-center text-[13px] font-black tracking-[0.08em] sm:text-sm sm:tracking-[0.2em]"
                       >
-                        <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center">
+                        <span className="flex flex-nowrap items-center justify-center gap-2 whitespace-nowrap text-center">
                           <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden />
                           <span>CONTINUAR — {chapter.numeral.toUpperCase()}</span>
                         </span>
@@ -12343,6 +12432,18 @@ interface NewsEntry {
 
 const NEWS_ENTRIES: NewsEntry[] = [
   {
+    version: "10.0.5",
+    tag: "VERSÃO OFICIAL",
+    title: "Correções do playtest: o próximo capítulo é sempre o próximo",
+    bullets: [
+      "Correção importante, a partir de relato de playtest: em alguns perfis, o botão de próximo capítulo da tela de final podia levar a um capítulo anterior ao já desbloqueado. Agora esse botão — e o Continuar do menu, das boas-vindas, da tela de Capítulos e ao acordar de um sono interrompido — usa o capítulo já registrado no perfil como autoridade: nunca menor. Quem já estava preso num capítulo anterior ao seu progresso volta ao capítulo certo ao abrir o jogo, sem rejogar nada.",
+      "Replay e New Game+ continuam existindo como escolha explícita: na tela de final de um replay, o botão principal volta ao seu progresso e um botão separado, claramente marcado, segue o arco do replay.",
+      "Texto corrigido na sala da lente: a escolha agora é “Apagar a chama e correr”. Os desfechos do Capítulo I também ganharam o nome certo — desfecho do capítulo, não número solto.",
+      "Botões centralizados em todas as telas no celular, com ícone e rótulo na mesma linha — inclusive o de próximo capítulo e o Continuar da tela de Capítulos.",
+      "Perfis, saves e desbloqueios preservados.",
+    ],
+  },
+  {
     version: "10.0.4",
     tag: "VERSÃO OFICIAL",
     title: "Correções do playtest: ninguém fica preso no arquivo",
@@ -12765,6 +12866,7 @@ function GameScreen({
   onToggleImmersive,
   shake,
   endingsCount,
+  unlockedChapter,
   onAdvance,
   onChoose,
   onFalseChoice,
@@ -12791,6 +12893,7 @@ function GameScreen({
   onToggleImmersive: (next: boolean) => void;
   shake: boolean;
   endingsCount: number;
+  unlockedChapter: ChapterNumber;
   onAdvance: (nextId: string) => void;
   onChoose: (choice: Choice) => void;
   onFalseChoice: () => void;
@@ -12799,7 +12902,10 @@ function GameScreen({
   onBacklog: () => void;
   onRestart: () => void;
   onLoad: () => void;
-  onContinueChapter: (chapter: ChapterNumber) => void;
+  onContinueChapter: (
+    chapter: ChapterNumber,
+    opts?: { replayArc?: boolean },
+  ) => void;
   onMenu: () => void;
   onCodex: () => void;
   onAlbum: () => void;
@@ -13555,25 +13661,58 @@ function GameScreen({
           );
         }
         const nextChapter = (chapter + 1) as ChapterNumber;
-        const nextInfo = CHAPTERS.find(
-          (c) => c.id === `cap${nextChapter}`,
+        // v10.0.5: o botão principal usa o piso como autoridade — nunca
+        // oferece capítulo menor que o já desbloqueado neste perfil.
+        const targetChapter = Math.max(
+          nextChapter,
+          unlockedChapter,
+        ) as ChapterNumber;
+        const targetInfo = CHAPTERS.find(
+          (c) => c.id === `cap${targetChapter}`,
         );
+        const replayArcChapter =
+          nextChapter < targetChapter &&
+          hasExplicitChapterReturn(game.flags)
+            ? nextChapter
+            : null;
         return (
           <>
             <p className="font-display mt-3 border border-[#0ac8b9]/60 bg-[#0e1a2e] px-3 py-2 text-xs font-bold tracking-[0.22em] text-[#0ac8b9]">
-              CAPÍTULO {CHAPTER_ROMAN[nextChapter]} DESBLOQUEADO NESTE
-              PERFIL
+              {targetChapter > nextChapter
+                ? `SEU PROGRESSO JÁ ESTAVA NO CAPÍTULO ${CHAPTER_ROMAN[targetChapter]}`
+                : `CAPÍTULO ${CHAPTER_ROMAN[targetChapter]} DESBLOQUEADO NESTE PERFIL`}
             </p>
-            <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+            <div className="mt-4 grid gap-2.5">
               <button
                 type="button"
-                onClick={() => onContinueChapter(nextChapter)}
-                className="btn-play pulse-glow font-display flex min-h-12 items-center justify-center gap-2 px-4 text-xs font-black tracking-[0.16em] sm:col-span-2"
+                onClick={() => onContinueChapter(targetChapter)}
+                aria-label={`Continuar para o Capítulo ${CHAPTER_ROMAN[targetChapter]}${targetInfo ? `: ${targetInfo.title}` : ""}`}
+                className="btn-play pulse-glow font-display flex min-h-12 flex-col items-center justify-center gap-0.5 px-4 py-2.5 text-center"
               >
-                <Play className="h-4 w-4 fill-current" aria-hidden />
-                CONTINUAR — {nextInfo?.numeral.toUpperCase()}
-                {nextInfo ? `: ${nextInfo.title.toUpperCase()}` : ""}
+                <span className="flex flex-nowrap items-center justify-center gap-2 whitespace-nowrap text-[13px] font-black tracking-[0.1em] sm:text-sm sm:tracking-[0.18em]">
+                  <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden />
+                  CONTINUAR — CAPÍTULO {CHAPTER_ROMAN[targetChapter]}
+                </span>
+                {targetInfo && (
+                  <span className="max-w-full truncate text-[11px] font-bold tracking-[0.14em] text-[#d8cfb8]">
+                    {targetInfo.title.toUpperCase()}
+                  </span>
+                )}
               </button>
+              {replayArcChapter && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onContinueChapter(replayArcChapter, { replayArc: true })
+                  }
+                  aria-label={`Seguir o replay para o Capítulo ${CHAPTER_ROMAN[replayArcChapter]} (sem perder o progresso até o Capítulo ${CHAPTER_ROMAN[targetChapter]})`}
+                  className="btn-gold font-display flex min-h-11 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 text-center text-xs font-bold tracking-[0.1em] sm:tracking-[0.16em]"
+                >
+                  <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />
+                  SEGUIR O REPLAY — CAPÍTULO{" "}
+                  {CHAPTER_ROMAN[replayArcChapter]}
+                </button>
+              )}
             </div>
           </>
         );
