@@ -4,9 +4,12 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
-    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
-         lives outside the space's routes and fails auth. -->
-    <link rel="icon" href="data:," />
+    <!-- Favicon: mini farol derivado do emblema em nanquim do Farol de
+         Pedra Negra (recorte centrado na torre, legível em 16–32px).
+         Arquivos gerados no build a partir de assets-b64 (client/public). -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png" />
     <title>Visual Novel de Terror Cósmico</title>
     <script src="./src/main.tsx" type="module"></script>
   </head>

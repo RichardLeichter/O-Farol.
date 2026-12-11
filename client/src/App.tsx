@@ -309,7 +309,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "10.0";
+const GAME_VERSION = "10.0.1";
 
 const SCENES: Record<SceneKey, { src: string; srcSmall: string; alt: string }> = {
   hero: {
@@ -8468,10 +8468,7 @@ function MenuScreen({
         <div className="absolute inset-0 bg-gradient-to-r from-[#050d1a]/80 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0">
           <div className="mx-auto max-w-6xl px-4 pb-5">
-            <p className="font-display max-w-full break-words text-[10px] font-bold leading-relaxed tracking-[0.22em] text-[#0ac8b9] sm:text-[11px] sm:tracking-[0.4em]">
-              CAPÍTULOS I A VII • VISUAL NOVEL DE TERROR CÓSMICO
-            </p>
-            <h1 className="font-display mt-2 max-w-2xl text-[clamp(2.3rem,9vw,4rem)] font-black leading-[1.05] tracking-wide text-[#f0e6d2] drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
+            <h1 className="font-display max-w-2xl text-[clamp(2.3rem,9vw,4rem)] font-black leading-[1.05] tracking-wide text-[#f0e6d2] drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
               A MARÉ QUE
               <br />
               SUSSURRA
@@ -11811,6 +11808,15 @@ interface NewsEntry {
 }
 
 const NEWS_ENTRIES: NewsEntry[] = [
+  {
+    version: "10.0.1",
+    tag: "VERSÃO OFICIAL",
+    title: "Tela inicial mais limpa e novo favicon do farol",
+    bullets: [
+      "A tela inicial ficou mais limpa: saiu a linha de apresentação acima do título, sem mudar mais nada do menu.",
+      "Novo favicon do site: um mini farol em nanquim, derivado do emblema do Farol de Pedra Negra, para a aba do navegador e a tela inicial do celular.",
+    ],
+  },
   {
     version: "10.0",
     tag: "VERSÃO OFICIAL",
