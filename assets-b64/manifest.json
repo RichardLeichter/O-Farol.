@@ -913,6 +913,33 @@
       ]
     },
     {
+      "file": "favicon-180.png",
+      "path": "client/public/favicon-180.png",
+      "bytes": 85086,
+      "sha256": "39d9ba731a2616d59cf658aec25a3b4514fab0bb480c10aacc687da35838c97b",
+      "parts": [
+        "favicon-180.png.b64"
+      ]
+    },
+    {
+      "file": "favicon-32.png",
+      "path": "client/public/favicon-32.png",
+      "bytes": 3124,
+      "sha256": "e413a9c2cc3ee87af4058641069232e8deeacddbc75c9ffaef9778ac7f480cac",
+      "parts": [
+        "favicon-32.png.b64"
+      ]
+    },
+    {
+      "file": "favicon.ico",
+      "path": "client/public/favicon.ico",
+      "bytes": 4014,
+      "sha256": "bcd2633d7d394a07b99586dd21a1eb6db0b3bd7baf208e51b2ea9acec13e6030",
+      "parts": [
+        "favicon.ico.b64"
+      ]
+    },
+    {
       "file": "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
       "path": "client/src/assets/media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
       "bytes": 1064192,

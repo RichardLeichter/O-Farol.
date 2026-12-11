@@ -1541,9 +1541,9 @@ export const Actions = {
       images: z.array(
         z.object({
           id: z.string(),
-          kind: z.enum(["cena", "emblema", "fundo-menu", "retrato", "folha-retratos", "platina"]),
+          kind: z.enum(["cena", "emblema", "fundo-menu", "retrato", "folha-retratos", "platina", "favicon"]),
           file: z.string(),
-          format: z.literal("webp"),
+          format: z.enum(["webp", "png", "ico"]),
           width: z.number(),
           height: z.number(),
           bytes: z.number(),
@@ -1645,7 +1645,7 @@ export const Actions = {
       return {
         game: "A Maré que Sussurra",
         creator: "r_leichter",
-        gameVersion: "10.0",
+        gameVersion: "10.0.1",
         overview:
           "Estado do jogo no servidor: um registro único de aparelho (configurações + perfil ativo), até 8 perfis de jogador, saves por perfil em 7 slots (0 = autosave/Continuar, 1–6 = manuais nomeados) e progresso permanente por perfil (codex, finais, conquistas, álbum, cenas lidas/visitadas, datas dos finais, rituais realizados, platina e estado 'visto' dos pontinhos de novidade — v9.8; snapshots de pontos de decisão foram removidos na v10.0 e o campo é só compatibilidade ignorada). Todo o conteúdo do jogo (história, catálogos, imagens e sons) é estático e não faz parte deste estado. Reimplementar as 13 ações abaixo com a mesma semântica sobre localStorage reproduz o comportamento sem mudar a interface, incluindo o perfil portátil (exportar/importar) descrito nas notas.",
         storageModel: [

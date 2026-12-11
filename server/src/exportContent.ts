@@ -60,7 +60,7 @@ type StoryNode,
 export const EXPORT_GAME = {
   game: "A Maré que Sussurra",
   creator: "r_leichter",
-  gameVersion: "10.0",
+  gameVersion: "10.0.1",
   repository: "RichardLeichter/O-Farol.",
 } as const;
 
@@ -468,9 +468,9 @@ export function catalogExport() {
 
 export interface ImageAsset {
   id: string;
-  kind: "cena" | "emblema" | "fundo-menu" | "retrato" | "folha-retratos" | "platina";
+  kind: "cena" | "emblema" | "fundo-menu" | "retrato" | "folha-retratos" | "platina" | "favicon";
   file: string;
-  format: "webp";
+  format: "webp" | "png" | "ico";
   width: number;
   height: number;
   bytes: number;
@@ -645,6 +645,79 @@ export function imageInventory(): ImageAsset[] {
     ),
     delivery: RASTER_DELIVERY,
   });
+  // v10.0.1 — favicon do site: mini farol derivado do emblema (recorte
+  // quadrado 176×176 centrado na torre, a partir de emblema-farol.webp
+  // 384×384 em +104+78), legível em 16–32px. Ligado no client/index.html
+  // via <link rel="icon"> e apple-touch-icon; os arquivos vivem em
+  // client/src/assets/ e entram automaticamente no manifesto fiel
+  // (exportClientManifest lista todos os assets) e viajam por
+  // exportAssetPart como os demais binários.
+  const FAVICON_ALT =
+    "Mini farol em nanquim preto sobre papel envelhecido: a torre do Farol de Pedra Negra diante da lua cheia, com tentáculos de onda na base";
+  const FAVICON_DESC =
+    "Recorte quadrado do emblema do Farol de Pedra Negra centrado na torre do farol: lua cheia como halo atrás da lanterna, ondas como tentáculos enrolados na base, nanquim preto sobre pergaminho envelhecido. Recorte fechado para a silhueta do farol continuar legível em 16–32px.";
+  images.push(
+    {
+      id: "favicon-32",
+      kind: "favicon",
+      file: "favicon-32.png",
+      format: "png",
+      width: 32,
+      height: 32,
+      bytes: 3124,
+      sceneKey: null,
+      npc: null,
+      expression: null,
+      usedFor:
+        "Favicon principal do site (aba do navegador), ligado em client/index.html com <link rel=\"icon\" type=\"image/png\" sizes=\"32x32\">.",
+      alt: FAVICON_ALT,
+      visualDescription: FAVICON_DESC,
+      svgRecreation: svgGuide(
+        "Mini farol centrado: torre de pedra negra em silhueta forte, lua cheia circular atrás da lanterna, tentáculos de onda na base; traço grosso e formas simples para leitura em 16–32px.",
+      ),
+      delivery: RASTER_DELIVERY,
+    },
+    {
+      id: "favicon-180",
+      kind: "favicon",
+      file: "favicon-180.png",
+      format: "png",
+      width: 180,
+      height: 180,
+      bytes: 85086,
+      sceneKey: null,
+      npc: null,
+      expression: null,
+      usedFor:
+        "Apple touch icon do site (atalho na tela inicial do celular), ligado em client/index.html com <link rel=\"apple-touch-icon\" sizes=\"180x180\">.",
+      alt: FAVICON_ALT,
+      visualDescription: FAVICON_DESC,
+      svgRecreation: svgGuide(
+        "Mini farol centrado: torre de pedra negra em silhueta forte, lua cheia circular atrás da lanterna, tentáculos de onda na base; traço grosso e formas simples para leitura em 16–32px.",
+      ),
+      delivery: RASTER_DELIVERY,
+    },
+    {
+      id: "favicon-ico",
+      kind: "favicon",
+      file: "favicon.ico",
+      format: "ico",
+      width: 32,
+      height: 32,
+      bytes: 4014,
+      sceneKey: null,
+      npc: null,
+      expression: null,
+      usedFor:
+        "Favicon .ico (16×16 e 32×32, PNG embutido) para navegadores que pedem o formato clássico, ligado em client/index.html com <link rel=\"icon\">.",
+      alt: FAVICON_ALT,
+      visualDescription: FAVICON_DESC,
+      svgRecreation: svgGuide(
+        "Mini farol centrado: torre de pedra negra em silhueta forte, lua cheia circular atrás da lanterna, tentáculos de onda na base; traço grosso e formas simples para leitura em 16–32px.",
+      ),
+      delivery: RASTER_DELIVERY,
+    },
+  );
   images.push({
     id: "platina-vigilia-completa",
     kind: "platina",
