@@ -60,7 +60,7 @@ type StoryNode,
 export const EXPORT_GAME = {
   game: "A Maré que Sussurra",
   creator: "r_leichter",
-  gameVersion: "10.0.1",
+  gameVersion: "10.0.2",
   repository: "RichardLeichter/O-Farol.",
 } as const;
 
