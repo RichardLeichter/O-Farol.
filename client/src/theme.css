@@ -341,6 +341,17 @@ input:focus-visible,
     linear-gradient(160deg, #e8dcc0, #cbb98f);
 }
 
+/* v10.0.4 — botões do jogo sempre centrados: o rótulo (e o ícone, quando
+   flex) fica no centro mesmo quando o texto quebra de linha no celular.
+   Corrige a descentralização dos botões da tela de Capítulos e da mesma
+   classe em menu, galeria, configurações e modais. */
+.btn-play,
+.btn-gold {
+  text-align: center;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Alturas de tela com fallback (robustez da versão pública): navegadores
    e WebViews antigos sem dvh usam vh; os modernos usam dvh (acompanha a
    barra de endereço). Substituem as classes h-dvh/min-h-dvh/max-h-[Ndvh]
