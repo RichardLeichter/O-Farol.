@@ -314,7 +314,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "10.0.3";
+const GAME_VERSION = "10.0.4";
 
 const SCENES: Record<SceneKey, { src: string; srcSmall: string; alt: string }> = {
   hero: {
@@ -2858,6 +2858,29 @@ function effectNotes(effects?: Effects): string[] {
   return notes;
 }
 
+// v10.0.4: bloqueio de caminho crítico diz o que falta E onde resolver —
+// ninguém fica preso sem saber que a chave existe nem quem a guarda.
+const ITEM_SOURCE_HINTS: Record<string, string> = {
+  chave: "a chave de latão está na gaveta da mesa do arquivo",
+  chave_arquivo:
+    "Inês guarda a chave — peça a ela no arquivo (6h–23h), depois de ler o índice antigo",
+  chave_caverna: "peça a chave da grade a Inês, no arquivo (6h–23h)",
+  chave_mecanismo: "Inês guarda as chaves — peça a ela no arquivo (6h–23h)",
+  sal_grosso: "Dona Odete (6h–23h) e Marta (18h–5h) têm sal para dar",
+  amuleto: "Marta entrega o amuleto a quem aceita o presente dela",
+  tinta_mare: "Inês separa tinta de maré para quem ajuda no arquivo (6h–23h)",
+  pagina_em_branco: "Inês separa uma página em branco do registro (6h–23h)",
+  sino_menor: "Silas, no cais, guarda o sino menor da capela",
+  corda_barco: "prepare o barco com Silas, no cais",
+};
+const CLUE_SOURCE_HINTS: Record<string, string> = {
+  indice_nomes: "leia o índice antigo com Inês, no arquivo (6h–23h)",
+  coro_nomes: "Anselmo (5h–23h) e Marta (18h–5h) sabem o coro dos nomes",
+  canto_invertido: "Marta ensina o canto invertido na Rua das Redes (18h–5h)",
+  carta_de_volta: "Inês guarda a carta devolvida pelo mar (6h–23h)",
+  sino: "Silas e a vigília da rua sabem do quarto toque",
+};
+
 function choiceLock(
   choice: Choice,
   game: GameState,
@@ -2869,16 +2892,18 @@ function choiceLock(
     choice.requiresHour &&
     !hourInWindow(game.clockMinutes, choice.requiresHour.from, choice.requiresHour.to)
   ) {
-    return choice.requiresHour.reason;
+    return `${choice.requiresHour.reason} Ficar de vigília ou dormir passa o tempo até lá.`;
   }
   if (choice.requiresItem && !game.items.includes(choice.requiresItem)) {
-    return `Requer: ${ITEMS[choice.requiresItem] ?? choice.requiresItem}`;
+    const hint = ITEM_SOURCE_HINTS[choice.requiresItem];
+    return `Requer: ${ITEMS[choice.requiresItem] ?? choice.requiresItem}${hint ? ` — ${hint}` : ""}`;
   }
   if (choice.requiresClue && !game.clues.includes(choice.requiresClue)) {
-    return `Requer a pista: ${CLUES[choice.requiresClue] ?? choice.requiresClue}`;
+    const hint = CLUE_SOURCE_HINTS[choice.requiresClue];
+    return `Requer a pista: ${CLUES[choice.requiresClue] ?? choice.requiresClue}${hint ? ` — ${hint}` : ""}`;
   }
   if (choice.requiresKnowledge && game.knowledge < choice.requiresKnowledge) {
-    return `Requer conhecimento ${choice.requiresKnowledge} (você tem ${game.knowledge})`;
+    return `Requer conhecimento ${choice.requiresKnowledge} (você tem ${game.knowledge}) — investigue a vila, leia e converse para aprender mais, ou prepare-se por outro caminho`;
   }
   if (choice.requiresReputation) {
     const { faction, min } = choice.requiresReputation;
@@ -3134,6 +3159,48 @@ function rollDream(game: GameState, quality: SleepQuality): string | null {
 
 
 // --- Objetivo atual, resumo "anteriormente" e epílogos (v8.0) --------------
+// v10.0.4: orientação contextual do caminho crítico — o que falta para
+// avançar neste capítulo, sem spoiler de final. Aparece no objetivo
+// (pausa/diário) e como linha de orientação nos hubs e menus de NPC.
+function criticalGuidance(game: GameState): string | null {
+  const chapter = currentChapterFromState(game);
+  const has = (item: string) => game.items.includes(item);
+  const visited = (nodeId: string) => game.history.includes(nodeId);
+  if (chapter === 2 && !visited("c2_sala") && !has("sal_grosso") && !has("sino_menor")) {
+    return "Para entrar na casa de Tobias protegido: peça sal grosso a Dona Odete (6h–23h), o sino menor a Silas no cais, ou aceite o presente de Marta.";
+  }
+  if (chapter === 3 && !visited("c3_decisao")) {
+    if (!game.clues.includes("indice_nomes")) {
+      return "Comece por Inês, no arquivo (6h–23h): leia o índice antigo dos nomes.";
+    }
+    if (!has("chave_arquivo") && !visited("c3_sala")) {
+      return "Você já leu o índice — agora peça a chave do arquivo subterrâneo a Inês (6h–23h). É ela que abre a escada para o Arquivo dos Nomes.";
+    }
+    if (!visited("c3_sala")) {
+      return "Com a chave na mão, desça ao Arquivo dos Nomes pela entrada do arquivo.";
+    }
+  }
+  if (chapter === 4 && !has("chave_caverna") && !visited("c4_caverna")) {
+    return "A caverna sob o farol está trancada: peça a chave da grade a Inês, no arquivo (6h–23h).";
+  }
+  if (
+    chapter === 5 &&
+    (!has("pagina_em_branco") || !has("chave_arquivo") || !has("chave_caverna"))
+  ) {
+    return "Inês (6h–23h) guarda página, tinta e as chaves que faltam — peça a ela antes de decidir.";
+  }
+  if (
+    chapter === 6 &&
+    !visited("c6_decisao") &&
+    !has("sal_grosso") &&
+    !has("amuleto") &&
+    !has("tinta_mare")
+  ) {
+    return "Antes da subida final, prepare-se: sal com Dona Odete (6h–23h) ou Marta (18h–5h); página, tinta e chaves com Inês (6h–23h).";
+  }
+  return null;
+}
+
 function currentObjective(game: GameState): string {
   const chapter = currentChapterFromState(game);
   const node = NODES[game.nodeId];
@@ -3162,7 +3229,8 @@ function currentObjective(game: GameState): string {
     6: "É a última noite. Faça suas despedidas e suba para encarar o olho que não pisca.",
     7: "A maré baixou. Visite quem segurou a vila com você e, quando estiver pronto, suba ao farol e feche o diário.",
   };
-  const base = byChapter[chapter];
+  const guidance = criticalGuidance(game);
+  const base = guidance ? `${byChapter[chapter]} ${guidance}` : byChapter[chapter];
   return game.flags.includes("ng_plus")
     ? `${base} (New Game+: a maré lembra de você — ecos da partida anterior podem aparecer no diário.)`
     : base;
@@ -7218,7 +7286,7 @@ export function App() {
 
       {effectiveScreen === "game" && game && (
         <SceneErrorBoundary
-          key={`${gameProfileId ?? "sem-perfil"}-${game.nodeId}`}
+          key={gameProfileId ?? "sem-perfil"}
           onReloadSaved={() => {
             if (continuePlan) executeContinuePlan(continuePlan);
             else if (autosave) loadSave(autosave);
@@ -10043,8 +10111,8 @@ function ChaptersScreen({
         capítulo só é liberado para{" "}
         {profileName ? <strong className="text-[#d8cfb8]">{profileName}</strong> : "este jogador"}{" "}
         depois de concluir o anterior, para não estragar a experiência. Você
-        descobriu {endingsCount} de {TOTAL_ENDINGS} finais (22 de capítulo
-        + o especial de loucura, que não desbloqueia capítulo). Cada capítulo
+        descobriu {endingsCount} de {TOTAL_ENDINGS} finais (17 desfechos de
+        capítulo, 6 finais definitivos e 2 secretos). Cada capítulo
         continua a partir de qualquer final do anterior, mantendo itens,
         pistas, reputação — e tudo que a vila lembra de você.
       </p>
@@ -10103,7 +10171,7 @@ function ChaptersScreen({
                     type="button"
                     disabled
                     aria-label={`${chapter.numeral} bloqueado: conclua o capítulo anterior neste perfil`}
-                    className="btn-gold font-display mt-4 flex min-h-12 w-full items-center justify-center gap-2 px-4 text-sm font-bold tracking-[0.25em]"
+                    className="btn-gold font-display mt-4 flex min-h-12 w-full flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 text-center text-sm font-bold tracking-[0.14em] sm:tracking-[0.25em]"
                   >
                     <Lock className="h-4 w-4" aria-hidden /> BLOQUEADO
                   </button>
@@ -10164,11 +10232,11 @@ function ChaptersScreen({
                         type="button"
                         onClick={onContinue}
                         aria-label={`Continuar no ${chapter.numeral}: ${chapter.title}`}
-                        className="btn-play font-display flex min-h-12 flex-col items-center justify-center gap-0.5 px-4 py-2 text-sm font-black tracking-[0.22em]"
+                        className="btn-play font-display flex min-h-12 flex-col items-center justify-center gap-0.5 px-4 py-2 text-center text-sm font-black tracking-[0.14em] sm:tracking-[0.22em]"
                       >
-                        <span className="flex items-center gap-2">
-                          <Play className="h-4 w-4 fill-current" aria-hidden />
-                          CONTINUAR — {chapter.numeral.toUpperCase()}
+                        <span className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-center">
+                          <Play className="h-4 w-4 shrink-0 fill-current" aria-hidden />
+                          <span>CONTINUAR — {chapter.numeral.toUpperCase()}</span>
                         </span>
                         {continueLabel && (
                           <span className="max-w-full truncate text-[11px] font-semibold normal-case tracking-normal text-[#d8cfb8]">
@@ -10180,7 +10248,7 @@ function ChaptersScreen({
                         type="button"
                         onClick={() => onPlayChapter(chapterNumber)}
                         aria-label={`Recomeçar ${chapter.numeral}: ${chapter.title} (replay confirmado)`}
-                        className="btn-gold font-display min-h-11 px-4 text-xs font-bold tracking-[0.18em]"
+                        className="btn-gold font-display flex min-h-11 items-center justify-center px-4 py-2 text-center text-xs font-bold tracking-[0.12em] sm:tracking-[0.18em]"
                       >
                         RECOMEÇAR ESTE CAPÍTULO
                       </button>
@@ -10192,7 +10260,7 @@ function ChaptersScreen({
                       type="button"
                       onClick={() => onPlayChapter(chapterNumber)}
                       aria-label={`Rejogar ${chapter.numeral}: ${chapter.title} (replay confirmado, sem perder desbloqueios)`}
-                      className="btn-gold font-display flex min-h-12 items-center justify-center gap-2 px-4 text-sm font-bold tracking-[0.22em]"
+                      className="btn-gold font-display flex min-h-12 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 text-center text-sm font-bold tracking-[0.14em] sm:tracking-[0.22em]"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden />
                       REJOGAR {chapter.numeral.toUpperCase()} (REPLAY)
@@ -10202,7 +10270,7 @@ function ChaptersScreen({
                       type="button"
                       onClick={() => onPlayChapter(chapterNumber)}
                       aria-label={`Jogar ${chapter.numeral}: ${chapter.title}`}
-                      className="btn-play font-display flex min-h-12 items-center justify-center gap-2 px-4 text-sm font-black tracking-[0.22em]"
+                      className="btn-play font-display flex min-h-12 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 text-center text-sm font-black tracking-[0.14em] sm:tracking-[0.22em]"
                     >
                       <Play className="h-4 w-4 fill-current" aria-hidden />
                       JOGAR {chapter.numeral.toUpperCase()}
@@ -12275,6 +12343,18 @@ interface NewsEntry {
 
 const NEWS_ENTRIES: NewsEntry[] = [
   {
+    version: "10.0.4",
+    tag: "VERSÃO OFICIAL",
+    title: "Correções do playtest: ninguém fica preso no arquivo",
+    bullets: [
+      "Correção importante, a partir de relato de playtest: no Capítulo III, quem lia o índice e voltava a conversar podia ficar sem caminho para a chave do arquivo subterrâneo — a conversa parecia esgotada e a história não avançava. Agora a chave aparece direto no menu da Inês (travada, com o motivo, até o índice ser lido) e só some depois de entregue. Quem já estava preso no arquivo destrava na próxima conversa com ela, sem perder progresso.",
+      "Escolhas travadas agora dizem o que falta e onde resolver — quem guarda a chave, quem tem sal, em que horário cada morador aparece — e a linha “A maré sussurra” nos lugares principais aponta o próximo passo do caminho principal, sem spoiler de final. A decisão da última noite também ganhou saída visível: dá para descer e se preparar melhor.",
+      "Modo automático corrigido: o AUTOMÁTICO não se desliga mais a cada troca de cena nem sai da cena — ele avança o texto, atravessa as cenas e pausa sozinho em escolhas e finais. O PULAR LIDOS segue a mesma regra.",
+      "Botões da tela de Capítulos centralizados no celular, e revisão de português em todo o jogo: nomes dos moradores consistentes em todas as telas (Dona Odete, Inês, Lívia…), desfechos de capítulo chamados de desfechos — final, só o da história — e acentos conferidos.",
+      "Perfis, saves e desbloqueios preservados.",
+    ],
+  },
+  {
     version: "10.0.3",
     tag: "VERSÃO OFICIAL",
     title: "Correção: o progresso de capítulos nunca volta atrás",
@@ -12773,6 +12853,11 @@ function GameScreen({
 
   const typingDone = shown >= fullText.length;
   const nodeChoices = node ? visibleChoices(node.choices, game) : [];
+  // Guardas dos timers de AUTO/PULAR: cena e pausa atuais, sem remontar.
+  const nodeIdRef = useRef(game.nodeId);
+  nodeIdRef.current = game.nodeId;
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
 
   // Marca a cena como lida neste perfil quando o texto termina de aparecer.
   useEffect(() => {
@@ -12792,10 +12877,13 @@ function GameScreen({
           : 1700;
     const perChar =
       settings.autoSpeed === "lenta" ? 18 : settings.autoSpeed === "rapida" ? 6 : 11;
-    const timer = window.setTimeout(
-      () => onAdvance(node.next as string),
-      base + fullText.length * perChar,
-    );
+    const fromNodeId = node.id;
+    const timer = window.setTimeout(() => {
+      // v10.0.4: o AUTO só avança a cena em que foi armado — se a cena
+      // mudou, um modal abriu ou o modo foi desligado, o disparo morre.
+      if (nodeIdRef.current !== fromNodeId || pausedRef.current) return;
+      onAdvance(node.next as string);
+    }, base + fullText.length * perChar);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused, autoMode, node?.id, typingDone, settings.autoSpeed]);
@@ -12812,7 +12900,11 @@ function GameScreen({
       setShown(fullText.length);
       return;
     }
-    const timer = window.setTimeout(() => onAdvance(node.next as string), 160);
+    const fromNodeId = node.id;
+    const timer = window.setTimeout(() => {
+      if (nodeIdRef.current !== fromNodeId || pausedRef.current) return;
+      onAdvance(node.next as string);
+    }, 160);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paused, skipMode, node?.id, typingDone]);
@@ -13154,8 +13246,22 @@ function GameScreen({
   ) : null;
 
   const destinations = travelDestinations(game);
+  const guidance = criticalGuidance(game);
+  const showGuidance =
+    guidance !== null &&
+    (TRAVEL_HUBS[currentChapterFromState(game)]?.includes(game.nodeId) ||
+      game.nodeId === "c3_ines" ||
+      game.nodeId === "c2_praia");
   const choicesGrid = (
     <div className={`mx-auto grid gap-2.5 ${immersive ? immersiveWidthClass(settings) : "max-w-xl"}`}>
+      {showGuidance && (
+        <p className="font-story border border-[#463714] bg-[#0e1a2e]/95 px-4 py-2.5 text-[15px] italic leading-relaxed text-[#d8cfb8]">
+          <span className="font-display mr-2 text-[10px] font-bold not-italic tracking-[0.22em] text-[#c8aa6e]">
+            A MARÉ SUSSURRA
+          </span>
+          {guidance}
+        </p>
+      )}
       {destinations.length > 0 && (
         <div className="grid gap-2">
           <button
