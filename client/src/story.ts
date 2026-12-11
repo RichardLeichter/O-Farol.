@@ -15,6 +15,12 @@
 // loucura aos 120h (5 dias), que não conclui capítulo nem desbloqueia outro.
 // Vinte e um finais de capítulo + esse final especial.
 // Capítulos são desbloqueados por perfil ao concluir o capítulo anterior.
+// v9.7 (teste interno, só arte/otimização): 16 placas novas em nanquim para
+// nenhum lugar distinto repetir a ilustração de outro (Rua das Redes, cais
+// sobre o vidro, amanhecer, vila à noite, escada/trilha do farol, praça e
+// vidro rachado, praia exposta, capela submersa, rua dos ecos, interior da
+// pensão, quarto de Tobias, sonho, intervalo e loucura). Saves guardam o
+// nó, não a imagem — a troca é compatível com partidas existentes.
 
 export type SceneKey =
   | "hero"
@@ -35,7 +41,40 @@ export type SceneKey =
   | "mare-parada"
   | "mecanismo"
   | "rua-final"
-  | "olho-final";
+  | "olho-final"
+  // v9.7: cada lugar com a sua própria placa em nanquim (sem repetição
+  // entre lugares distintos; o mesmo lugar em capítulos diferentes pode
+  // manter a mesma placa).
+  | "rua-redes"
+  | "cais-vidro"
+  | "amanhecer"
+  | "vila-noite"
+  | "escada-farol"
+  | "trilha-farol"
+  | "praca-vidro"
+  | "vidro-rachado"
+  | "praia-exposta"
+  | "capela-submersa"
+  | "rua-ecos"
+  | "pensao-interior"
+  | "quarto-tobias"
+  | "sonho"
+  | "intervalo"
+  | "loucura"
+  // v10.0 (mega update, teste interno): placas novas do interlúdio
+  // "A Carta de Tobias", do final definitivo da maré baixa e dos dois
+  // finais secretos — mesmo nanquim sobre papel de mapa de tesouro.
+  | "carta-tobias"
+  | "mare-baixa-final"
+  | "segredo-nome"
+  | "segredo-piscou"
+  // v10.0 rodada de arte: placa própria de cada final definitivo
+  // (a maré baixa usa "mare-baixa-final"; os secretos já tinham as suas).
+  | "final-amanhecer-comum"
+  | "final-novo-intervalo"
+  | "final-nome-ao-mar"
+  | "final-olho"
+  | "final-loucura-vigilia";
 
 export type Faction = "pescadores" | "arquivo" | "culto";
 
@@ -547,6 +586,12 @@ export const CODEX: CodexEntry[] = [
     category: "Contos da Vila",
     body: "Lívia faz as perguntas que os adultos evitam e fala de Tobias no presente. O conto 'A Pergunta de Lívia' conta a tarde em que ela perguntou ao mar, em voz alta, onde o tio Tobias estava — e a resposta que veio escrita em pegadas, na lama, no sentido contrário ao das ondas.",
   },
+  {
+    id: "carta-tobias-interludio",
+    title: "Interlúdio — A Carta de Tobias",
+    category: "Interlúdios",
+    body: "Na última noite antes de sumir, Tobias escreveu uma carta que nunca enviou — e reescreveu o fim dela três vezes, como quem negocia com o escuro. O interlúdio jogável 'A Carta de Tobias' (no menu, depois de concluir o Capítulo I) deixa você viver essa noite pelas escolhas dele: o que ele confessou, o que ele escondeu e qual dos três fins ele assinou. Nenhuma das versões salvou Tobias. Todas salvaram alguém.",
+  },
 ];
 
 export interface Achievement {
@@ -616,7 +661,12 @@ export const SLEEP_EVENTS: SleepEventDef[] = [
 // Sonhos possíveis ao dormir em lugar seguro (ou improvisado, raramente).
 export const DREAM_NODES = ["sonho_biblioteca", "sonho_tobias", "sonho"];
 
-export const TOTAL_ENDINGS = 23;
+// v10.0 — finais reformulados: desfecho de capítulo não é final da
+// história. São 17 desfechos (Capítulos I–V), 6 finais definitivos
+// (Capítulo VI ×4, a loucura das 120h e o epílogo do VII) e 2 finais
+// secretos escondidos na última noite — 25 registros no total. Os ids
+// antigos não mudam: nenhum desbloqueio se perde na recontagem.
+export const TOTAL_ENDINGS = 25;
 /** Final especial de loucura aos 120h acordado: registra, mas não conclui capítulo. */
 export const MADNESS_ENDING_ID = "loucura-vigilia-120";
 export const CAP1_ENDING_IDS = ["fuga", "guardiao", "olho", "loucura", "sino"];
@@ -632,6 +682,30 @@ export const CAP5_START_NODE = "c5_inicio";
 export const CAP6_START_NODE = "c6_inicio";
 export const CAP7_ENDING_IDS = ["mare-baixa"];
 export const CAP7_START_NODE = "c7_inicio";
+/** Desfechos de capítulo (I–V): fecham um capítulo, não a história. */
+export const CHAPTER_OUTCOME_IDS = [
+  ...CAP1_ENDING_IDS,
+  ...CAP2_ENDING_IDS,
+  ...CAP3_ENDING_IDS,
+  ...CAP4_ENDING_IDS,
+  ...CAP5_ENDING_IDS,
+];
+/** Finais definitivos da história: VI ×4 + loucura 120h + epílogo VII. */
+export const DEFINITIVE_ENDING_IDS = [
+  ...CAP6_ENDING_IDS,
+  MADNESS_ENDING_ID,
+  ...CAP7_ENDING_IDS,
+];
+/** Finais secretos da última noite (v10.0): não desbloqueiam capítulo. */
+export const SECRET_ENDING_IDS = ["nome-que-ficou", "vigilia-que-piscou"];
+export type EndingWing = "desfecho" | "definitivo" | "secreto";
+export function endingWing(endingId: string | undefined): EndingWing | null {
+  if (!endingId) return null;
+  if (SECRET_ENDING_IDS.includes(endingId)) return "secreto";
+  if (DEFINITIVE_ENDING_IDS.includes(endingId)) return "definitivo";
+  if (CHAPTER_OUTCOME_IDS.includes(endingId)) return "desfecho";
+  return null;
+}
 
 export const START_NODE = "carta1";
 
@@ -805,7 +879,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   rua: {
     id: "rua",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes",
     minutes: 12,
     text: "Na rua estreita, uma velha de xale preto o esperava como quem espera um trem atrasado. “{nome}”, disse ela, sem que você tivesse dito seu nome. “Seu tio me devia um favor. Vou cobrar de você: aceite isto.”",
@@ -831,7 +905,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   marta: {
     id: "marta",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes",
     minutes: 10,
     speaker: "Marta, a viúva",
@@ -975,7 +1049,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   noite: {
     id: "noite",
-    scene: "porto",
+    scene: "vila-noite",
     location: "A noite cai",
     minutes: 15,
     text: "O sino da capela tocou uma vez, embora faltasse muito para a meia-noite. Da praia, subiu um canto grave, em muitas vozes, numa língua feita só de vogais. A luz do farol, lá no alto, começou a girar — devagar, para o lado errado.",
@@ -1060,7 +1134,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   sonho: {
     id: "sonho",
-    scene: "abismo",
+    scene: "sonho",
     location: "O sonho",
     minutes: 30,
     text: "Você sonhou com o fundo do mar como uma catedral afundada, e com algo imenso dormindo entre as colunas, respirando marés. Ele abriu um olho do tamanho de uma lua e, com infinita gentileza, sussurrou seu nome.",
@@ -1069,7 +1143,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   acorda: {
     id: "acorda",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "A pensão",
     minutes: 10,
     text: "Você acordou com o sino da meia-noite e areia molhada nos pés, embora tivesse trancado a porta. Na janela, a luz do farol parou apontada para o seu quarto. Não havia mais amanhã para adiar.",
@@ -1131,7 +1205,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   escada: {
     id: "escada",
-    scene: "farol",
+    scene: "escada-farol",
     location: "A escada do farol",
     minutes: 20,
     text: "A escada em espiral subia mais degraus do que a torre comportava. Nas paredes, gerações de faroleiros haviam riscado contagens de dias — todas terminavam de repente, no meio de uma semana qualquer.",
@@ -1166,7 +1240,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   inscricoes: {
     id: "inscricoes",
-    scene: "farol",
+    scene: "escada-farol",
     location: "A escada do farol",
     minutes: 20,
     text: "A última inscrição, na letra do seu tio, dizia: “A lente é uma fechadura. O faroleiro é a chave. Se você está lendo isto, a fechadura já escolheu a próxima chave. Desculpe, {nome}.” Ele sabia. Ele sempre soube que você viria.",
@@ -1236,7 +1310,7 @@ export const NODES: Record<string, StoryNode> = {
   final_fuga2: {
     id: "final_fuga2",
     onEnter: { flag: "cap1_fuga" },
-    scene: "porto",
+    scene: "amanhecer",
     location: "Porto Cinzento, ao amanhecer",
     minutes: 15,
     text: "Ao amanhecer, a maré voltou ao normal e os moradores fingiram que nada acontecera, com a prática de quem finge há séculos. Você partiu sem olhar para trás. Mas em noites de lua cheia, seu reflexo em qualquer vidro demora um instante a mais para piscar.",
@@ -1257,7 +1331,7 @@ export const NODES: Record<string, StoryNode> = {
   final_guardiao2: {
     id: "final_guardiao2",
     onEnter: { flag: "cap1_guardiao" },
-    scene: "hero",
+    scene: "farol",
     location: "Farol de Pedra Negra",
     minutes: 15,
     text: "A luz voltou a girar para o lado certo. Porto Cinzento dormiu uma noite inteira pela primeira vez em décadas. Você ficou — não preso, mas de vigia, como todos os faroleiros antes de você. Nas noites calmas, escreve cartas. Cartas longas e bem-humoradas.",
@@ -1292,7 +1366,7 @@ export const NODES: Record<string, StoryNode> = {
   final_loucura: {
     id: "final_loucura",
     onEnter: { flag: "cap1_loucura" },
-    scene: "abismo",
+    scene: "loucura",
     location: "A maré interior",
     minutes: 15,
     text: "Em algum ponto, a sua mente fez o que a costa faz diante de uma onda grande demais: cedeu. A maré entrou e não saiu mais. Dizem que você ainda anda pelas ruas de Porto Cinzento, tapando os ouvidos, fugindo de um nome que só você escuta.",
@@ -1305,7 +1379,7 @@ export const NODES: Record<string, StoryNode> = {
   // --- Pensão da Dona Odete ---
   pensao1: {
     id: "pensao1",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 15,
     speaker: "Dona Odete",
@@ -1346,7 +1420,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   pensao_mentira: {
     id: "pensao_mentira",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -1378,7 +1452,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   pensao_relogios: {
     id: "pensao_relogios",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -1397,7 +1471,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   pensao_cafe: {
     id: "pensao_cafe",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     text: "O café era amargo como remédio e quente como um aviso. A chave do quarto pesava mais do que devia. “Sal na soleira, porta trancada duas vezes, e se ouvir seu nome do corredor, não responda”, recitou Odete. “Regras da casa.”",
@@ -1431,7 +1505,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   marta_nome: {
     id: "marta_nome",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes",
     minutes: 12,
     speaker: "Marta, a viúva",
@@ -1532,7 +1606,7 @@ export const NODES: Record<string, StoryNode> = {
   // --- Vigília na rua ---
   vigilia_rua: {
     id: "vigilia_rua",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes, de madrugada",
     minutes: 20,
     speaker: "Anselmo, o sineiro",
@@ -1559,7 +1633,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   vigilia_farol: {
     id: "vigilia_farol",
-    scene: "farol",
+    scene: "rua-redes",
     location: "Rua das Redes, antes do amanhecer",
     minutes: 20,
     text: "A luz do farol parou apontada para você por tempo demais. Na borda da sua visão, uma figura alta demais atravessou a rua — e quando você virou a cabeça, só havia pegadas molhadas no calçamento seco. Seu nome, sussurrado de uma janela fechada, soou quase gentil.",
@@ -1618,7 +1692,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   acorda_escada: {
     id: "acorda_escada",
-    scene: "farol",
+    scene: "escada-farol",
     location: "A escada do farol",
     minutes: 10,
     text: "Você acordou num degrau que não lembrava de ter alcançado, com contagens de dias riscadas na parede na altura dos seus olhos — e a última contagem, fresca, tinha o seu nome ao lado. A escada parecia mais longa do que antes.",
@@ -1631,7 +1705,7 @@ export const NODES: Record<string, StoryNode> = {
   // --- Sonhos proféticos ---
   sonho_biblioteca: {
     id: "sonho_biblioteca",
-    scene: "nomes",
+    scene: "sonho",
     location: "O sonho",
     minutes: 30,
     text: "Você sonhou com um arquivo infinito, estantes descendo até o fundo do mar. Numa prateleira com seu nome, um único livro: a lista de todos que a maré chamou. Na última página, uma anotação na letra de Inês: “Ele não quer um servo. Quer uma testemunha que descanse.”",
@@ -1645,7 +1719,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   sonho_tobias: {
     id: "sonho_tobias",
-    scene: "hero",
+    scene: "sonho",
     location: "O sonho",
     minutes: 30,
     speaker: "Tobias, no sonho",
@@ -1661,7 +1735,7 @@ export const NODES: Record<string, StoryNode> = {
   // --- Eventos aleatórios de dormir em lugar inapropriado ---
   evento_roubo: {
     id: "evento_roubo",
-    scene: "porto",
+    scene: "sonho",
     location: "Durante o sono",
     minutes: 20,
     text: "Você acordou no meio do sono com a certeza de mãos vasculhando seus bolsos. Não havia ninguém — mas sua lanterna de vigia tinha sumido, e no lugar dela, arrumadas em fila, três conchas ainda molhadas. Alguém tinha pago pelo roubo.",
@@ -1670,7 +1744,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   evento_observado: {
     id: "evento_observado",
-    scene: "porto",
+    scene: "sonho",
     location: "Durante o sono",
     minutes: 20,
     text: "Um frio na nuca acordou você. Ao redor do lugar onde dormia, pegadas descalças e fundas demais formavam um círculo completo na terra úmida — como se algo tivesse andado em volta de você por horas, decidindo. O círculo estava aberto num único ponto: o lado do mar.",
@@ -1679,7 +1753,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   evento_mare: {
     id: "evento_mare",
-    scene: "porto",
+    scene: "sonho",
     location: "Durante o sono",
     text: "A água gelada nos tornozelos acordou você: a maré tinha subido além do possível e cercado seu lugar de dormir. Você saiu tropeçando pela água escura, com a roupa encharcada e a certeza de que a maré sabia exatamente onde você estava.",
     minutes: 90,
@@ -1688,7 +1762,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   evento_visita: {
     id: "evento_visita",
-    scene: "abismo",
+    scene: "sonho",
     location: "Durante o sono",
     minutes: 20,
     text: "Você sonhou — ou não sonhou — com uma figura sentada ao seu lado, paciente, esperando você acordar para ir embora. Ao abrir os olhos, havia uma moeda antiga do fundo do mar sobre seu peito e uma linha de sal enegrecido ao redor de onde você dormia.",
@@ -1697,7 +1771,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   evento_pescador: {
     id: "evento_pescador",
-    scene: "porto",
+    scene: "sonho",
     location: "Durante o sono",
     minutes: 20,
     speaker: "Silas, o pescador",
@@ -1720,7 +1794,7 @@ export const NODES: Record<string, StoryNode> = {
   // --- Alucinações por falta de sono ---
   alucinacao_moderada: {
     id: "alucinacao_moderada",
-    scene: "porto",
+    scene: "loucura",
     location: "Na borda da visão",
     minutes: 10,
     text: "Na borda da sua visão, uma figura alta demais ficou parada tempo demais. Quando você virou a cabeça, não havia ninguém — só o seu nome, sussurrado de um lugar vazio, com a sua própria voz. O cansaço estava abrindo janelas.",
@@ -1742,7 +1816,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   alucinacao_fala: {
     id: "alucinacao_fala",
-    scene: "abismo",
+    scene: "loucura",
     location: "Na borda da visão",
     minutes: 10,
     speaker: "A figura",
@@ -1752,7 +1826,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   alucinacao_grave: {
     id: "alucinacao_grave",
-    scene: "abismo",
+    scene: "loucura",
     location: "A voz",
     minutes: 10,
     speaker: "A voz do seu tio",
@@ -1776,7 +1850,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   alucinacao_resposta: {
     id: "alucinacao_resposta",
-    scene: "abismo",
+    scene: "loucura",
     location: "A voz",
     minutes: 10,
     text: "Você respondeu. O silêncio que se seguiu foi pior: algo, muito longe e muito perto, registrou sua voz como quem anota um nome numa lista. Em troca, uma compreensão fria se instalou — o olho não caça quem dorme. Caça quem vigia.",
@@ -1785,7 +1859,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   desmaio: {
     id: "desmaio",
-    scene: "abismo",
+    scene: "loucura",
     location: "O apagão",
     minutes: 180,
     text: "O mundo inclinou, escureceu pelas bordas e apagou. Você acordou horas depois, caído onde estava, com a boca seca e a sensação de ter sido observado durante todo o apagão. O corpo tinha cobrado o sono à força — no pior lugar possível.",
@@ -1794,7 +1868,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   microssono: {
     id: "microssono",
-    scene: "abismo",
+    scene: "loucura",
     location: "O microssono",
     minutes: 25,
     text: "Você piscou — e o mundo pulou um pedaço. Vinte e cinco minutos tinham sumido sem deixar recibo: a luz estava noutro lugar, sua boca tinha gosto de sal e alguém, muito perto, tinha acabado de parar de sussurrar o seu nome. Microssonos não descansam, {nome}. Eles só mostram quanto tempo a vigília já roubou de você — e quanto ainda pode roubar, se você insistir.",
@@ -1804,7 +1878,7 @@ export const NODES: Record<string, StoryNode> = {
   // --- Final especial: 120h contínuas acordado (não conclui capítulo) ---
   vigilia_colapso_1: {
     id: "vigilia_colapso_1",
-    scene: "abismo",
+    scene: "loucura",
     location: "Cinco dias acordado",
     minutes: 5,
     text: "Na quinta noite sem dormir, o cansaço parou de doer — e foi isso que devia ter assustado você, {nome}. A dor era o corpo pedindo socorro; o silêncio que veio depois era o corpo desistindo de pedir. As ruas de Porto Cinzento respiravam no ritmo do seu coração, as janelas piscavam quando você piscava, e cada relógio da vila marcava uma hora diferente, todas elas a sua. Você tinha atravessado os avisos um a um: os sussurros, as figuras, as vozes, os microssonos, o colapso anunciado. Restava só a vigília, pura e sem margem — uma janela aberta dos dois lados, com você parado exatamente no vão.",
@@ -1834,7 +1908,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   vigilia_colapso_2: {
     id: "vigilia_colapso_2",
-    scene: "porto",
+    scene: "loucura",
     location: "O que a vila lembra",
     minutes: 5,
     text: "A vila tentou, do jeito dela. Portas se fecharam mais cedo, conversas pararam quando você chegava, e alguém — você nunca soube quem — deixou uma linha de sal refeita diante dos seus pés, como quem marca o limite de uma coisa que já não sabe se é gente. Porto Cinzento reconhece uma vigília longa, {nome}: ela já viu faroleiros assim, contando degraus que não existiam, respondendo a vozes de lugares vazios. A diferença é que os outros, em algum ponto, caíam. Você continuou de pé, e a vila entendeu antes de você que de pé, ali, já não era uma posição do corpo. Era uma posição na paisagem.",
@@ -1872,7 +1946,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   vigilia_colapso_3: {
     id: "vigilia_colapso_3",
-    scene: "abismo",
+    scene: "loucura",
     location: "A vigília vira morada",
     minutes: 5,
     text: "Não houve um instante de queda, {nome}. Houve uma soma: cento e vinte horas, cada uma razoável, cada uma escolhida, até a soma deixar de ser sua. O sono que você não dormiu não desapareceu — ele se acumulou do outro lado da janela, paciente, com a forma exata de você, esperando a vigília terminar para entrar. Quando finalmente piscou por tempo demais, quem abriu os olhos já era ele: um você descansado, educado, que cumprimenta os moradores pelo nome, conta até três diante do sino e nunca, jamais, espera o quarto toque. A vila, aliviada, chama isso de recuperação. Só nas noites de maré baixa alguém repara que ele não sonha — porque o sonho, o de verdade, ficou acordado do lado de fora, andando pelas ruas, tapando os ouvidos, fugindo de um nome que só ele escuta. O seu.",
@@ -1902,7 +1976,7 @@ export const NODES: Record<string, StoryNode> = {
   },
   final_loucura_vigilia: {
     id: "final_loucura_vigilia",
-    scene: "abismo",
+    scene: "final-loucura-vigilia",
     location: "Cinco dias acordado",
     minutes: 5,
     text: "Em Porto Cinzento, contam a sua história como aviso, não como lenda: o sobrinho de Tobias, que atravessou sussurros, figuras, vozes e microssonos sem deitar uma única vez, até a vigília deixar de ser uma coisa que ele fazia e virar o lugar onde ele mora. A maré continua chamando nomes. A luz continua girando — para o lado certo, dizem, embora ninguém tenha coragem de conferir por muito tempo. E em algum lugar entre o sono que você não dormiu e a janela que ficou aberta, {nome}, uma parte sua continua acordada, contando as horas. Cento e vinte. E recomeçando.",
@@ -1925,7 +1999,7 @@ export const NODES: Record<string, StoryNode> = {
   final_sino2: {
     id: "final_sino2",
     onEnter: { flag: "cap1_sino" },
-    scene: "porto",
+    scene: "amanhecer",
     location: "Porto Cinzento, ao amanhecer",
     minutes: 15,
     text: "Ao amanhecer, Anselmo encontrou você dormindo na porta da capela, com cera nos ouvidos que ninguém colocou ali. A luz do farol girava para o lado certo. Você partiu de Porto Cinzento — mas, em noites de maré baixa, ouve um sino distante contar até três. E nunca, jamais, espera o quarto.",
@@ -1933,6 +2007,128 @@ export const NODES: Record<string, StoryNode> = {
       id: "sino",
       title: "Final V — O Quarto Toque",
       subtitle: "Você chamou a maré pelo nome errado. Ela recuou.",
+    },
+  },
+
+  // --- v10.0: cenas-ponte entre capítulos --------------------------------
+  // Continuar de um desfecho passa pela ponte: o que a vila anotou, o
+  // corpo que você traz e o desfecho anterior entram na cena antes do
+  // capítulo novo começar. Consequência não é reset: é bagagem.
+  c2_ponte: {
+    id: "c2_ponte",
+    scene: "vila-noite",
+    location: "Entre capítulos — a noite seguinte",
+    minutes: 10,
+    text: "A noite seguinte não apagou nada, {nome}. Porto Cinzento acordou fingindo normalidade, mas cada morador guardava uma versão sua — a do que você fez, a do que você disse, a do que você prometeu. A maré, paciente, esperava a próxima página virar sozinha.",
+    variants: [
+      { flag: "chegou_quebrado_cap2", text: "Você atravessou para o dia seguinte quebrado, {nome}: o corpo cobrando cada hora que a vigília roubou. Odete percebeu antes de você abrir a boca; Silas, antes de você chegar ao cais. Em Porto Cinzento, exaustão também é uma forma de reputação — e a vila anotou a sua." },
+      { flag: "cap1_fuga", text: "Você tentou partir e a estrada devolveu você ao cais, {nome}. A vila fingiu não notar o retorno — mas Odete refez a linha de sal da sua porta, e isso, aqui, é uma frase inteira: quem volta, fica devendo uma explicação ao mar." },
+      { flag: "cap1_guardiao", text: "O novo guardião desceu do farol com a luz girando para o lado certo, {nome} — e a vila passou a olhar para você como olha para a torre: com respeito, com medo e com uma lista silenciosa de expectativas." },
+      { flag: "cap1_olho", text: "Depois de olhar dentro do olho, você passou a ver a vila em camadas, {nome}. Os moradores notaram o jeito novo de você olhar para as janelas — como quem confere se elas olham de volta." },
+      { flag: "cap1_sino", text: "O quarto toque ecoava ainda nas conversas da vila, {nome}. Anselmo não comentou. Só passou a deixar cera na sua soleira, toda manhã, sem bilhete — o elogio mais alto que ele sabe fazer." },
+      { flag: "cap1_loucura", text: "A maré interior cedeu, mas deixou marca, {nome}: os moradores falam mais baixo perto de você, e Inês passou a anotar suas frases num caderno separado, como quem cataloga um fenômeno." },
+    ],
+    next: "c2_inicio",
+  },
+  c3_ponte: {
+    id: "c3_ponte",
+    scene: "arquivo",
+    location: "Entre capítulos — o registro espera",
+    minutes: 10,
+    text: "A cidade submersa ficou para trás — ou você ficou para trás nela, {nome}, conforme a versão. O que não ficou foi a sensação de estar sendo lido: em Porto Cinzento, cada nome tem uma página, e a sua vinha sendo escrita havia dias.",
+    variants: [
+      { flag: "chegou_quebrado_cap3", text: "Você chegou ao arquivo quebrado de sono, {nome}, e Inês percebeu pela letra: sua assinatura no livro de visitas saiu tremida, com uma sílaba a mais. Ela não comentou. Só virou a página depressa demais." },
+      { flag: "cap2_cidade-selada", text: "Você selou a cidade rua a rua, {nome}, e as luzes das janelas apagaram com alívio. A vila dormiu melhor aquela noite. Você, não: selo também é uma forma de assinatura, e o arquivo guarda assinaturas." },
+      { flag: "cap2_vigia-submerso", text: "Você aceitou vigiar a cidade de dentro, {nome}, e voltou diferente — mais quieto, contando degraus que não existiam. A vila agradeceu sem chegar perto. Vigia submerso é um cargo que ninguém cumprimenta." },
+      { flag: "cap2_sino-submerso", text: "O sino submerso tocou para você, {nome}, e a maré guardou o som como quem guarda uma moeda. Anselmo ouviu de longe e fez o sinal que só faz quando o sino erra o número — ou acerta demais." },
+    ],
+    next: "c3_inicio",
+  },
+  c4_ponte: {
+    id: "c4_ponte",
+    scene: "mare-alta",
+    location: "Entre capítulos — a água sobe",
+    minutes: 10,
+    text: "O arquivo fechou atrás de você, {nome}, mas o nome continuou lá dentro, respirando entre os outros. Lá fora, a maré tinha decidido não baixar — e Porto Cinzento, que entende de decisões do mar, começou a amarrar o que flutua e a despedir-se do que não flutua.",
+    variants: [
+      { flag: "chegou_quebrado_cap4", text: "Você saiu do arquivo quebrado, {nome}, com os olhos ardendo de vigília, e a vila leu seu rosto como lê o céu antes da cheia. Marta deixou café sem açúcar na sua soleira. Café sem açúcar, aqui, é diagnóstico." },
+      { flag: "cap3_nome-apagado", text: "Seu nome foi apagado do registro, {nome} — e a vila passou a tropeçar nele, como quem esquece uma palavra no meio da frase. Liberdade, aqui, tem som de página arrancada." },
+      { flag: "cap3_arquivista-dos-nomes", text: "Você virou arquivista dos nomes, {nome}, e os moradores passaram a baixar a voz ao passar por você, como se passa por uma estante que pode estar ouvindo. Inês, pela primeira vez, dormiu uma noite inteira." },
+      { flag: "cap3_coro-dos-nomes", text: "Você leu os nomes em voz alta e o coro respondeu, {nome}. Desde então, há uma harmonia a mais nos sons da vila — e ninguém, nem Marta, canta perto de você sem olhar para o mar antes." },
+    ],
+    next: "c4_inicio",
+  },
+  c5_ponte: {
+    id: "c5_ponte",
+    scene: "mare-parada",
+    location: "Entre capítulos — o mar segura a respiração",
+    minutes: 10,
+    text: "A maré alta passou — ou parou de passar, {nome}, que é pior. O mar ficou liso como vidro, segurando a respiração da vila inteira, e cada morador passou a falar baixo, para não rachar a superfície com a voz.",
+    variants: [
+      { flag: "chegou_quebrado_cap5", text: "Você chegou ao mar parado quebrado de exaustão, {nome}, e seu reflexo no vidro chegou um instante depois — cansado também, mas atrasado. Silas viu. Não comentou. Amarrou o barco duas vezes." },
+      { flag: "cap4_mare-contida", text: "Você conteve a maré, {nome}, e a vila comemorou em silêncio, do jeito dela: sal refeito, café passado, nenhuma palavra a mais. Contenção, aqui, é só o nome educado de uma dívida adiada." },
+      { flag: "cap4_travessia-da-mare", text: "Você atravessou a maré e voltou contando coisas que ninguém pediu para ouvir, {nome}. A vila escutou tudo, guardou tudo — e passou a deixar uma cadeira vazia ao seu lado, por precaução ou por respeito." },
+      { flag: "cap4_ancora-de-porto-cinzento", text: "Você virou âncora de Porto Cinzento, {nome}: a vila passou a se orientar pelo seu sono, pelo seu humor, pelo seu silêncio. Âncora não escolhe o fundo onde cai. Só segura." },
+    ],
+    next: "c5_inicio",
+  },
+  c6_ponte: {
+    id: "c6_ponte",
+    scene: "olho-final",
+    location: "Entre capítulos — a última noite",
+    minutes: 10,
+    text: "O mar parado rachou em algum lugar longe da vista, {nome}, e a última noite desceu sobre Porto Cinzento com o peso de todas as anteriores. A vila fez o que sempre faz antes do fim: sal nas soleiras, café passado, despedidas fingindo ser conversa fiada.",
+    variants: [
+      { flag: "chegou_quebrado_cap6", text: "Você entrou na última noite quebrado, {nome} — cansaço no teto, clareza no chão, a dívida de sono cobrando em voz alta. A vila percebeu e, pela primeira vez, ninguém fingiu que não: Odete deixou a cama feita, Silas deixou o barco pronto, e os dois deixaram claro, sem palavras, que dormir também era uma forma de lutar." },
+      { flag: "cap5_vigia-da-mare-parada", text: "Você vigiou o mar parado até ele piscar, {nome}, e a vila passou a tratar sua vigília como trata o farol: uma luz que ninguém agradece em voz alta, mas que todos conferem antes de dormir." },
+      { flag: "cap5_carta-para-o-amanha", text: "Sua carta para o amanhã circulou pela vila em cópias tortas, {nome}, lida em voz baixa nas cozinhas. Ninguém assinou embaixo. Todos guardaram a sua." },
+      { flag: "cap5_coro-ao-contrario", text: "Você cantou o coro ao contrário, {nome}, e o mar devolveu o silêncio em parcelas. Marta, desde então, canta só de costas para você — o maior respeito que o culto sabe prestar." },
+    ],
+    next: "c6_inicio",
+  },
+  c7_ponte: {
+    id: "c7_ponte",
+    scene: "amanhecer",
+    location: "Entre capítulos — a maré baixa",
+    minutes: 10,
+    text: "A última noite terminou, {nome} — do jeito que terminou, com o que custou. O que veio depois não foi um fim: foi a manhã seguinte, e a outra, e a vila reaprendendo a ser comum, um café de cada vez.",
+    variants: [
+      { flag: "chegou_quebrado_cap7", text: "Você chegou à maré baixa quebrado, {nome}, e a vila — que anota tudo — anotou também o cuidado: cama feita na pensão sem cobrança, sopa sem pergunta, silêncio sem pressa. Nem toda dívida é cobrada em Porto Cinzento. Algumas são pagas em descanso." },
+      { flag: "cap6_amanhecer-comum", text: "O amanhecer comum veio, {nome}, e a vila quase não acreditou na própria sorte: gaivotas comuns, maré comum, um sol sem segundas intenções. Quase ninguém comentou. Comentar, aqui, é um jeito de chamar de volta." },
+      { flag: "cap6_novo-intervalo", text: "Alguém ficou segurando o minuto, {nome}, e a vila acordou comum sem saber a quem agradecer. Tobias desceu para o jantar. O nome de quem pagou, a maré guarda — e guarda bem." },
+      { flag: "cap6_nome-ao-mar", text: "Um nome foi dado ao mar, {nome}, e a vila acordou com uma ausência no lugar dele — uma cadeira a mais, uma xícara a mais, um silêncio com a forma exata de alguém. Porto Cinzento sabe guardar ausências. É o que ela mais pratica." },
+      { flag: "cap6_olho-que-nao-pisca", text: "Vocês olharam de volta, {nome}, e o abismo piscou primeiro. A vila não sabe contar essa história ainda — só sabe que, desde então, o céu parece um pouco mais longe, e dormir um pouco menos perigoso." },
+    ],
+    next: "c7_inicio",
+  },
+
+  // --- v10.0: finais secretos da última noite -----------------------------
+  // Não desbloqueiam capítulo nem aparecem com título na galeria antes de
+  // descobertos. Um pede o diário recomposto; o outro, a vigília no limite.
+  c6_final_secreto_nome: {
+    id: "c6_final_secreto_nome",
+    scene: "segredo-nome",
+    location: "O Arquivo dos Nomes — a página em branco",
+    minutes: 20,
+    text: "Com as doze páginas do diário de Tobias recompostas, o registro abriu numa página que não existia nos índices, {nome}: uma página em branco, quente como pele, esperando uma única linha. Você entendeu o que Tobias entendeu tarde demais — o arquivo não guarda os nomes que a maré chamou. Guarda os que alguém teve coragem de escrever por ela. Você escreveu o seu, devagar, com a tinta de maré, e depois escreveu, embaixo, menor: 'testemunha que descansou'. A página aceitou. As estantes suspiraram, aliviadas, como um arquivo que finalmente pode fechar. Lá fora, a última noite perdeu o endereço: o olho procurou um nome para chamar e encontrou só um registro — catalogado, carimbado, fora de alcance. Porto Cinzento acordou comum. E você, {nome}, dormiu a noite inteira, com o nome no lugar, guardado onde nem a maré alcança: na página que só quem recompôs a história inteira consegue ler.",
+    onEnter: { flag: "mem_nome_guardado" },
+    ending: {
+      id: "nome-que-ficou",
+      title: "Final secreto — O Nome que Ficou",
+      subtitle: "O diário recomposto abriu a página que o arquivo escondia. Seu nome ficou — guardado, não chamado.",
+    },
+  },
+  c6_final_secreto_piscou: {
+    id: "c6_final_secreto_piscou",
+    scene: "segredo-piscou",
+    location: "A sala da lente — a piscada",
+    minutes: 15,
+    text: "No limite da vigília, com a clareza em fiapos e o corpo cobrando cada hora, você fez a única coisa que nenhum faroleiro tentou, {nome}: sentou ao lado da lente, de frente para o olho que não pisca, e piscou de propósito. Devagar. Como quem ensina. O abismo, que só conhecia vigília e chamado, hesitou — e, na hesitação, imitou você. O céu inteiro fechou por um instante, todas as estrelas de uma vez, e nesse instante a maré esqueceu o que estava fazendo. Quando o olho reabriu, você já dormia, encostado no latão morno, com a respiração de quem entregou o turno. Dizem que, desde então, o olho pisca uma vez por noite, no mesmo horário, como um farol ao contrário. E que quem dorme em Porto Cinzento nesse minuto sonha com uma praia comum, gaivotas comuns e um tio jovem, de costas para o mar, finalmente descansando também.",
+    onEnter: { flag: "mem_piscou_de_proposito" },
+    ending: {
+      id: "vigilia-que-piscou",
+      title: "Final secreto — A Vigília que Piscou",
+      subtitle: "No limite do corpo, você ensinou o abismo a piscar. Ele aprendeu.",
     },
   },
 };
@@ -2007,7 +2203,7 @@ export const CHAPTERS: Chapter[] = [
     title: "A Maré Baixa",
     description:
       "Epílogo. A maré baixou de verdade e Porto Cinzento acorda para o dia seguinte à última noite: visite Silas, Odete, Inês, Marta, Anselmo e Lívia e veja o que o seu final — e tudo que a vila lembra de você — fez deles. Um desfecho fecha o diário.",
-    scene: "praia",
+    scene: "amanhecer",
     available: true,
   },
 ];
@@ -2057,7 +2253,7 @@ export const PLACES: Place[] = [
     description:
       "Rua estreita de casas sem número, onde Marta espera quem chega sabendo o nome da pessoa antes dela dizer.",
     chapter: "Capítulo I",
-    scene: "porto",
+    scene: "rua-redes",
     nodeIds: ["rua", "marta", "marta_nome", "vigilia_rua", "vigilia_farol", "c3_marta", "c4_marta", "c4_marta_canto", "c4_marta_presente", "c7_marta"],
   },
   {
@@ -2115,7 +2311,7 @@ export const PLACES: Place[] = [
     description:
       "Degraus gastos por dois séculos de faroleiros e inscrições que mudam quando ninguém olha. Contar os degraus é uma forma de oração.",
     chapter: "Capítulo I",
-    scene: "farol",
+    scene: "escada-farol",
     nodeIds: ["escada", "inscricoes", "acorda_escada", "c7_escada"],
   },
   {
@@ -2137,7 +2333,7 @@ export const PLACES: Place[] = [
     description:
       "Quando a maré recuou além do possível e não voltou, o fundo virou lama, poças e ruas. A vila inteira fingiu que não estava acordada.",
     chapter: "Capítulo II",
-    scene: "cidade",
+    scene: "praia-exposta",
     nodeIds: [
       "c2_praia", "c2_acorda_praia", "c2_marta", "c2_marta_presente", "c2_marta_culto",
     ],
@@ -2257,7 +2453,7 @@ export const PLACES: Place[] = [
     description:
       "A rua mais funda da cidade submersa, seca sob o mar parado, com moradores imóveis nas portas — de costas para você, de frente para o escuro.",
     chapter: "Capítulos V e VI",
-    scene: "rua-final",
+    scene: "rua-ecos",
     nodeIds: [
       "c5_cidade", "c5_rua_ecos", "c5_capela_submersa", "c5_acorda_rua",
       "c6_cidade_ecos", "c6_rua_ecos", "c6_moradores", "c6_acorda_ecos",
@@ -2297,7 +2493,7 @@ export const PLACES: Place[] = [
     description:
       "O quarto do faroleiro atrás da sala da lente: cama estreita, relógio de bolso parado, quarenta anos de vigília em prateleiras — e um lugar na mesa, do tamanho exato de um diário recomposto. Só abre para quem juntou as 12 páginas.",
     chapter: "Segredo do diário",
-    scene: "farol",
+    scene: "quarto-tobias",
     nodeIds: [],
   },
 ];
@@ -2542,7 +2738,7 @@ Object.assign(NODES, {
   // --- Cenas de resultado dos rituais (retornam à cena atual) ---
   ritual_selo: {
     id: "ritual_selo",
-    scene: "porto",
+    scene: "vila-noite",
     location: "O selo de sal",
     minutes: 20,
     text: "Você traçou o círculo com o amuleto de sal e sentou-se no meio, respirando no ritmo das ondas — não no ritmo do seu coração. Aos poucos, os sussurros recuaram para a distância certa. O sal lembra o mar de quando ele era só mar. E, por um tempo, você também.",
@@ -2566,7 +2762,7 @@ Object.assign(NODES, {
   },
   ritual_cafe: {
     id: "ritual_cafe",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "O café forte",
     minutes: 10,
     text: "O café da Dona Odete desceu como um aviso quente e amargo. O cansaço recuou para trás dos olhos, onde ficou esperando — paciente, como tudo nesta vila. Você ganhou algumas horas. Use-as bem: a conta vem depois.",
@@ -2615,7 +2811,7 @@ Object.assign(NODES, {
   },
   c2_praia: {
     id: "c2_praia",
-    scene: "cidade",
+    scene: "praia-exposta",
     location: "A praia exposta",
     minutes: 15,
     text: "A vila inteira estava acordada, fingindo que não. Silas e Lívia no cais, Odete na porta da pensão com o caderninho, Inês com uma lanterna e uma pilha de mapas, Marta descalça na lama, sorrindo como quem esperava visita. A cidade submersa respirava devagar lá embaixo. O relógio, como sempre, estava andando.",
@@ -2684,7 +2880,7 @@ Object.assign(NODES, {
   },
   c2_acorda: {
     id: "c2_acorda",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "A pensão",
     minutes: 12,
     text: "Você acordou com o sino contando até três — e parando, educado, antes do quarto. Lá fora, a cidade submersa continuava exposta, paciente. A maré não tinha voltado. Ela estava esperando você decidir.",
@@ -2692,7 +2888,7 @@ Object.assign(NODES, {
   },
   c2_acorda_praia: {
     id: "c2_acorda_praia",
-    scene: "cidade",
+    scene: "praia-exposta",
     location: "A praia exposta",
     minutes: 15,
     text: "Você acordou na areia exposta com a roupa úmida e pegadas descalças ao redor do seu lugar de dormir — um círculo completo, aberto só para o lado da cidade. Algo tinha andado em volta de você a noite inteira, decidindo.",
@@ -2789,7 +2985,7 @@ Object.assign(NODES, {
   // --- Dona Odete: o caderninho ---
   c2_odete: {
     id: "c2_odete",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -2829,7 +3025,7 @@ Object.assign(NODES, {
   },
   c2_odete_confissao: {
     id: "c2_odete_confissao",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -2843,7 +3039,7 @@ Object.assign(NODES, {
   },
   c2_odete_sal: {
     id: "c2_odete_sal",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -2908,7 +3104,7 @@ Object.assign(NODES, {
   // --- Marta: o acordo ---
   c2_marta: {
     id: "c2_marta",
-    scene: "praia",
+    scene: "praia-exposta",
     location: "A lama da praia",
     minutes: 15,
     speaker: "Marta, a viúva",
@@ -2944,7 +3140,7 @@ Object.assign(NODES, {
   },
   c2_marta_presente: {
     id: "c2_marta_presente",
-    scene: "praia",
+    scene: "praia-exposta",
     location: "A lama da praia",
     minutes: 15,
     speaker: "Marta, a viúva",
@@ -2958,7 +3154,7 @@ Object.assign(NODES, {
   },
   c2_marta_culto: {
     id: "c2_marta_culto",
-    scene: "praia",
+    scene: "praia-exposta",
     location: "A lama da praia",
     minutes: 15,
     speaker: "Marta, a viúva",
@@ -3020,7 +3216,7 @@ Object.assign(NODES, {
   },
   c2_capela: {
     id: "c2_capela",
-    scene: "capela",
+    scene: "capela-submersa",
     location: "Capela submersa",
     minutes: 20,
     text: "A capela submersa tinha bancos virados para a parede do fundo, como se a congregação preferisse não ver quem entrava. Na caixa de ofertas, moedas antigas do fundo do mar, ainda molhadas. No alto, o sino maior estava coberto de cracas — e, mesmo assim, você teve a certeza de que ele tinha acabado de calar.",
@@ -3038,7 +3234,7 @@ Object.assign(NODES, {
   },
   c2_casa_porta: {
     id: "c2_casa_porta",
-    scene: "cidade",
+    scene: "casa",
     location: "Casa de Tobias",
     minutes: 15,
     text: "A casa de Tobias ficava na rua mais funda, com a porta entreaberta e nomes riscados na madeira — de dentro para fora, gerações de faroleiros. O último risco ainda estava fresco, e a madeira ao redor dele, úmida. De dentro vinha cheiro de vela e de papel velho. E, muito baixo, o som de alguém virando páginas.",
@@ -3127,7 +3323,7 @@ Object.assign(NODES, {
   },
   c2_escolha: {
     id: "c2_escolha",
-    scene: "abismo",
+    scene: "cidade",
     location: "A rua mais funda",
     minutes: 15,
     text: "Lá fora, as luzes nas janelas da cidade submersa tremiam no ritmo de uma respiração enorme. A maré, ao longe, começava a lembrar o caminho de volta. Era hora de decidir, {nome}: fechar a rua, vigiar a cidade, ou chamar pelo sino — cada caminho com seu preço, como Tobias escreveu.",
@@ -3172,7 +3368,7 @@ Object.assign(NODES, {
   },
   c2_final_selo2: {
     id: "c2_final_selo2",
-    scene: "porto",
+    scene: "amanhecer",
     location: "Porto Cinzento, ao amanhecer",
     minutes: 15,
     text: "Ao amanhecer, o mar cobria de novo o fundo exposto, e Porto Cinzento fingia, com prática secular, que nada acontecera. Mas Silas assentiu para você no cais, Odete serviu café sem anotar nada, e Inês arquivou o mapa numa gaveta nova — com o seu nome nela. A cidade dorme. E, desta vez, você também.",
@@ -3184,7 +3380,7 @@ Object.assign(NODES, {
   },
   c2_final_sino1: {
     id: "c2_final_sino1",
-    scene: "abismo",
+    scene: "cidade",
     location: "A rua mais funda",
     minutes: 15,
     text: "Você tocou o sino menor uma, duas, três vezes — e, de propósito, uma quarta. O som não saiu do sino: saiu da cidade inteira, de cada janela, de cada poça, como um nome dito ao contrário. As luzes recuaram rua a rua, e a maré voltou de uma vez, cobrindo tudo com pressa de quem foi chamado pelo nome errado.",
@@ -3192,7 +3388,7 @@ Object.assign(NODES, {
   },
   c2_final_sino2: {
     id: "c2_final_sino2",
-    scene: "porto",
+    scene: "amanhecer",
     location: "Porto Cinzento, ao amanhecer",
     minutes: 15,
     text: "Encontraram você dormindo na lama da praia, com o sino menor na mão e cera nos ouvidos que ninguém colocou ali. A cidade submersa tinha voltado para debaixo do mar. Mas, em noites de maré baixa, você ouve um sino distante contar até três — e sabe que, se um dia ele contar até quatro, é o seu nome que ele está chamando.",
@@ -3551,7 +3747,7 @@ Object.assign(NODES, {
   },
   c3_odete: {
     id: "c3_odete",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -3590,7 +3786,7 @@ Object.assign(NODES, {
   },
   c3_odete_cafe: {
     id: "c3_odete_cafe",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 15,
     speaker: "Dona Odete",
@@ -3600,7 +3796,7 @@ Object.assign(NODES, {
   },
   c3_acorda_pensao: {
     id: "c3_acorda_pensao",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 10,
     text: "Você acordou com o cheiro de café e a certeza de ter sonhado com páginas virando sozinhas. Odete não perguntou nada. Apenas apontou para o relógio da parede — andando, desta vez — e para a rua, onde o arquivo esperava.",
@@ -3683,7 +3879,7 @@ Object.assign(NODES, {
   },
   c3_marta: {
     id: "c3_marta",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes",
     minutes: 15,
     speaker: "Marta, a viúva",
@@ -3712,7 +3908,7 @@ Object.assign(NODES, {
   },
   c3_marta_nomes: {
     id: "c3_marta_nomes",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes",
     minutes: 15,
     speaker: "Marta, a viúva",
@@ -3722,7 +3918,7 @@ Object.assign(NODES, {
   },
   c3_marta_presente: {
     id: "c3_marta_presente",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes",
     minutes: 10,
     speaker: "Marta, a viúva",
@@ -3999,7 +4195,7 @@ Object.assign(NODES, {
   },
   c3_final_apagado2: {
     id: "c3_final_apagado2",
-    scene: "porto",
+    scene: "amanhecer",
     location: "Porto Cinzento, ao amanhecer",
     minutes: 15,
     text: "Ao amanhecer, Silas olhou para você no cais como quem olha um estranho simpático. Odete serviu café sem anotar nada. Inês, porém, assentiu — ela lembrava, porque arquivistas lembram do que o arquivo esquece. Você partiu livre, {nome}, com o nome só seu outra vez. Em noites de maré baixa, às vezes, você ouve alguém chamando ao longe. Não responde. Nunca responde.",
@@ -4277,7 +4473,7 @@ Object.assign(NODES, {
   },
   c4_silas: {
     id: "c4_silas",
-    scene: "porto",
+    scene: "mare-alta",
     location: "O cais inundado",
     minutes: 12,
     speaker: "Silas, o pescador",
@@ -4336,7 +4532,7 @@ Object.assign(NODES, {
   },
   c4_silas_clima: {
     id: "c4_silas_clima",
-    scene: "porto",
+    scene: "mare-alta",
     location: "O cais inundado",
     minutes: 5,
     speaker: "Silas, o pescador",
@@ -4346,7 +4542,7 @@ Object.assign(NODES, {
   },
   c4_livia: {
     id: "c4_livia",
-    scene: "porto",
+    scene: "mare-alta",
     location: "O cais inundado",
     minutes: 10,
     speaker: "Lívia, a filha do pescador",
@@ -4372,7 +4568,7 @@ Object.assign(NODES, {
   },
   c4_livia_promessa: {
     id: "c4_livia_promessa",
-    scene: "porto",
+    scene: "mare-alta",
     location: "O cais inundado",
     minutes: 5,
     speaker: "Lívia, a filha do pescador",
@@ -4403,7 +4599,7 @@ Object.assign(NODES, {
   },
   c4_odete: {
     id: "c4_odete",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -4446,7 +4642,7 @@ Object.assign(NODES, {
   },
   c4_odete_presente: {
     id: "c4_odete_presente",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 15,
     speaker: "Dona Odete",
@@ -4456,7 +4652,7 @@ Object.assign(NODES, {
   },
   c4_acorda_pensao: {
     id: "c4_acorda_pensao",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 10,
     text: "Você acordou com cheiro de café e o som da água batendo no térreo, um andar abaixo. Odete apontou para a janela: a vila inundada esperava, e a maré tinha ganho mais alguns centímetros durante o seu sono. “Ela não dorme, {nome}. Mas você precisava.”",
@@ -4517,7 +4713,7 @@ Object.assign(NODES, {
   },
   c4_marta: {
     id: "c4_marta",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes inundada",
     minutes: 15,
     speaker: "Marta, a viúva",
@@ -4561,7 +4757,7 @@ Object.assign(NODES, {
   },
   c4_marta_canto: {
     id: "c4_marta_canto",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes inundada",
     minutes: 20,
     speaker: "Marta, a viúva",
@@ -4575,7 +4771,7 @@ Object.assign(NODES, {
   },
   c4_marta_presente: {
     id: "c4_marta_presente",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes inundada",
     minutes: 10,
     speaker: "Marta, a viúva",
@@ -4855,7 +5051,7 @@ Object.assign(NODES, {
   },
   c4_final_selo2: {
     id: "c4_final_selo2",
-    scene: "mare-alta",
+    scene: "amanhecer",
     location: "Porto Cinzento, ao amanhecer",
     minutes: 15,
     text: "Ao amanhecer, as ruas voltaram a ser ruas: molhadas, cheias de algas e de vizinhos varrendo a soleira como se nada tivesse acontecido. Silas desamarrou o barco da janela; Odete refez a linha de sal no térreo; Lívia pescou um último peixe da chaminé, por esporte. A maré voltou a baixar, {nome} — contida nas correntes, com o seu sal entre os elos. Em noites de lua cheia, as correntes gemem baixinho. Você conta até três. Nunca até quatro.",
@@ -5042,7 +5238,7 @@ Object.assign(NODES, {
   },
   c5_silas: {
     id: "c5_silas",
-    scene: "porto",
+    scene: "cais-vidro",
     location: "O cais sobre o vidro",
     minutes: 12,
     speaker: "Silas, o pescador",
@@ -5074,7 +5270,7 @@ Object.assign(NODES, {
   },
   c5_silas_clima: {
     id: "c5_silas_clima",
-    scene: "porto",
+    scene: "cais-vidro",
     location: "O cais sobre o vidro",
     minutes: 5,
     speaker: "Silas, o pescador",
@@ -5084,7 +5280,7 @@ Object.assign(NODES, {
   },
   c5_livia: {
     id: "c5_livia",
-    scene: "porto",
+    scene: "mare-parada",
     location: "Sobre o mar de vidro",
     minutes: 10,
     speaker: "Lívia, a filha do pescador",
@@ -5102,7 +5298,7 @@ Object.assign(NODES, {
   },
   c5_livia_eco: {
     id: "c5_livia_eco",
-    scene: "porto",
+    scene: "mare-parada",
     location: "Sobre o mar de vidro",
     minutes: 10,
     speaker: "Lívia, a filha do pescador",
@@ -5121,7 +5317,7 @@ Object.assign(NODES, {
   },
   c5_odete: {
     id: "c5_odete",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -5145,7 +5341,7 @@ Object.assign(NODES, {
   },
   c5_relogios: {
     id: "c5_relogios",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 15,
     speaker: "Dona Odete",
@@ -5155,7 +5351,7 @@ Object.assign(NODES, {
   },
   c5_odete_presente: {
     id: "c5_odete_presente",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 15,
     speaker: "Dona Odete",
@@ -5165,7 +5361,7 @@ Object.assign(NODES, {
   },
   c5_acorda_pensao: {
     id: "c5_acorda_pensao",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 10,
     text: "Você acordou com cheiro de café e o silêncio do mar parado batendo na janela como uma pergunta. Odete apontou os relógios: ainda 3h33, ainda andando de costas. “Você dormiu, {nome}. O mar, não. Mas pelo menos um de vocês descansou.” A vila e o vidro esperavam lá fora.",
@@ -5207,7 +5403,7 @@ Object.assign(NODES, {
   },
   c5_marta: {
     id: "c5_marta",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes, sobre o vidro",
     minutes: 15,
     speaker: "Marta, a viúva",
@@ -5234,7 +5430,7 @@ Object.assign(NODES, {
   },
   c5_marta_canto_contrario: {
     id: "c5_marta_canto_contrario",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes, sobre o vidro",
     minutes: 25,
     speaker: "Marta, a viúva",
@@ -5244,7 +5440,7 @@ Object.assign(NODES, {
   },
   c5_marta_presente: {
     id: "c5_marta_presente",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes, sobre o vidro",
     minutes: 10,
     speaker: "Marta, a viúva",
@@ -5270,7 +5466,7 @@ Object.assign(NODES, {
   },
   c5_pegadas: {
     id: "c5_pegadas",
-    scene: "praia",
+    scene: "mare-parada",
     location: "Sobre o mar de vidro",
     minutes: 20,
     text: "As pegadas eram descalças, fundas demais e iam da cidade submersa até a base do farol, em linha reta sobre o vidro. Você as seguiu por vinte minutos — e notou, com o estômago virando, que sob a superfície havia outro par de pegadas andando no sentido contrário, por baixo, passo a passo com as suas, como um reflexo que tivesse decidido andar por conta própria. No fim da linha, as pegadas de cima paravam. As de baixo continuavam sozinhas, em direção à vila. Você voltou sem correr. Correr, sobre o vidro, parecia um convite.",
@@ -5311,7 +5507,7 @@ Object.assign(NODES, {
   },
   c5_rua_ecos: {
     id: "c5_rua_ecos",
-    scene: "rua-final",
+    scene: "rua-ecos",
     location: "A rua dos ecos",
     minutes: 20,
     text: "Você andou vinte minutos pela rua mais funda e cada passo voltava como eco um instante atrasado, mais velho, como a voz de Lívia sobre o vidro. Os moradores nas portas não se viraram, mas você reconheceu alguns pelos ombros, pelo xale, pelo jeito de segurar um remo que não estava lá: eram os nomes do registro, guardados aqui embaixo, esperando a máquina terminar a piscada. Um deles, de costas, tinha a postura exata de Tobias. Você não chamou. Chamar um nome aqui, você tinha aprendido, é um verbo com preço.",
@@ -5323,7 +5519,7 @@ Object.assign(NODES, {
   },
   c5_capela_submersa: {
     id: "c5_capela_submersa",
-    scene: "capela",
+    scene: "capela-submersa",
     location: "A capela submersa",
     minutes: 15,
     text: "Na capela submersa, o sino menor — do tamanho de uma xícara — estava imóvel sobre o altar, e o silêncio dele era o mais alto da cidade. Você contou as velas acesas: três. Contou os bancos ocupados por silhuetas de costas: três fileiras. Contou as janelas com luz: três. A cidade inteira contava até três e recomeçava, esperando alguém contar o próximo número por ela. Você saiu de costas, sem virar, por respeito — e por medo de descobrir o que os moradores estavam olhando.",
@@ -5428,7 +5624,7 @@ Object.assign(NODES, {
   },
   c5_escada: {
     id: "c5_escada",
-    scene: "mecanismo",
+    scene: "escada-farol",
     location: "A escada do farol",
     minutes: 20,
     text: "Você subiu contando os degraus, como os antigos ensinavam, e a conta não fechava: faltava um degrau entre o 33º e o 34º, um intervalo de pedra onde o pé pousava em silêncio e o coração batia fora do ritmo. As inscrições na parede mudavam quando ninguém olhava, mas a última era sempre a mesma, em caligrafias diferentes: “Quem segura o minuto não dorme. Quem dorme, entrega.” Você continuou subindo, acordado, contando até três e recomeçando.",
@@ -5540,7 +5736,7 @@ Object.assign(NODES, {
   },
   c5_convergencia: {
     id: "c5_convergencia",
-    scene: "mare-parada",
+    scene: "praca-vidro",
     location: "A convergência das âncoras",
     minutes: 15,
     text: "Do alto do telhado do arquivo, Porto Cinzento inteiro cabia num desenho: o farol olhando para baixo, a cidade seca com luz nas janelas, o arquivo contando nomes, as correntes segurando o mar parado como vidro. Quatro âncoras, uma máquina, um minuto faltando — e Tobias segurando a porta entre 3h33 e 3h34 para a atenção não passar. Para atravessar para a última noite, alguma coisa precisava pesar o mesmo que um nome no lugar dele: uma vigília, uma carta ou um coro. Escolha acordado, {nome}.",
@@ -5554,7 +5750,7 @@ Object.assign(NODES, {
   },
   c5_reuniao_vila: {
     id: "c5_reuniao_vila",
-    scene: "mare-parada",
+    scene: "praca-vidro",
     location: "A praça sobre o vidro",
     minutes: 30,
     text: "Você reuniu a vila na praça, sobre o reflexo da lua, e contou a verdade inteira durante trinta minutos: as quatro âncoras, a máquina, o minuto faltando e Tobias segurando a porta. Silas ouviu de braços cruzados; Odete anotou tudo no caderninho; Anselmo contou os ouvintes até três e recomeçou; Marta sorriu como quem já sabia; Lívia perguntou se o tio Tobias ia poder jantar em casa depois. Ninguém fugiu. Porto Cinzento, afinal, sempre soube — só precisava de alguém dizer em voz alta, acordado, para a vila inteira lembrar junta.",
@@ -5606,7 +5802,7 @@ Object.assign(NODES, {
   },
   c5_final_vigia1: {
     id: "c5_final_vigia1",
-    scene: "mecanismo",
+    scene: "mare-parada",
     location: "A vigília da maré parada",
     minutes: 150,
     text: "Você vigiou durante duas horas e meia, contando até três e recomeçando, enquanto o mar de vidro refletia uma lua que não andava e os relógios da vila desciam de costas em direção a um minuto que faltava. Perto do fim, o silêncio mudou de textura: era Tobias, do outro lado da porta, soltando o peso um instante para você sentir o tamanho dele. Você não dormiu. Não respondeu quando o vidro chamou seu nome com a voz de Lívia, nem quando chamou com a sua. Segurou. E a porta, pela primeira vez em dois séculos, rangeu para o lado certo.",
@@ -5615,7 +5811,7 @@ Object.assign(NODES, {
   },
   c5_final_vigia2: {
     id: "c5_final_vigia2",
-    scene: "mare-parada",
+    scene: "vila-noite",
     location: "Porto Cinzento, antes da última noite",
     minutes: 15,
     text: "Ao fim da vigília, o mar continuava parado — mas a respiração presa tinha mudado de dono, e a vila dormiu uma noite inteira sem sussurros, como quem finalmente pode. Você ficou acordado até o céu clarear sobre o vidro, com a certeza de que a última noite vinha aí: a noite em que a atenção olharia de frente e o sino contaria até quatro. Tobias ainda segurava o minuto, {nome}. Mas agora havia duas mãos na porta — e uma delas era a sua.",
@@ -5636,7 +5832,7 @@ Object.assign(NODES, {
   },
   c5_final_carta2: {
     id: "c5_final_carta2",
-    scene: "mare-parada",
+    scene: "vila-noite",
     location: "Porto Cinzento, antes da última noite",
     minutes: 15,
     text: "Naquela noite, o mar continuava parado, mas os relógios da vila pararam de andar de costas: marcavam 3h33 e esperavam, como quem recebeu um recado e está pensando na resposta. A carta pesava no registro o mesmo que um nome, e Tobias, segurando o minuto, tinha finalmente companhia em forma de papel. A última noite vinha aí, {nome} — a do céu de olhos e do quarto toque. Mas agora o amanhã tinha sido avisado. E avisos, em Porto Cinzento, são uma forma de âncora.",
@@ -5657,7 +5853,7 @@ Object.assign(NODES, {
   },
   c5_final_coro2: {
     id: "c5_final_coro2",
-    scene: "mare-parada",
+    scene: "vila-noite",
     location: "Porto Cinzento, antes da última noite",
     minutes: 15,
     text: "Naquela noite, o mar continuava parado, mas o vidro tinha uma rachadura fina em forma de verso, do farol à rua mais funda, e por ela escapava um som baixinho de água lembrando de andar. O coro tinha pesado o mesmo que um nome, e Tobias, segurando o minuto, já não segurava sozinho: uma vila inteira cantava do outro lado da porta. A última noite vinha aí, {nome} — a do céu de olhos e do quarto toque. Mas agora a vila sabia virar de frente. E quem vira de frente, às vezes, faz o abismo piscar primeiro.",
@@ -5701,7 +5897,7 @@ Object.assign(NODES, {
   },
   c6_hub: {
     id: "c6_hub",
-    scene: "mare-parada",
+    scene: "vila-noite",
     location: "Porto Cinzento, a última noite",
     minutes: 15,
     text: "A vila esperava sobre o vidro, de frente para o mar, com linhas de sal refeitas e lanternas acesas em todas as janelas. Cada despedida custava minutos; cada investigação, também — e o relógio, pela primeira vez em dias, parecia contar a favor de alguém. Inês, Silas, Lívia, Odete, Anselmo e Marta tinham cada um uma última coisa a dizer. A cidade seca, o arquivo e a capela guardavam as últimas respostas. E a trilha do farol subia sobre o vidro, esperando a sua decisão, {nome}: a subida final, quando começasse, não teria volta até o amanhecer — fosse ele qual fosse.",
@@ -5753,7 +5949,7 @@ Object.assign(NODES, {
   },
   c6_silas: {
     id: "c6_silas",
-    scene: "porto",
+    scene: "cais-vidro",
     location: "O cais sobre o vidro",
     minutes: 12,
     speaker: "Silas, o pescador",
@@ -5779,7 +5975,7 @@ Object.assign(NODES, {
   },
   c6_livia: {
     id: "c6_livia",
-    scene: "porto",
+    scene: "mare-parada",
     location: "Sobre o mar de vidro",
     minutes: 10,
     speaker: "Lívia, a filha do pescador",
@@ -5799,7 +5995,7 @@ Object.assign(NODES, {
   },
   c6_odete: {
     id: "c6_odete",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -5822,7 +6018,7 @@ Object.assign(NODES, {
   },
   c6_pensao_relogios: {
     id: "c6_pensao_relogios",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 15,
     speaker: "Dona Odete",
@@ -5832,7 +6028,7 @@ Object.assign(NODES, {
   },
   c6_acorda_pensao: {
     id: "c6_acorda_pensao",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 10,
     text: "Você acordou com cheiro de café e o céu de olhos ainda sobre o vidro, como se a noite tivesse esperado você descansar. Odete apontou os relógios: 3h33, esperando. “Você dormiu, {nome}. A última noite, não. Mas pelo menos um de vocês está descansado para a subida.” A trilha do farol esperava lá fora.",
@@ -5875,7 +6071,7 @@ Object.assign(NODES, {
   },
   c6_marta: {
     id: "c6_marta",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes, sobre o vidro",
     minutes: 15,
     speaker: "Marta, a viúva",
@@ -5898,7 +6094,7 @@ Object.assign(NODES, {
   },
   c6_marta_ultimo_canto: {
     id: "c6_marta_ultimo_canto",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes, sobre o vidro",
     minutes: 20,
     speaker: "Marta, a viúva",
@@ -5908,7 +6104,7 @@ Object.assign(NODES, {
   },
   c6_praia_vidro: {
     id: "c6_praia_vidro",
-    scene: "mare-parada",
+    scene: "vidro-rachado",
     location: "Sobre o vidro rachado",
     minutes: 20,
     text: "Você andou vinte minutos sobre o mar parado, agora rachado em forma de verso do farol à rua mais funda, com um som baixinho de água lembrando de andar escapando pelas fendas. Sob a superfície, os peixes imóveis tinham virado todos na mesma direção: para o farol. As estrelas piscavam em intervalos no reflexo — todas, menos uma, que no vidro parecia maior e mais perto. O mar segurava a respiração há dias. Hoje, de um jeito ou de outro, ele soltava.",
@@ -5919,7 +6115,7 @@ Object.assign(NODES, {
   },
   c6_pegadas_volta: {
     id: "c6_pegadas_volta",
-    scene: "praia",
+    scene: "vidro-rachado",
     location: "Sobre o vidro rachado",
     minutes: 20,
     text: "As pegadas descalças agora iam da vila até a base do farol, em linha reta sobre o vidro rachado — e sob a superfície, o outro par acompanhava passo a passo, no mesmo sentido, como um reflexo que finalmente tinha concordado com o dono. No fim da linha, as pegadas de cima e as de baixo se encontravam num único par, parado diante da trilha de pedra negra. Esperando. Você entendeu sem ninguém explicar: a subida final já tinha começado para alguém. Faltava você decidir se era a mesma pessoa.",
@@ -5942,7 +6138,7 @@ Object.assign(NODES, {
   },
   c6_rua_ecos: {
     id: "c6_rua_ecos",
-    scene: "rua-final",
+    scene: "rua-ecos",
     location: "A rua dos ecos",
     minutes: 20,
     text: "Você andou vinte minutos pela rua mais funda e os moradores nas portas continuavam de costas — mas agora você reconhecia todos: eram os nomes do registro, os elos das correntes, as gerações que construíram cada âncora achando que faziam só a sua parte. Um deles tinha a postura de Tobias. Outro, a de uma parteira. Três eram crianças que a vila fingia não lembrar. Eles não estavam presos, você entendeu. Estavam de vigia. A cidade inteira era uma vigília de dois séculos, esperando a última noite para finalmente poder virar de frente.",
@@ -5954,7 +6150,7 @@ Object.assign(NODES, {
   },
   c6_moradores: {
     id: "c6_moradores",
-    scene: "rua-final",
+    scene: "rua-ecos",
     location: "A rua dos ecos",
     minutes: 15,
     text: "Você falou com os moradores de costas sem chamar nenhum nome: contou do mar de vidro, do céu de olhos, da vila de frente e da subida que vinha aí. Nenhum se virou. Mas, um a um, os ombros relaxaram — como quem ouve, depois de dois séculos de vigia, que o turno está acabando. O de postura de Tobias levantou a mão, de costas, num aceno pequeno e exato. Você acenou de volta. Algumas despedidas, em Porto Cinzento, se fazem sem olhar. Outras, só olhando. Hoje era dia das duas.",
@@ -6013,7 +6209,7 @@ Object.assign(NODES, {
   },
   c6_reuniao: {
     id: "c6_reuniao",
-    scene: "mare-parada",
+    scene: "praca-vidro",
     location: "A praça sobre o vidro",
     minutes: 30,
     text: "Você reuniu a vila na praça, sobre o reflexo do céu de olhos, e Porto Cinzento inteiro ficou de pé, de frente para o mar: Silas e Lívia, Odete com o caderninho, Anselmo contando até três, Marta de xale preto, Inês com o registro debaixo do braço. Ninguém tinha um discurso. A vila só precisava estar junta, acordada, olhando de frente — a máquina das quatro âncoras, afinal, sempre tinha sido isto: gente comum segurando, geração após geração, uma porta contra o vento. Hoje, a porta era você. E atrás de você, a vila inteira segurava junto.",
@@ -6035,7 +6231,7 @@ Object.assign(NODES, {
 Object.assign(NODES, {
   c6_subida_inicio: {
     id: "c6_subida_inicio",
-    scene: "mare-parada",
+    scene: "vidro-rachado",
     location: "O começo da subida final",
     minutes: 20,
     text: "Você começou a subida final sobre o vidro rachado, com a lanterna acesa e a vila inteira de pé atrás de você, de frente para o mar. Cada passo fazia o som limpo e errado do mar parado, e sob a superfície o outro par de pegadas acompanhava os seus, no mesmo sentido, como um reflexo que finalmente concordava. A trilha de pedra negra subia para o farol, cuja luz apontava para o próprio reflexo. Não havia volta até o amanhecer — fosse ele qual fosse. Você subiu acordado, contando até três e recomeçando, como a vila inteira tinha aprendido a fazer.",
@@ -6046,7 +6242,7 @@ Object.assign(NODES, {
   },
   c6_trilha: {
     id: "c6_trilha",
-    scene: "farol",
+    scene: "trilha-farol",
     location: "A trilha do farol",
     minutes: 25,
     text: "A trilha de pedra negra subia sobre o mar parado, e de cima Porto Cinzento era um desenho em nanquim sobre papel de mapa: telhados, lanternas, a cidade seca com luz nas janelas e a vila de pé sobre o reflexo do céu de olhos. O vento tinha parado junto com o mar; o único som era o das suas botas e, longe, o sino esperando o quarto toque — ou já tendo tocado, era difícil dizer, com o tempo suspenso às 3h33. A porta de ferro do farol estava entreaberta. Como sempre, ninguém admitia ter aberto. Desta vez, você abriu o resto do caminho.",
@@ -6094,7 +6290,7 @@ Object.assign(NODES, {
   },
   c6_escada: {
     id: "c6_escada",
-    scene: "mecanismo",
+    scene: "escada-farol",
     location: "A escada do farol",
     minutes: 20,
     text: "Você subiu contando os degraus e a conta continuava não fechando: faltava um degrau entre o 33º e o 34º, o intervalo de pedra onde o pé pousava em silêncio e o coração batia fora do ritmo. Desta vez, você parou no intervalo e ficou de pé nele, de propósito, sentindo o minuto faltando passar ao redor como água ao redor de uma pedra. Era ali que Tobias morava agora. Era dali que a decisão seria tomada. As inscrições na parede, em caligrafias diferentes, diziam a mesma coisa: “Escolha acordado.” Você escolheu continuar subindo.",
@@ -6108,7 +6304,7 @@ Object.assign(NODES, {
   },
   c6_inscricoes_finais: {
     id: "c6_inscricoes_finais",
-    scene: "mecanismo",
+    scene: "escada-farol",
     location: "A escada do farol",
     minutes: 15,
     speaker: "Inscrições da escada",
@@ -6118,7 +6314,7 @@ Object.assign(NODES, {
   },
   c6_acorda_escada: {
     id: "c6_acorda_escada",
-    scene: "mecanismo",
+    scene: "escada-farol",
     location: "A escada do farol",
     minutes: 10,
     text: "Você acordou entre o degrau 33 e o 34 com a certeza de ter sonhado um minuto inteiro que não pertencia a relógio nenhum — e de alguém, no sonho, ter contado o seu nome até três e parado, esperando. A luz continuava fixa, o céu continuava de olhos e a decisão continuava sua. Dormir no intervalo era o tipo de ideia que a vila comentaria por gerações, se houvesse gerações. Você subiu o resto acordado.",
@@ -6156,7 +6352,7 @@ Object.assign(NODES, {
   },
   c6_tobias_intervalo: {
     id: "c6_tobias_intervalo",
-    scene: "lente",
+    scene: "intervalo",
     location: "O intervalo",
     minutes: 20,
     speaker: "Tobias, do intervalo",
@@ -6169,7 +6365,7 @@ Object.assign(NODES, {
   },
   c6_revelacao: {
     id: "c6_revelacao",
-    scene: "abismo",
+    scene: "intervalo",
     location: "O intervalo",
     minutes: 15,
     speaker: "Tobias, do intervalo",
@@ -6219,7 +6415,7 @@ Object.assign(NODES, {
   },
   c6_preparo_intervalo: {
     id: "c6_preparo_intervalo",
-    scene: "lente",
+    scene: "intervalo",
     location: "A troca do intervalo",
     minutes: 20,
     text: "Você ficou de pé no intervalo entre os degraus, ao lado de Tobias, e sentiu o peso da porta passar devagar de uma mão para a outra, como uma xícara de café entregue com cuidado. “Não por coragem”, ele disse, repetindo o diário. “Por opção. A sua noite tinha opções, {nome}, e você escolheu esta acordado. Isso faz diferença para a máquina. E para mim.” Atrás dele, pela primeira vez em uma geração, havia um degrau a mais na escada: o 34º, esperando o pé dele.",
@@ -6251,7 +6447,7 @@ Object.assign(NODES, {
   },
   c6_final_amanhecer2: {
     id: "c6_final_amanhecer2",
-    scene: "mare-parada",
+    scene: "final-amanhecer-comum",
     location: "Porto Cinzento, ao amanhecer",
     minutes: 20,
     text: "O amanhecer foi comum, e era esse o milagre: gaivotas, ondas pequenas, relógios andando para a frente e uma vila que acordou sem saber por que tinha linhas de sal nas soleiras. Silas desamarrou o barco; Odete serviu café e anotou no caderninho um hóspede que não lembrava de ter recebido; Lívia pescou do cais e perguntou quem era o velho de xícara na mão sentado à mesa da pensão, rindo como quem voltou de longe. Inês, só Inês, lembrava de tudo — arquivistas lembram do que o arquivo esquece. Ela catalogou a última noite numa página sem data e guardou o registro. Por via das dúvidas.",
@@ -6259,7 +6455,7 @@ Object.assign(NODES, {
   },
   c6_final_amanhecer3: {
     id: "c6_final_amanhecer3",
-    scene: "farol",
+    scene: "final-amanhecer-comum",
     location: "Porto Cinzento, depois",
     minutes: 15,
     text: "Você ficou mais uma semana, ajudando a varrer soleiras e a desamarrar barcos, e depois partiu pela estrada que, desta vez, andava em linha reta. Porto Cinzento virou uma vila comum entre falésias, com um farol apagado que os guias chamam de ruína pitoresca. Em noites de maré baixa, você ainda ouve um sino distante contar até três. Nunca espera o quarto. E quando o mar sussurra — porque mares sussurram, é da natureza deles —, ele não diz o seu nome, {nome}. Você pagou com o esquecimento. A vila, sem saber, agradece todos os dias, vivendo uma vida comum sob um céu comum, onde as estrelas piscam sem intervalos e nenhuma delas olha de volta.",
@@ -6271,7 +6467,7 @@ Object.assign(NODES, {
   },
   c6_final_intervalo1: {
     id: "c6_final_intervalo1",
-    scene: "lente",
+    scene: "intervalo",
     location: "A troca do intervalo",
     minutes: 35,
     text: "A troca levou trinta e cinco minutos e nenhum deles pertencia a relógio nenhum. Você segurou a porta entre 3h33 e 3h34 enquanto Tobias descia, degrau a degrau, de volta ao tempo: primeiro o pé, depois o peso, depois os quarenta anos de faroleiro assentando nos ombros como um casaco conhecido. “O café da Odete”, ele disse, já com a voz no tempo certo. “Duas garrafas. E o jantar da Lívia.” A porta rangeu e assentou nas suas mãos. O mar continuou parado mais um instante — e depois, devagar, voltou a andar, baixo e distante, porque alguém segurava o minuto por ele.",
@@ -6279,7 +6475,7 @@ Object.assign(NODES, {
   },
   c6_final_intervalo2: {
     id: "c6_final_intervalo2",
-    scene: "lente",
+    scene: "final-novo-intervalo",
     location: "O intervalo",
     minutes: 20,
     text: "Do intervalo, Porto Cinzento é uma página entre páginas: você vê a vila acordar comum, Tobias tomar café na pensão e rir com a xícara na mão, Lívia puxá-lo pela manga para o jantar, Inês catalogar a última noite sem data, Anselmo dormir sem cera nos ouvidos pela primeira vez em cinquenta anos. Você escreve cartas longas e bem-humoradas, que voltam pelo mar em garrafas seladas com cera, com datas que ainda não chegaram. Nelas, você conta tudo — menos o preço. O preço é seu: um minuto que nunca termina de passar, segurando a porta contra o vento, para a atenção não voltar a olhar.",
@@ -6287,7 +6483,7 @@ Object.assign(NODES, {
   },
   c6_final_intervalo3: {
     id: "c6_final_intervalo3",
-    scene: "olho-final",
+    scene: "final-novo-intervalo",
     location: "O intervalo, depois",
     minutes: 15,
     text: "Em noites calmas, a vila dorme sem sussurros porque alguém fica acordado por ela — entre o degrau 33 e o 34, entre 3h33 e 3h34, entre o mar e o céu de olhos. Quando a maré sussurra o seu nome, agora, é você quem responde, até três, nunca até quatro. Tobias, velho e comum, acena do cais nas manhãs de domingo, e Lívia, crescida, acena junto. Você acena de volta, um instante atrasado, como eco sobre o vidro. Quem fica no intervalo paga com o sono, {nome}. Você escolheu acordado. E a história de Porto Cinzento, enfim, pode continuar sem você nela — que era, desde a primeira carta úmida, exatamente o ponto.",
@@ -6307,7 +6503,7 @@ Object.assign(NODES, {
   },
   c6_final_nome2: {
     id: "c6_final_nome2",
-    scene: "mare-parada",
+    scene: "final-nome-ao-mar",
     location: "Porto Cinzento, ao amanhecer",
     minutes: 20,
     text: "O amanhecer foi comum para todos, menos para você: Silas desamarrou o barco e olhou através de você como quem olha um estranho simpático; Odete serviu café a um forasteiro sem nome no caderninho; Lívia perguntou se você conhecia o tio Tobias, que tinha voltado de viagem e estava jantando em casa. Só Inês lembrava — arquivistas lembram do que o arquivo esquece — e ela apertou a sua mão sobre a mesa, sem dizer o nome que já não podia dizer. “Catalogado com carinho e precisão”, murmurou. “É o que eu posso fazer.”",
@@ -6315,7 +6511,7 @@ Object.assign(NODES, {
   },
   c6_final_nome3: {
     id: "c6_final_nome3",
-    scene: "barco",
+    scene: "final-nome-ao-mar",
     location: "O mar aberto, depois",
     minutes: 15,
     text: "Você partiu de barco numa manhã comum, com a lanterna acesa e a linha de sal no fundo do casco, e Porto Cinzento ficou para trás como um desenho em nanquim: farol, falésias, telhados secando ao sol, um velho de xícara na mão acenando do cais sem saber para quem. Em noites de maré baixa, em qualquer costa do mundo, o mar sussurra um nome — o seu, guardado com cuidado por uma atenção imensa que finalmente tem um endereço. Você nunca responde. Quem dá o nome paga com o nome, e a vila, sem saber, vive comum sob um céu comum porque alguém, um dia, assinou a última página por ela.",
@@ -6336,7 +6532,7 @@ Object.assign(NODES, {
   },
   c6_final_olho2: {
     id: "c6_final_olho2",
-    scene: "olho-final",
+    scene: "final-olho",
     location: "Diante do olho",
     minutes: 20,
     text: "O olho imenso piscou. Foi uma piscada lenta e geológica, e no intervalo dela — um minuto que não pertencia a relógio nenhum — Tobias desceu o degrau 34, o mar de vidro rachou em mil versos e voltou a andar, o sino contou até três e descansou, e as quatro âncoras assentaram como uma casa depois de uma tempestade. Quando o olho reabriu, a costa já tinha saído da memória dele, como uma formiga que some da vista. Mas você tinha ficado do outro lado da piscada, {nome}: com os olhos cheios de escala, de costas e de séculos, vendo a vila comum lá embaixo com uma clareza que nenhum sono apaga.",
@@ -6344,7 +6540,7 @@ Object.assign(NODES, {
   },
   c6_final_olho3: {
     id: "c6_final_olho3",
-    scene: "farol",
+    scene: "final-olho",
     location: "Porto Cinzento, depois",
     minutes: 15,
     text: "Você desceu do farol ao amanhecer comum e a vila o recebeu como quem recebe um faroleiro: café na pensão, rede para remendar no cais, um lugar à mesa e Tobias, velho e bem-humorado, contando histórias que ninguém acreditava. Você ficou. Nas noites calmas, escreve cartas longas; nas outras, sobe à lente e olha o céu comum, onde as estrelas piscam sem intervalos. Você vê mais do que devia — a escala das coisas, a respiração dos mares, o tamanho exato de uma pessoa — e paga com os olhos todos os dias, em silêncio, sem reclamar. Quem olha de volta paga com os olhos. E Porto Cinzento, sem saber, dorme sem sussurros sob a vigia de alguém que um dia fez o abismo piscar primeiro.",
@@ -6549,7 +6745,7 @@ Object.assign(NODES, {
   },
   c2_pagina_tobias_4: {
     id: "c2_pagina_tobias_4",
-    scene: "capela",
+    scene: "capela-submersa",
     location: "Capela submersa",
     minutes: 10,
     speaker: "Diário de Tobias",
@@ -6597,7 +6793,7 @@ Object.assign(NODES, {
   },
   c4_pagina_tobias_8: {
     id: "c4_pagina_tobias_8",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 10,
     speaker: "Diário de Tobias",
@@ -6666,7 +6862,7 @@ Object.assign(NODES, {
 Object.assign(NODES, {
   c7_inicio: {
     id: "c7_inicio",
-    scene: "praia",
+    scene: "praia-exposta",
     location: "Capítulo VII — A Maré Baixa",
     minutes: 20,
     text: "Depois da última noite, a maré fez o que nenhuma tábua previu: baixou. Baixou devagar, durante horas, como um animal velho deitando para dormir — e, ao baixar, devolveu a praia inteira: a lama lavada, as poças comuns refletindo um céu comum, a cidade antiga molhada e quieta, sem luzes nas janelas. Porto Cinzento acordou para o dia seguinte, {nome}. E o dia seguinte, em Porto Cinzento, é um lugar onde ninguém nunca esteve: todo mundo sabia viver esperando a última noite. Ninguém sabia viver depois dela.",
@@ -6693,7 +6889,7 @@ Object.assign(NODES, {
   },
   c7_manha: {
     id: "c7_manha",
-    scene: "praia",
+    scene: "amanhecer",
     location: "Porto Cinzento, na maré baixa",
     minutes: 15,
     text: "A vila se espalhava pela manhã de maré baixa como quem aprende uma casa nova: pescadores examinando o fundo exposto, crianças correndo onde ontem era mar, Odete na porta da pensão com o caderninho fechado — fechado, pela primeira vez em anos. Cada pessoa tinha uma última coisa para dizer, e o farol, no alto, esperava a sua última visita antes de o diário fechar. O dia é seu, {nome}. Gaste-o com quem segurou a vila com você.",
@@ -6767,7 +6963,7 @@ Object.assign(NODES, {
   },
   c7_odete: {
     id: "c7_odete",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 12,
     speaker: "Dona Odete",
@@ -6802,7 +6998,7 @@ Object.assign(NODES, {
   },
   c7_acorda_pensao: {
     id: "c7_acorda_pensao",
-    scene: "pensao",
+    scene: "pensao-interior",
     location: "Pensão da Dona Odete",
     minutes: 10,
     text: "Você acordou com cheiro de café e um silêncio novo: o silêncio de uma vila que não está esperando nada. Nenhum relógio marcava 3h33. Odete, da porta, resumiu o milagre com a voz de quem comenta o clima: “Dormiu, a maré ficou baixa e o mundo não acabou. Anota aí, {nome}: isso é um dia comum. A gente vai ter que se acostumar.”",
@@ -6849,7 +7045,7 @@ Object.assign(NODES, {
   },
   c7_marta: {
     id: "c7_marta",
-    scene: "porto",
+    scene: "rua-redes",
     location: "Rua das Redes",
     minutes: 12,
     speaker: "Marta, a viúva",
@@ -6913,7 +7109,7 @@ Object.assign(NODES, {
   },
   c7_escada: {
     id: "c7_escada",
-    scene: "farol",
+    scene: "escada-farol",
     location: "A escada do farol",
     minutes: 15,
     text: "As inscrições da escada estavam quietas: nomes, datas, avisos de faroleiros mortos, todos imóveis sob a luz do dia, como tinta de verdade. No degrau 34 — o degrau que nunca existiu direito — havia um risco novo, fino, feito recentemente por dentro do minuto: uma linha só, torta de propósito, como a linha de quitação de um caderninho. Você passou o dedo sobre ela. Estava fria. Estava fechada. Estava, enfim, só na parede.",
@@ -6938,7 +7134,7 @@ Object.assign(NODES, {
   },
   c7_pagina_final: {
     id: "c7_pagina_final",
-    scene: "lente",
+    scene: "quarto-tobias",
     location: "O quarto de Tobias, no farol",
     minutes: 10,
     text: "Você pôs o diário recomposto sobre a mesa do quarto de Tobias, página I por cima, como quem devolve um livro à estante certa depois de um século de empréstimo. O relógio de bolso, parado há anos no mesmo minuto, fez um som pequeno e definitivo — um tique só — e parou de verdade, descansado. Não houve luz, nem voz, nem toque de sino. Houve só uma casa em ordem. Era o bastante. Era, você percebeu descendo a escada, exatamente o bastante: o terror de Porto Cinzento sempre coube num quarto arrumado, numa rede remendada e num caderninho fechado.",
@@ -6972,7 +7168,7 @@ Object.assign(NODES, {
   },
   c7_final: {
     id: "c7_final",
-    scene: "hero",
+    scene: "mare-baixa-final",
     location: "Porto Cinzento, depois",
     minutes: 10,
     text: "A maré subiu e desceu, e subiu e desceu, nos dias que vieram — maré comum, de tábua comum, que não sussurra nomes nem guarda cidades. Porto Cinzento continuou onde sempre esteve, fora dos mapas recentes, com as casas inclinadas como quem escuta — agora, escutando só o vento. E você, {nome}, ficou o tempo que tinha de ficar, que é a única medida que a vila respeita. O diário está fechado. O caderninho está fechado. O registro está fechado. A rede está remendada. E se um dia, numa noite sem lua, a água disser alguma coisa parecida com um nome, a vila inteira já sabe o que fazer: não responder. Responder, só se chamarem pelo nome de quem segurou o minuto — e mesmo assim, só depois do café.",
@@ -6983,3 +7179,1637 @@ Object.assign(NODES, {
     },
   },
 });
+
+// ---------------------------------------------------------------------------
+// v9.3 (TESTE INTERNO) — correções do playtest: diálogos esgotados, ações
+// de observar de uso único e revisitas sem texto repetido.
+//
+// NPC_MENUS: cada menu de diálogo revisável de cada capítulo, com os tópicos
+// (ids dos nós de destino das escolhas de conversa). Um tópico está
+// "esgotado" quando o destino já foi visitado nesta partida, quando a
+// escolha some por hideIfFlag, ou quando ela exige uma flag que o jogador
+// não tem (ex.: confessar uma mentira que nunca contou). Tópico que leva a
+// outro menu (Silas -> Lívia) só esgota quando o menu de destino esgota.
+// Tópicos esgotados somem do menu; quando todos esgotam, o NPC mostra uma
+// fala única de "já contei o que sabia" (exhausted, rotacionando, com
+// variante de memória de favor/mentira/promessa quando houver), mantendo
+// sempre a saída (e o sono, onde houver). Como os ids dos tópicos são de
+// cada capítulo, o esgotamento é por capítulo/momento: capítulo novo renova
+// os tópicos — nenhum NPC fica mudo pelo resto do jogo.
+// NPC_REVISIT_GREETINGS: saudação curta rotacionada ao voltar a um NPC que
+// ainda tem tópicos, em vez de repetir a apresentação inteira.
+// REVISIT_TEXTS: texto rotacionado ao revisitar hubs e lugares de
+// observar/examinar, em vez de repetir a descrição idêntica. As escolhas de
+// observar/examinar somem depois de feitas (motor), e nenhuma recompensa de
+// entrada (conhecimento, item, reputação, pista) é concedida duas vezes.
+// ---------------------------------------------------------------------------
+export type NpcKey = "Silas" | "Odete" | "Inês" | "Marta" | "Anselmo" | "Lívia";
+
+export interface NpcMenu {
+  nodeId: string;
+  npc: NpcKey;
+  /** Ids dos nós de destino das escolhas-tópico deste menu, neste capítulo. */
+  topics: string[];
+  /** Falas de diálogo esgotado, rotacionadas a cada revisita. */
+  exhausted: string[];
+  /** Variantes conforme a memória da vila (favor, mentira, promessa). */
+  memory?: { flag: string; text: string }[];
+}
+
+export const NPC_MENUS: NpcMenu[] = [
+  // --- Capítulo II — A Cidade Submersa ---
+  {
+    nodeId: "c2_silas", npc: "Silas",
+    topics: ["c2_silas_confissao", "c2_silas_dobra", "c2_sino_ganho"],
+    exhausted: [
+      "Silas amarrou o último nó e olhou para a praia exposta. “Já te contei o que o cais sabe, {nome}. O resto está lá embaixo, nas ruas que a maré guardou. Desce antes que ela lembre o caminho de volta — e conta os toques se o sino menor falar.”",
+      "“Rede remendada, conversa remendada”, disse Silas. “Agora é com a cidade lá embaixo. Não demora: maré baixa é visita, não é moradia.”",
+    ],
+    memory: [
+      { flag: "mem_confessou_silas", text: "Silas pôs a mão no seu ombro, coisa que ele não fazia com ninguém. “Você contou a verdade quando podia ter sustentado a mentira. Isso o cais não esquece. O que eu sabia, já é seu. Desce e volta inteiro, {nome}.”" },
+      { flag: "mem_dobrou_mentira", text: "Silas olhou para o mar, não para você. “O recado do Tobias... guardo ele ainda. O que eu tinha pra te dizer, já disse. A cidade lá embaixo talvez tenha mais — ela mente menos que gente.”" },
+    ],
+  },
+  {
+    nodeId: "c2_odete", npc: "Odete",
+    topics: ["c2_odete_confissao", "c2_odete_sal"],
+    exhausted: [
+      "Odete fechou o caderninho com um estalo seco. “O que a pensão sabia, você já ouviu, {nome}. Sal na soleira, café na garrafa e juízo na descida. A cidade submersa não serve café — leva o meu.”",
+      "“Acabou a conversa, começou a maré”, disse Odete. “Desce, vê o que tem pra ver e volta antes do sino. Quarto do fundo continua seu.”",
+    ],
+    memory: [
+      { flag: "mem_confessou_odete", text: "Odete mostrou o caderninho aberto na página do seu nome — a linha riscada. “Quem confessa não precisa de segunda conversa, {nome}. Desce com sal e café, e volta pra me contar. Eu anoto a volta, não a ida.”" },
+    ],
+  },
+  {
+    nodeId: "c2_ines", npc: "Inês",
+    topics: ["c2_ines_mapa", "c2_ines_casa"],
+    exhausted: [
+      "Inês enrolou o mapa e guardou os outros. “O arquivo já te deu o que tinha, {nome}: rua, casa e o nome riscado na porta. O resto você lê lá embaixo, com os pés na lama. Não traga página molhada para a minha mesa.”",
+      "“Catalogado”, disse Inês. “Você, a cidade, a maré. Agora desce — arquivo nenhum substitui a rua mais funda.”",
+    ],
+  },
+  {
+    nodeId: "c2_marta", npc: "Marta",
+    topics: ["c2_marta_presente", "c2_marta_culto"],
+    exhausted: [
+      "Marta fechou a mão sobre o amuleto. “O culto já te disse o que negocia, {nome}, e eu já te dei o que tinha pra dar. Na cidade lá embaixo, anda de costas para o que chamar seu nome.”",
+      "“Sal e vela, conversa encerrada”, disse Marta. “A rua mais funda espera. Não responde se chamarem.”",
+    ],
+  },
+  // --- Capítulo III — O Arquivo dos Nomes ---
+  {
+    nodeId: "c3_ines", npc: "Inês",
+    topics: ["c3_indice", "c3_data", "c3_catalogo", "c3_promessa"],
+    exhausted: [
+      "Inês fechou o registro com as duas mãos, como quem fecha uma porta pesada. “O que o arquivo podia te mostrar, mostrou, {nome}: índice, data e o seu nome esperando decisão. O resto está embaixo, na mesa do registro — e nas 3h33. Não leia nada em voz alta.”",
+      "“Catalogado até aqui”, disse Inês. “Daqui pra frente é decisão, não leitura. Desce, olha a sua página e volta com uma resposta — ou com sal.”",
+    ],
+    memory: [
+      { flag: "mem_prometeu_ines", text: "Inês tocou o índice onde a sua promessa estava anotada. “Você prometeu não ler os nomes em voz alta, {nome}, e eu acreditei em você — o arquivo também. O que eu sabia, já é seu. Agora desce e cumpre.”" },
+    ],
+  },
+  {
+    nodeId: "c3_anselmo", npc: "Anselmo",
+    topics: ["c3_anselmo_sino", "c3_cera"],
+    exhausted: [
+      "Anselmo enrolou a corda do sino em volta do pulso. “Tempo fechando, sino contando, conversa acabando. O que eu sabia do quarto toque, você já ouviu, {nome}. Quando der 3h33, conta comigo: um, dois, três — e para.”",
+      "“Três avisam”, disse Anselmo. “Eu avisei os três. Agora vai, que a capela também precisa dormir — de cera nos ouvidos.”",
+    ],
+  },
+  {
+    nodeId: "c3_odete", npc: "Odete",
+    topics: ["c3_odete_cafe"],
+    exhausted: [
+      "Odete pôs a garrafa de café e o saquinho de sal na sua mão. “É o que a pensão tem pra esta noite, {nome}. O arquivo que te explique o resto. E volta antes das 3h33 — ou depois, mas volta.”",
+      "“Café dado, sal dado, conversa dada”, disse Odete. “O caderninho anota o resto.”",
+    ],
+  },
+  {
+    nodeId: "c3_silas", npc: "Silas",
+    topics: ["c3_silas_clima", "c3_silas_mare"],
+    exhausted: [
+      "Silas olhou o céu limpo e balançou a cabeça. “Tempo fechando, mar escutando nomes, e eu já falei o que o cais sabe. O seu nome está num registro lá embaixo, {nome} — vai lá resolver com ele antes que ele resolva com você.”",
+      "“Clima dito, maré dita”, disse Silas. “Agora é arquivo e sino. Conta os toques.”",
+    ],
+  },
+  {
+    nodeId: "c3_marta", npc: "Marta",
+    topics: ["c3_marta_nomes", "c3_marta_presente"],
+    exhausted: [
+      "Marta guardou a vela e o sal que restavam. “O culto negocia nomes, eu negocio avisos — e os meus acabaram, {nome}. Lá embaixo, se o coro começar, não entra na cantoria.”",
+      "“Sal na mão, nome na boca fechada”, disse Marta. “Vai. A Rua das Redes fica.”",
+    ],
+  },
+  // --- Capítulo IV — A Maré Alta (vila inundada) ---
+  {
+    nodeId: "c4_ines", npc: "Inês",
+    topics: ["c4_tabuas_altas", "c4_chave_caverna", "c4_carta_volta"],
+    exhausted: [
+      "Inês dobrou as tábuas da maré que não baixa. “Tábua, chave e carta: o arquivo já te entregou tudo, {nome}. O resto é caverna, corrente e decisão. Não deixe a água entrar nas gavetas — nem no seu nome.”",
+      "“Catalogado: maré alta, carta de volta, você no meio”, disse Inês. “Desce à caverna. As correntes não esperam a água baixar, porque ela não vai.”",
+    ],
+  },
+  {
+    nodeId: "c4_silas", npc: "Silas",
+    topics: ["c4_silas_clima", "c4_livia", "c4_ajuda_vila", "c4_barco_preparo"],
+    exhausted: [
+      "Silas apertou o nó da corda do barco. “Barco pronto, casas escoradas, clima dito. O cais já te deu tudo, {nome}. Agora é caverna ou travessia — decide antes que a maré decida por você.”",
+      "“Rede, barco e conversa: tudo remendado”, disse Silas. “O resto é com as correntes lá embaixo.”",
+    ],
+    memory: [
+      { flag: "mem_ajudou_vila_inundada", text: "Silas apontou as casas escoradas com o queixo. “Você carregou sal e madeira com a vila inteira olhando, {nome}. Isso os telhados lembram. O que o cais sabia, já é seu — agora decide o destino da maré.”" },
+    ],
+  },
+  {
+    nodeId: "c4_livia", npc: "Lívia",
+    topics: ["c4_livia_promessa"],
+    exhausted: [
+      "Lívia guardou a promessa como guarda moeda: no bolso, com a mão por cima. “Então tá combinado. Não tenho mais nada pra pedir, {nome} — só pra cobrar, se o barco partir.”",
+      "“Combinado é combinado”, disse Lívia, voltando para a chaminé. “Ninguém fica para trás. Nem você.”",
+    ],
+  },
+  {
+    nodeId: "c4_odete", npc: "Odete",
+    topics: ["c4_odete_presente"],
+    exhausted: [
+      "Odete trancou a despensa e fez o sinal do sal na soleira. “Café e sal entregues, {nome}. A pensão já disse tudo que sabia desta maré. Volta do telhado antes que a água aprenda o caminho da escada.”",
+      "“Conversa encerrada, soleira selada”, disse Odete. “A vila inundada que te explique o resto — de barco, se possível.”",
+    ],
+  },
+  {
+    nodeId: "c4_anselmo", npc: "Anselmo",
+    topics: ["c4_anselmo_sino", "c4_cera"],
+    exhausted: [
+      "Anselmo olhou o sino sobre a água. “Ele conta até três mesmo com a capela inundada. Eu já contei o que sabia, {nome}. Quando as correntes gemerem, conta junto — e para no três.”",
+      "“Tempo fechando, água ficando”, disse Anselmo. “Cera nos ouvidos e juízo nas correntes.”",
+    ],
+  },
+  {
+    nodeId: "c4_marta", npc: "Marta",
+    topics: ["c4_marta_canto", "c4_marta_presente"],
+    exhausted: [
+      "Marta cantarolou dois versos do canto invertido e parou, de propósito. “O resto você canta lá embaixo, se precisar — de frente para a vila, lembra. Eu já te dei canto, vela e sal, {nome}. Agora é com as correntes.”",
+      "“Canto ensinado, sal entregue”, disse Marta. “Não canta errado na caverna. Cantado errado, chama duas vezes.”",
+    ],
+  },
+  // --- Capítulo V — A Maré Parada ---
+  {
+    nodeId: "c5_ines", npc: "Inês",
+    topics: ["c5_tabuas_paradas", "c5_quatro_ancoras", "c5_carta_preparo"],
+    exhausted: [
+      "Inês fechou as tábuas da maré parada. “Tábua, âncoras, página, tinta e chaves: o arquivo se esvaziou pra você, {nome}. O resto está espalhado pela vila e pelo vidro — reúne o que sabe e decide antes que o mar lembre de andar.”",
+      "“Catalogado: quatro âncoras e um investigador”, disse Inês. “Agora vai juntar as peças. Arquivo nenhum decide por você.”",
+    ],
+  },
+  {
+    nodeId: "c5_silas", npc: "Silas",
+    topics: ["c5_silas_clima", "c5_livia", "c5_barco_vidro"],
+    exhausted: [
+      "Silas bateu no casco do barco pousado sobre o vidro. “Barco examinado, clima parado, conversa acabada. O cais já te deu tudo, {nome}. O resto é âncora, carta ou coro — e o mar esperando pra respirar.”",
+      "“Mar parado, rede parada, conversa parada”, disse Silas. “Só você não pode parar.”",
+    ],
+  },
+  {
+    nodeId: "c5_livia", npc: "Lívia",
+    topics: ["c5_livia_eco"],
+    exhausted: [
+      "Lívia ouviu o próprio eco voltar atrasado e riu, baixinho. “Ele já devolveu o que tinha, {nome}. Guarda o frasco — ou guarda a promessa. O resto é com o mar parado.”",
+      "“Eco guardado, conversa guardada”, disse Lívia. “Quando o mar andar de novo, me chama pelo nome certo.”",
+    ],
+  },
+  {
+    nodeId: "c5_odete", npc: "Odete",
+    topics: ["c5_relogios", "c5_odete_presente"],
+    exhausted: [
+      "Odete olhou os relógios parados às 3h33 e serviu o último café. “Relógio, café e sal: a pensão já te deu tudo, {nome}. Me acorda antes das 3h33, como prometeu — e decide o que fazer com esse minuto.”",
+      "“Caderninho fechado por hoje”, disse Odete. “O mar parado que te conte o resto. Ele tem tempo.”",
+    ],
+  },
+  {
+    nodeId: "c5_anselmo", npc: "Anselmo",
+    topics: ["c5_sino_parado", "c5_cera"],
+    exhausted: [
+      "Anselmo pôs a mão na corda do sino que não toca. “Ele está segurando o fôlego, e eu já segurei a conversa até aqui, {nome}. Quando o mar respirar, conta comigo — até três, como sempre.”",
+      "“Tempo parado, sino parado”, disse Anselmo. “Só a sua decisão não pode ficar.”",
+    ],
+  },
+  {
+    nodeId: "c5_marta", npc: "Marta",
+    topics: ["c5_marta_canto_contrario", "c5_marta_presente"],
+    exhausted: [
+      "Marta ensaiou o primeiro verso do coro ao contrário e calou. “O resto é na hora, de frente para a vila. Canto, vela e sal entregues, {nome}. Agora reúne o que sabe — a maré parada não espera pra sempre.”",
+      "“Coro ensinado, conversa encerrada”, disse Marta. “Canta certo, ou não canta.”",
+    ],
+  },
+  // --- Capítulo VI — O Olho que Não Pisca ---
+  {
+    nodeId: "c6_ines", npc: "Inês",
+    topics: ["c6_ines_pagina"],
+    exhausted: [
+      "Inês entregou a página, a tinta e as chaves sem dizer nada por um tempo. “É tudo, {nome}. O arquivo inteiro, em três objetos. Sobe quando estiver pronto — e escreve acordado, aconteça o que acontecer.”",
+      "“Catalogado: uma página em branco e quem vai preenchê-la”, disse Inês. “O resto é escada.”",
+    ],
+    memory: [
+      { flag: "mem_quebrou_promessa", text: "Inês olhou para a página em branco nas suas mãos. “Você quebrou uma promessa comigo uma vez, {nome}, e o arquivo registrou. Mesmo assim, é tudo que tenho pra te dar. Não quebra esta noite também.”" },
+      { flag: "mem_prometeu_ines", text: "Inês guardou a sua promessa no índice como página rara. “Você prometeu e cumpriu, {nome}. Página, tinta e chaves são tudo que o arquivo tem. Sobe — e volta pra catalogar o depois.”" },
+    ],
+  },
+  {
+    nodeId: "c6_silas", npc: "Silas",
+    topics: ["c6_livia"],
+    exhausted: [
+      "Silas olhou as estrelas que piscavam e a única que não. “Lívia contou, eu contei, a rede contou. O cais já te deu tudo, {nome}. Sobe e olha de volta — ou não olha. Mas decide acordado.”",
+      "“Última noite, última conversa”, disse Silas. “O barco fica. A rede fica. Você sobe.”",
+    ],
+  },
+  {
+    nodeId: "c6_odete", npc: "Odete",
+    topics: ["c6_pensao_relogios"],
+    exhausted: [
+      "Odete serviu o café da última noite e fez a linha de sal na soleira. “Café, sal e relógio: a pensão já te deu tudo, {nome}. Dorme um pouco antes da subida, se o corpo deixar. E volta pra me contar — eu anoto.”",
+      "“Caderninho aberto na sua página”, disse Odete. “Não me faz riscar nada hoje.”",
+    ],
+  },
+  {
+    nodeId: "c6_anselmo", npc: "Anselmo",
+    topics: ["c6_capela"],
+    exhausted: [
+      "Anselmo segurou a corda do sino que espera. “Você já ouviu ele esperar comigo, {nome}. Eu já contei o que sabia em cinquenta anos de sino. Sobe — e se ele tocar a quarta vez, não responde sozinho.”",
+      "“Três avisam”, disse Anselmo. “Eu avisei. O resto é com o céu.”",
+    ],
+  },
+  {
+    nodeId: "c6_marta", npc: "Marta",
+    topics: ["c6_marta_ultimo_canto"],
+    exhausted: [
+      "Marta fechou a sua mão sobre a vela e o sal. “Último verso ensinado, presente entregue. O culto já te deu tudo, {nome} — e eu também. Sobe de frente para a vila, mesmo quando olhar pro olho.”",
+      "“Canto completo, conversa completa”, disse Marta. “Não canta errado lá em cima.”",
+    ],
+  },
+  // --- Capítulo VII — A Maré Baixa (despedidas; tópicos renovados) ---
+  {
+    nodeId: "c7_silas", npc: "Silas",
+    topics: ["c7_livia"],
+    exhausted: [
+      "Silas fez um nó, desfez, fez de novo — sem pressa nenhuma. “Rede, barco e maré baixa. Já contei o que o cais sabe, {nome}, e hoje o fundo é só fundo. Fica mais um pouco, se quiser. Café é com a Odete.”",
+      "“Tempo comum”, disse Silas, olhando o céu comum. “Quase ofende. Quase.”",
+    ],
+  },
+  {
+    nodeId: "c7_livia", npc: "Lívia",
+    topics: [],
+    exhausted: [
+      "Lívia balançou os pés sobre a lama exposta. “Já te contei tudo, {nome}: o mar está só mar, e isso é a melhor notícia do ano. Sobe no farol e fecha o diário — depois volta pra me contar como foi.”",
+      "“Chato e perfeito”, disse Lívia. “Igualzinho ao mar de hoje.”",
+    ],
+  },
+  {
+    nodeId: "c7_odete", npc: "Odete",
+    topics: [],
+    exhausted: [
+      "Odete serviu outro café sem abrir o caderninho. “Hoje eu não anoto, {nome} — já te disse tudo que a pensão sabia, em todas as marés. Dorme aqui se quiser. Quarto do fundo, sal na soleira, por hábito.”",
+      "“Café servido, conversa servida”, disse Odete. “O resto é maré baixa e farol.”",
+    ],
+  },
+  {
+    nodeId: "c7_ines", npc: "Inês",
+    topics: ["c7_registro"],
+    exhausted: [
+      "Inês fechou o volume fino intitulado “Depois”. “Registro visto, página guardada, arquivo em ordem. Já te mostrei tudo, {nome} — inclusive o que não devia. Sobe e fecha o diário. As gavetas aprovam.”",
+      "“Catalogado: um investigador, uma maré baixa, um depois”, disse Inês. “Vai.”",
+    ],
+  },
+  {
+    nodeId: "c7_marta", npc: "Marta",
+    topics: [],
+    exhausted: [
+      "Marta guardou o amuleto no bolso, como ferramenta aposentada. “O culto conversou de manhã, sem canto. Já te disse tudo, {nome} — em todas as marés. A Rua das Redes fica, e eu também.”",
+      "“Sal guardado, conversa guardada”, disse Marta. “Maré baixa pra você.”",
+    ],
+  },
+  {
+    nodeId: "c7_anselmo", npc: "Anselmo",
+    topics: [],
+    exhausted: [
+      "Anselmo tocou três vezes, por hábito, e riu de si mesmo. “Tempo de maré baixa, sino quieto, conversa quieta. Já contei o que sabia, {nome} — em cinquenta anos e em todas as marés. Conta comigo só por esporte agora.”",
+      "“Um, dois, três”, disse Anselmo. “E para. Sempre para no três.”",
+    ],
+  },
+];
+
+/** Menu de diálogo de um nó, se ele for um menu de NPC revisável. */
+export const NPC_MENU_BY_NODE: Record<string, NpcMenu> = (() => {
+  const byNode: Record<string, NpcMenu> = {};
+  for (const menu of NPC_MENUS) byNode[menu.nodeId] = menu;
+  return byNode;
+})();
+
+/** Saudação curta ao voltar a um NPC que ainda tem tópicos neste capítulo. */
+export const NPC_REVISIT_GREETINGS: Record<NpcKey, string[]> = {
+  Silas: [
+    "“Voltou”, disse Silas, sem levantar os olhos da rede. “A maré também volta. Pergunta logo, antes que ela responda por você.”",
+    "Silas fez um nó, desfez o nó, fez de novo. “Ainda tem coisa pra perguntar, {nome}? Pergunta. Rede eu remendo depois.”",
+    "“Tempo continua fechando”, disse Silas. “E você continua aqui. Fala.”",
+  ],
+  Odete: [
+    "Odete já estava com a xícara na mão antes de você terminar de entrar. “Sentou, {nome}. Café primeiro, conversa depois — é a regra da casa.”",
+    "“Voltou”, disse Odete, anotando alguma coisa no caderninho. “Não se preocupe: anoto todo mundo. É o meu jeito de rezar.”",
+    "Odete mediu você da cabeça aos pés, como sempre. “Ainda de pé. Bom sinal. Fala, {nome}.”",
+  ],
+  Inês: [
+    "Inês levantou os olhos do registro. “Voltou. As gavetas notaram antes de mim. Pergunte, {nome} — o que eu souber, eu catalogo; o que eu não souber, eu desconfio em voz alta.”",
+    "“De novo”, disse Inês, virando uma página que não tinha nada escrito. “Tudo bem. Arquivo bom é arquivo revisitado. O que procura desta vez?”",
+    "Inês apagou a vela com os dedos e acendeu outra. “Fala, {nome}. Papel velho escuta melhor que gente nova.”",
+  ],
+  Marta: [
+    "Marta sorriu como quem esperava visita. “Voltou, {nome}. O sal na sua mão ainda lembra o caminho. Pergunta.”",
+    "“A maré te traz de volta sempre no mesmo ponto da rua”, disse Marta. “É assim que ela marca quem interessa a ela. Fala comigo antes que ela fale.”",
+    "Marta ajeitou o xale e esperou, paciente como maré baixa. “Ainda tem pergunta, {nome}? Faz. O culto cobra caro por silêncio.”",
+  ],
+  Anselmo: [
+    "Anselmo contou até três em silêncio antes de olhar para você. “Voltou. O sino também volta, sempre no mesmo ponto da corda. Fala, {nome}.”",
+    "“Tempo fechando”, disse Anselmo, para o céu limpo. “E você aqui de novo. Pergunta logo, que o sino tem horário e eu sou o relógio dele.”",
+    "Anselmo tirou a cera de um ouvido só. “Um ouvido pra você, outro pro sino. Fala, {nome}.”",
+  ],
+  Lívia: [
+    "Lívia desceu de onde estava com a agilidade de quem nasceu em telhado. “Voltou! Pergunta rápido, {nome}, que eu tenho peixe pra pescar e adulto pra vigiar.”",
+    "“Você de novo”, disse Lívia, satisfeita. “O pai finge que não liga. Eu ligo. Fala.”",
+    "Lívia balançou os pés e apontou o mar com o queixo. “Ele continua aí. E você também. Pergunta.”",
+  ],
+};
+
+/**
+ * Texto rotacionado ao revisitar hubs e lugares de observar/examinar
+ * (v9.3): a primeira visita mostra a descrição completa da cena; as
+ * seguintes mostram estas variantes curtas, nunca a mesma duas vezes
+ * seguidas. Lugares sem entrada aqui mantêm o texto original.
+ */
+export const REVISIT_TEXTS: Record<string, string[]> = {
+  arquivo_busca: [
+    "Inês apontou as pilhas de novo, sem impaciência. “Escolha por onde começar, {nome}. O resto a noite cobra — e ela cobra com juros de maré.”",
+    "As três pilhas continuavam sobre a mesa, e Inês continuava fingindo não vigiar suas mãos. “Uma última coisa daqui, lembra? Escolha bem.”",
+  ],
+  rua: [
+    "A Rua das Redes estava vazia, mas o cheiro de sal e xale preto ainda pairava na esquina. Marta tinha dito o que tinha pra dizer — a rua, agora, só apontava para o arquivo.",
+    "Você passou de novo pela Rua das Redes. Nenhuma velha esperando desta vez: só linhas de sal nas soleiras e portas fechadas duas vezes.",
+  ],
+  farol_base: [
+    "A porta de ferro do farol continuava fechada por fora, como Tobias pedira. Acima, a luz girava para o lado errado, varrendo a vila em voltas pacientes.",
+    "Pedra negra, porta de ferro, luz girando ao contrário. O farol não tinha mudado — quem tinha mudado era você, a cada volta daquela luz.",
+  ],
+  escada: [
+    "A escada em espiral subia mais degraus do que a torre comportava, e as contagens riscadas nas paredes terminavam todas no meio de uma semana qualquer. Você já tinha lido o que havia para ler aqui.",
+    "Degraus demais, contagens demais. A escada parecia mais longa a cada subida — ou você é que contava com mais cuidado.",
+  ],
+  // --- Capítulo II ---
+  c2_praia: [
+    "A praia exposta continuava cheia de gente fingindo normalidade: Silas e Lívia no cais, Odete com o caderninho, Inês com os mapas, Marta descalça na lama. A cidade submersa esperava lá embaixo, com as janelas acesas.",
+    "Maré baixa demais, vila acordada demais. Cada caminho da praia custava minutos — e a maré, ao longe, já ensaiava a volta.",
+  ],
+  c2_ruas: [
+    "As ruas submersas continuavam lá: lama sugando as botas, cortinas nas janelas, luz de vela tremendo no ritmo de uma respiração. Você já conhecia o caminho da rua mais funda — a cidade também conhecia você.",
+    "Placas enferrujadas, casas inclinadas, pegadas fundas demais na lama. Descer de novo era mais fácil e pior: a cidade tinha decorado seus passos.",
+  ],
+  c2_capela: [
+    "A capela submersa continuava de bancos virados para a parede do fundo. A caixa de ofertas estava vazia agora — a moeda antiga já era sua — e o sino maior dormia sob as algas.",
+    "Na capela, o sino menor não tocou desta vez. Ou tocou baixo demais para ouvidos de cima. Você não ficou para conferir.",
+  ],
+  c2_casa_porta: [
+    "A porta da casa de Tobias continuava entreaberta, com os nomes riscados de dentro para fora. O último risco continuava fresco. De dentro, o som de alguém virando páginas — ou o seu próprio coração, imitando.",
+    "Casa de Tobias, rua mais funda. A madeira ao redor do último nome riscado continuava úmida, como se o risco tivesse sido feito durante a sua ausência.",
+  ],
+  c2_sala: [
+    "A sala de Tobias continuava igual: marcas de água até o peito, mesa torta, espelho coberto, diário aberto na última página. Você já tinha lido o que a sala tinha para mostrar.",
+    "Vela, diário, espelho coberto. A sala esperava a sua decisão, não mais a sua leitura.",
+  ],
+  // --- Capítulo III ---
+  c3_hub: [
+    "O arquivo cheirava a papel velho e vela. Inês organizava pilhas com calma de tempestade anunciada, e embaixo do prédio o registro esperava com o seu nome e as 3h33.",
+    "De volta ao arquivo. O relógio da parede marcava uma hora comum, o que em Porto Cinzento já era uma forma de ameaça.",
+  ],
+  c3_sala: [
+    "O salão de pedra continuava lá embaixo: estantes sem fim, água rasa refletindo tudo em dobro, o registro gigante sobre a mesa longa. Você já tinha examinado o que havia para examinar — restava decidir.",
+    "Água rasa, estantes infinitas, páginas virando sozinhas de vez em quando. O Arquivo dos Nomes não tinha pressa. Você devia ter.",
+  ],
+  c3_prateleiras: [
+    "As prateleiras continuavam sem fim: tábuas com nomes entalhados, papel úmido secando e molhando no ritmo de uma respiração. Andar mais não ensinava mais nada.",
+    "Você andou entre as estantes outra vez e chegou ao mesmo lugar: nenhum. O arquivo era maior por dentro, como a maré.",
+  ],
+  c3_pagina_tobias: [
+    "A página de Tobias continuava riscada e reescrita em caligrafias diferentes. A última linha você já sabia de cor: quem risca um nome precisa escrever outro no lugar.",
+    "A página não tinha mudado. Quem tinha mudado era a sua leitura dela — agora você sabia quanto custava um nome.",
+  ],
+  c3_farol: [
+    "A trilha de pedra negra, a porta de ferro, a luz girando para o lado que bem entendia. O farol parecia menor depois do salão de nomes — ou você tinha ficado maior, do jeito que uma página fica maior quando é lida.",
+    "De volta ao farol. A luz varria a vila como quem relê uma página, procurando um nome específico.",
+  ],
+  c3_lente: [
+    "Diante da lente, a luz continuava procurando nomes, volta após volta. Você já tinha entendido a fechadura — olhar de novo só gastava clareza.",
+    "A chama pulsava no centro dos anéis de vidro e latão. Letras, por um instante. Você desviou os olhos a tempo, como Tobias ensinou sem dizer.",
+  ],
+  c3_preparo: [
+    "Preparar-se antes das 3h33: sal, café, cera, canto, lente. A vila inteira era um kit de sobrevivência disfarçado de vizinhança — e o registro esperava a decisão.",
+    "O relógio andava para as 3h33 com a paciência de quem já viu essa cena. Junte o que falta, {nome}, e volte ao registro.",
+  ],
+  // --- Capítulo IV (vila inundada) ---
+  c4_hub: [
+    "Do telhado do arquivo, a vila inundada continuava um mapa de telhas e canais: barcos nas janelas, sal nos beirais, sino contando até três sobre a água. Cada caminho custava minutos de remo.",
+    "Porto Cinzento inundado, de novo. A água nas ruas tinha ganhado alguns centímetros desde a última vez — ou era a sua atenção que tinha aprendido a medir.",
+  ],
+  c4_farol: [
+    "A trilha de pedra negra subia acima da água, e o farol era uma ilha com luz. Lá embaixo, telhados e canais brilhavam; lá em cima, a lente varria a vila como quem relê uma página molhada.",
+    "De volta ao farol inundado. A escada, a lente e a caverna esperavam — a maré, não: ela já tinha chegado e ficado.",
+  ],
+  c4_lente: [
+    "Da sala da lente, a vila inundada era canais, telhados e barcos — e, sob a falésia, o brilho pálido do poço da lua. Você já tinha visto o que a lente mostra. Olhar de novo só cobrava clareza.",
+    "A luz procurava a maré, volta após volta. Você desviou os olhos antes que ela encontrasse os seus.",
+  ],
+  c4_caverna: [
+    "A caverna sob o farol continuava lá: correntes grossas como troncos, barco acorrentado, poço refletindo a lua. Você já tinha examinado correntes, poço e inscrições — restava decidir o destino da maré.",
+    "Grade de ferro, escada de pedra, água imóvel. A caverna não tinha mudado; as correntes gemiam no mesmo tom, esperando um verbo: ancorar, atravessar ou ficar.",
+  ],
+  c4_correntes: [
+    "As correntes continuavam sem fim, elo a elo, nome a nome. Você já tinha andado os vinte e cinco minutos e lido o que havia para ler — alguns elos novos brilhavam, e você preferiu não procurar o seu nome neles.",
+    "Nomes gravados no ferro, faroleiros e pescadores e crianças que a vila fingia não lembrar. As correntes seguravam a maré há dois séculos; não precisavam da sua leitura outra vez.",
+  ],
+  c4_poco: [
+    "No poço, a lua continuava refletida inteira e calma, mostrando a maré como ela era: baixa, distante, apenas mar. A garrafa já estava cheia — o reflexo não precisava ser tocado de novo.",
+    "O poço tremia no ritmo contrário ao das ondas lá fora. Você olhou sem tocar a água, como quem visita um parente dormindo.",
+  ],
+  c4_inscricoes: [
+    "As inscrições da escada tinham mudado de caligrafia, mas a última era a mesma: quem ancora paga com sal, quem atravessa paga com corda, quem fica paga com o nome. Ninguém paga dormindo.",
+    "Você leu as inscrições outra vez e elas leram você de volta, com a mesma frase no fim. Decidir era o único texto novo disponível.",
+  ],
+  // --- Capítulo V ---
+  c5_hub: [
+    "A vila andava sobre o próprio reflexo, e os relógios marcavam 3h33 com os ponteiros dos segundos descendo de costas. Inês, Silas, Odete, Anselmo e Marta esperavam nos seus lugares — o mar parado esperava em todos.",
+    "Mar de vidro, vila refletida, minuto preso. Cada caminho custava minutos de um relógio que só o seu bolso ainda contava para a frente.",
+  ],
+  c5_praia_vidro: [
+    "Sobre o mar parado, cada passo fazia um som limpo e errado. Pegadas e ecos você já tinha seguido e escutado — o vidro guardava o resto em silêncio.",
+    "O mar de vidro continuava liso, escuro por baixo, paciente por cima. Andar sobre ele de novo não ensinava nada novo; só lembrava o peso.",
+  ],
+  c5_cidade: [
+    "A cidade submersa seca continuava sob o vidro: ruas molhadas refletindo a lua, cortinas, luz nas janelas, capela no fim da rua mais funda. Você já conhecia os caminhos.",
+    "Casas inclinadas, rua dos ecos, casa de Tobias. A cidade seca esperava a decisão da vila, não mais a sua visita.",
+  ],
+  c5_rua_ecos: [
+    "Na rua dos ecos, seus passos voltavam um instante atrasados, como se a cidade precisasse pensar antes de responder. Você já tinha andado por ela — ela já tinha andado por você.",
+    "Ecos de passos, ecos de nomes. A rua devolvia tudo um pouco mais velho. Não era lugar de ficar.",
+  ],
+  c5_casa_porta: [
+    "A porta da casa de Tobias, na rua mais funda da cidade seca, continuava entreaberta. Nomes riscados de dentro para fora, o último ainda fresco. Entrar era decisão; olhar de novo, não.",
+    "Casa de Tobias sob o vidro. A madeira úmida ao redor do último risco parecia respirar no ritmo do mar parado: nenhum.",
+  ],
+  c5_casa_sala: [
+    "A sala de Tobias continuava posta para duas pessoas: diário aberto, vela que não consome, espelho coberto, carta no prato. Você já tinha lido o que a sala guardava.",
+    "Mesa posta, espelho coberto, minuto preso. A sala não tinha nada novo para mostrar — só para cobrar.",
+  ],
+  c5_arquivo_nomes: [
+    "O salão sob o arquivo continuava seco, com vidro fino sobre as pedras e o registro aberto sozinho. Prateleiras e última página você já tinha visto — restava reunir e decidir.",
+    "Estantes sem fim refletidas no vidro do chão. O Arquivo dos Nomes esperava as 3h33 com a paciência de quem cataloga séculos.",
+  ],
+  c5_pagina_final: [
+    "A última página do registro continuava lá: a página da lua, com data e um espaço em branco do tamanho de um nome. Você já tinha estudado o que havia para estudar.",
+    "Página da lua, espaço em branco. Olhar de novo não preenchia nada — e era exatamente esse o perigo.",
+  ],
+  c5_farol: [
+    "A trilha de pedra negra e o farol sobre o mar parado. Escada, mecanismo e lente esperavam lá em cima; a vila refletida, lá embaixo.",
+    "De volta ao farol. A luz girava devagar sobre o vidro, procurando uma maré que tinha esquecido de andar.",
+  ],
+  c5_escada: [
+    "A escada do farol continuava com degraus demais e contagens riscadas. Você já tinha subido contando — subir de novo era só caminho, não descoberta.",
+    "Degraus, inscrições, ozônio. A escada parecia mais longa com o mar parado, como se o minuto preso morasse nela.",
+  ],
+  c5_mecanismo: [
+    "A sala do mecanismo continuava cheia de engrenagens enormes e correntes. A peça que faltava você já tinha examinado — o sal cristalizado em forma de dentes não tinha mudado.",
+    "Engrenagens paradas, mecanismo esperando. A máquina das quatro âncoras não precisava da sua leitura outra vez; precisava da sua decisão.",
+  ],
+  c5_lente_parada: [
+    "Na sala da lente, a chama pulsava sobre o mar parado. Você já tinha olhado o que a lente mostra — olhar de novo só gastava clareza.",
+    "Anéis de vidro e latão, pupila de chama. Você desviou os olhos a tempo, como sempre.",
+  ],
+  c5_caverna: [
+    "A caverna sob o farol continuava lá: correntes, barco acorrentado, poço da lua. Examinar tudo de novo não mudava nada — a maré parada esperava a decisão, não a visita.",
+    "Grade, escada, poço imóvel. As correntes gemiam baixinho, segurando uma maré que nem andava mais.",
+  ],
+  c5_correntes: [
+    "As correntes continuavam elo a elo, nome a nome, com o elo de Tobias brilhando mais que os outros. Você já tinha lido o que havia para ler.",
+    "Nomes no ferro, dois séculos de vigília. As correntes não precisavam de outra leitura; precisavam de um desfecho.",
+  ],
+  c5_poco: [
+    "No poço, a lua refletia a maré como ela era: baixa, distante, apenas mar. Com o oceano parado lá fora, o poço era o único lugar onde a água lembrava de se mover.",
+    "O reflexo continuava inteiro e calmo. Você olhou sem tocar, e o poço agradeceu ficando quieto.",
+  ],
+  c5_inscricoes: [
+    "As inscrições da escada diziam o mesmo em caligrafias diferentes: ancorar, atravessar, ficar. Ninguém paga dormindo — nem relendo.",
+    "Você leu as inscrições outra vez. Elas, educadas, fingiram não ter lido você.",
+  ],
+  c5_convergencia: [
+    "Reunir o que você sabe: quatro âncoras, um minuto preso, três caminhos. Vigília, carta ou coro — a vila esperava a sua escolha, não mais a sua investigação.",
+    "O mar parado segurava a respiração. Decidir era o único movimento disponível, {nome}.",
+  ],
+  c5_preparo_vigilia: [
+    "A vigília da maré parada esperava: vela, frasco, silêncio. Começar era decisão; preparar de novo, só adiamento.",
+    "Tudo pronto para a vigília. O mar parado não tinha pressa — você devia ter um pouco.",
+  ],
+  c5_preparo_carta: [
+    "A carta para o amanhã esperava página, tinta e coragem. Escrever e selar era o passo; reler o preparo, não.",
+    "Página em branco, tinta de maré. A carta não se escrevia sozinha — embora, em Porto Cinzento, isso não fosse garantia de nada.",
+  ],
+  c5_preparo_coro: [
+    "O coro ao contrário esperava vozes de frente para a vila. Cantar era decisão; ensaiar o preparo outra vez, só eco.",
+    "Marta tinha ensinado, o culto tinha afinado. Restava cantar — certo, de frente, sem errar o verso.",
+  ],
+  // --- Capítulo VI ---
+  c6_hub: [
+    "A vila esperava sobre o vidro rachado, lanternas acesas, sal refeito nas soleiras. Despedidas feitas ou por fazer, a subida final esperava no fim da trilha.",
+    "Última noite, céu de olhos, mar rachado em forma de verso. Cada caminho custava minutos que o relógio, pela primeira vez em dias, contava direito.",
+  ],
+  c6_praia_vidro: [
+    "Sobre o vidro rachado, as pegadas que voltaram continuavam lá, e sob a superfície outras andavam ao contrário. Você já tinha seguido o que havia para seguir.",
+    "O mar rachado escapava pelas fendas com som de água lembrando de andar. Não era lugar de ficar na última noite.",
+  ],
+  c6_cidade_ecos: [
+    "A cidade seca esperava sob o vidro, moradores de costas nas portas, estrelas no escuro entre as casas. Você já conhecia os caminhos — a cidade também conhecia os seus.",
+    "Rua dos ecos, casa de Tobias, janelas acesas. A cidade seca guardava o fim da história, não mais o meio.",
+  ],
+  c6_rua_ecos: [
+    "Na rua dos ecos, os moradores de costas continuavam nas portas. Você já tinha falado com eles — falar de novo era só eco de eco.",
+    "Passos atrasados, vozes atrasadas. A rua devolvia tudo mais velho, inclusive você.",
+  ],
+  c6_casa_tobias: [
+    "A casa de Tobias na última noite: mesa posta, diário, espelho coberto. A última página você já tinha lido — restava subir.",
+    "A sala esperava em silêncio de minuto preso. Nada novo para ler; tudo para decidir.",
+  ],
+  c6_arquivo_nomes: [
+    "O salão seco, o vidro fino sobre as pedras, o registro aberto na página da lua. Você já tinha estudado a última página — o espaço em branco continuava do tamanho de um nome.",
+    "Estantes sem fim, registro aberto. O arquivo esperava as 3h33 como quem espera um trem que já passou uma vez.",
+  ],
+  c6_capela: [
+    "A capela esperava com o sino segurando o quarto toque. Você já tinha esperado com Anselmo — esperar de novo era só contagem.",
+    "Bancos, corda, sino paciente. A capela guardava o som que não devia vir.",
+  ],
+  c6_caverna: [
+    "A caverna estava como sempre e como nunca: correntes, barco, poço refletindo a lua sem tremer. Examinar uma última vez já tinha sido feito — restava subir.",
+    "Grade, escada, água imóvel. As correntes seguravam a maré e a última noite ao mesmo tempo.",
+  ],
+  c6_correntes_finais: [
+    "As correntes continuavam elo a elo, nome a nome. Você já tinha examinado uma última vez — a última vez, em Porto Cinzento, também se repete se você deixar.",
+    "Nomes no ferro sob o céu de olhos. As correntes não precisavam de outra leitura; precisavam que você subisse.",
+  ],
+  c6_poco_final: [
+    "No poço, a lua refletia a maré como ela era. A garrafa já estava cheia; o reflexo, intocado. Olhar de novo não mudava a última noite.",
+    "O poço tremia no ritmo contrário ao do céu. Você olhou sem tocar e subiu com as mãos secas.",
+  ],
+  c6_escada: [
+    "A escada do farol continuava entre os degraus 33 e 34, onde um minuto inteiro não pertencia a relógio nenhum. Inscrições lidas, caminho conhecido: mecanismo e lente esperavam.",
+    "Degraus demais, contagens demais, céu de olhos lá fora. Subir era o único texto novo.",
+  ],
+  c6_mecanismo: [
+    "A sala do mecanismo continuava cheia de engrenagens e do lugar vazio da peça que falta. Você já tinha examinado o sal em forma de dentes — a máquina esperava a decisão.",
+    "Engrenagens paradas na última noite. O mecanismo não precisava de leitura; precisava de desfecho.",
+  ],
+  c6_inscricoes_finais: [
+    "As inscrições finais da escada diziam o mesmo em todas as caligrafias: escolha acordado. Você já tinha lido — agora era cumprir.",
+    "Você leu as inscrições outra vez e elas, pela primeira vez, pareceram satisfeitas.",
+  ],
+  // --- Capítulo VII ---
+  c7_manha: [
+    "A vila se espalhava pela manhã de maré baixa como quem aprende uma casa nova: pescadores no fundo exposto, crianças onde ontem era mar, Odete com o caderninho fechado. Cada visita custava minutos comuns, de um relógio comum.",
+    "Maré baixa, céu comum, sino quieto. Porto Cinzento ensaiava ser só uma vila — e, pela primeira vez, o ensaio ia bem.",
+  ],
+  c7_cidade: [
+    "A cidade antiga continuava exposta à luz comum do dia: lama lavada, cortinas apodrecidas, capela pingando água salgada. Nenhuma luz nas janelas. Era, pela primeira vez, só uma cidade velha.",
+    "Ruas de lama, casas tortas, silêncio comum. A cidade antiga não tinha mais nada para mostrar — e isso era a melhor notícia.",
+  ],
+  // --- Capítulo I (hubs que faltavam na v9.3) ---
+  noite: [
+    "A noite continuava caída sobre Porto Cinzento, e o sino não tinha tocado de novo — o que, aqui, era quase um elogio. A luz do farol girava para o lado errado, paciente. Decidir também era uma forma de vigília.",
+    "Você voltou ao mesmo ponto da rua, com o canto ainda zumbindo nos dentes. A vila fingia dormir; a praia, nem fingia. O relógio, esse, não fingia nada.",
+    "De novo a rua vazia, as soleiras com sal, o farol medindo a costa com a luz. Porto Cinzento esperava sua decisão sem pressa — pressa era coisa de quem tinha amanhã garantido.",
+  ],
+  pensao1: [
+    "Odete ergueu os olhos do caderninho como quem já sabia que você voltaria. “A pensão continua de pé, {nome}. Café, chave e conversa — nessa ordem, como sempre.”",
+    "O cheiro de café forte e sal recebeu você de volta. Odete apontou a cadeira com o queixo. “Sentou. Quem volta pra pensão ou quer dormir, ou quer perguntar. Os dois eu resolvo.”",
+    "“De novo”, disse Odete, sem surpresa nenhuma, virando uma página do caderninho. “Anotado. Fala, {nome}, antes que a maré fale por você.”",
+  ],
+  arquivo_porta: [
+    "A porta do arquivo continuava entreaberta, com cheiro de papel velho escapando pela fresta. Inês, lá dentro, fingia não ter ouvido seus passos pela segunda vez.",
+    "Você voltou à porta do arquivo. A lamparina lá dentro piscou — ou foi Inês virando uma página. Em Porto Cinzento, os dois sons se pareciam.",
+  ],
+  arquivo_mais: [
+    "Inês olhou para as pilhas restantes e depois para você, com a paciência de quem cataloga gente também. “Ainda tem coisa aqui, {nome}. Mas o relógio cobra por página.”",
+    "O arquivo continuava acordado, gaveta por gaveta. Inês bateu de leve numa pilha de registros. “Escolhe. Papel velho não tem pressa; você devia ter um pouco.”",
+    "De volta às pilhas do arquivo: tinta, sal e nomes demais para uma noite só. Inês acendeu outra vela sem comentar — comentar, aqui, era luxo.",
+  ],
+  silas1: [
+    "Silas continuava no cais, remendando a mesma rede com a paciência de quem remenda o mundo. “Voltou, {nome}. O mar também. Pergunta logo.”",
+    "“Ainda por aqui”, disse Silas, sem levantar os olhos. “Tobias também era assim: voltava sempre pro mesmo ponto do cais. Fala.”",
+  ],
+};
+
+// ---------------------------------------------------------------------------
+// v9.4 (TESTE INTERNO) — vigília refeita, cenas sem repetição e diálogos
+// vivos, complementando as correções da v9.3 (esgotamento por capítulo e
+// observar de uso único continuam valendo).
+//
+// VIGIL_TEXTS: resultado de "Ficar de vigília por três horas" em cada hub.
+// - calm: antes de qualquer visão (e sempre no Capítulo VII, epílogo
+//   pacífico) — textos rotativos por lugar, nunca o mesmo duas vezes
+//   seguidas.
+// - vision: depois da primeira visão, vigiar pode disparar um interlúdio
+//   de visão com texto único por estágio de privação (leve, moderado,
+//   grave). Se a visão acontece, a vigília some até o jogador dormir e
+//   entra WALK_TEXTS ("Caminhar e clarear a mente", 30 min) no lugar.
+// NPC_BRIDGE_LINES: frase-ponte curta ao terminar um tópico e voltar ao
+// menu do NPC, em vez de repetir a saudação completa.
+// NPC_NIGHT_GREETINGS: saudação de revisita na noite/madrugada.
+// NPC_TOPIC_REVISIT: ao reabrir um tópico já ouvido (agora visível,
+// esmaecido e marcado como ouvido), o NPC resume em vez de repetir a
+// conversa inteira palavra por palavra.
+// PERIOD_REVISIT_LINES: fecho rotativo por período do dia nas revisitas
+// de hub, para o mesmo lugar nunca ler igual duas vezes seguidas.
+// ---------------------------------------------------------------------------
+
+export interface VigilTexts {
+  calm: string[];
+  vision: [string, string, string];
+}
+
+export const VIGIL_TEXTS: Record<string, VigilTexts> = {
+  c2_praia: {
+    calm: [
+      "Três horas de vigília na praia exposta: a maré não voltou, mas mudou de ideia várias vezes — poças novas onde não havia, pegadas que a lama guardou sem dono. Você contou os toques do sino menor no bolso: nenhum. Silêncio, aqui, também era informação.",
+      "Você vigiou a cidade submersa de longe, sentado na areia fria. Janelas acenderam e apagaram lá embaixo num ritmo que quase era respiração. Quando o relógio completou as três horas, suas pernas dormiam — o resto de você, nem um pouco.",
+      "A vigília passou devagar, do jeito que o tempo passa em Porto Cinzento: por camadas. Gaivotas caladas, lama brilhando, o farol medindo a costa. Nada chamou seu nome. Você anotou isso como uma vitória pequena e verdadeira.",
+    ],
+    vision: [
+      "Na segunda hora de vigília, uma figura alta demais ficou parada na lama, longe demais para ter rosto e perto demais para ser ignorada. Você piscou — e ela estava um passo mais perto. Piscou de novo, de propósito: a praia estava vazia, mas a lama guardava pegadas descalças vindo na sua direção, parando a três passos de você. Algo olha de volta agora, {nome}. Vigiar deixou de ser só passar o tempo.",
+      "A vigília cobrou no meio da madrugada: as janelas da cidade submersa acenderam todas ao mesmo tempo, e em cada uma havia uma silhueta de costas — todas virando a cabeça para você, sem virar o corpo, devagar, como maré. Você contou até três em voz alta. Na quarta vez que ia contar, percebeu que alguém contava junto, um instante atrasado. Levantou-se com as pernas dormentes e o coração errado. Não dá para vigiar de novo antes de dormir: a praia já sabe onde você senta.",
+      "Três horas que viraram outra coisa: o mar exposto respirou, as poças refletiram estrelas que não estavam no céu, e uma voz com o seu timbre, mais velha, disse seu nome de dentro da própria cabeça — educada, paciente, como quem anota numa lista. Quando o relógio finalmente andou, você estava de pé sem lembrar de ter levantado, com areia nas mãos de tanto apertar o chão. A vigília, agora, é uma janela aberta dos dois lados. Durma antes de olhar de novo.",
+    ],
+  },
+  c3_hub: {
+    calm: [
+      "Três horas vigiando o arquivo por dentro: páginas virando sozinhas em salas vazias (corrente de ar, você decidiu), tinta secando, o relógio de parede contando minutos comuns. Inês deixou café na porta sem dizer nada. Nada chamou seu nome entre as estantes.",
+      "A vigília no arquivo foi de papel e paciência: você ouviu a vila dormir através das paredes, ouviu o sino contar até três e parar, ouviu a própria respiração ficar alta demais no silêncio catalogado. Três horas depois, os nomes continuavam nas páginas — que era o lugar deles.",
+      "Você passou a vigília entre registros, com a vela baixa e o sal na soleira. Um nome ou outro parecia mais escuro que os vizinhos, como brasa sob cinza. Você não leu nenhum em voz alta. Tobias teria aprovado; o arquivo, também.",
+    ],
+    vision: [
+      "No meio da vigília, uma página virou sozinha na mesa — e na página, com a sua caligrafia, mas mais velha, estava escrito o horário exato em que você ia olhar para ela. Você fechou o registro com cuidado, como quem fecha uma porta com alguém do outro lado. O arquivo olha de volta agora. Vigiar entre nomes deixou de ser seguro.",
+      "As gavetas começaram a respirar no ritmo do seu coração — ou foi o contrário. Uma delas se abriu sozinha, devagar, e dentro havia um cartão com seu nome e uma data que mudava cada vez que você piscava: hoje, amanhã, hoje de novo. Você empurrou a gaveta com as duas mãos e ficou de costas para ela até o relógio completar a vigília. Não se vigia um arquivo que já te catalogou. Durma primeiro.",
+      "Na pior hora, o índice inteiro sussurrou: milhares de nomes em coro baixo, e no meio deles o seu, repetido com carinho por vozes que conheciam sua infância. A vela apagou sem vento. No escuro, uma caligrafia velha escrevia na margem do seu nome a duração da sua vigília — e a frase seguinte já estava começando. Você saiu do arquivo de costas, contando os degraus. Só o sono fecha esse livro por hoje.",
+    ],
+  },
+  c4_hub: {
+    calm: [
+      "Três horas sobre os telhados inundados, vigiando a água bater nas paredes da vila: barcos amarrados rangendo, janelas acesas como faróis pequenos, a correnteza desenhando ruas novas. Nada subiu dos telhados. Nada chamou. A maré alta, por uma vez, só foi maré.",
+      "A vigília na vila inundada passou em sons de água e madeira: Silas remando longe, Odete contando hóspedes em voz alta, o sino contando até três sobre o espelho escuro. Você desceu do telhado com os sapatos molhados e a cabeça, por enquanto, no lugar.",
+      "Você vigiou a água subir e hesitar, subir e hesitar, como quem testa uma porta. Nas janelas da cidade submersa, luzes iam e vinham sem pressa. Três horas depois, a vila continuava de pé — e você também, o que já era alguma coisa.",
+    ],
+    vision: [
+      "Na segunda hora, seu reflexo na água inundada demorou a acompanhar você — depois acompanhou adiantado, sorrindo um instante antes. Você olhou para o céu para conferir qual dos dois estava certo e, ao baixar os olhos, o reflexo estava de pé sobre a água, olhando para cima. Piscou. Era só água. Mas vigiar sobre espelhos, agora, é ser vigiado de volta.",
+      "A água entre os telhados ficou lisa demais, e nela Porto Cinzento inteiro se refletiu — com uma diferença: no reflexo, todas as janelas estavam abertas e todas as figuras, de costas, viravam a cabeça para você. Uma delas tinha a sua postura. Outra, a de Tobias. Você desceu do telhado sem olhar para baixo de novo. Antes de outra vigília, durma: a água já aprendeu seu rosto.",
+      "A maré alta parou de bater nas paredes e começou a bater no ritmo do seu coração, de dentro para fora. Nas ruas inundadas, moradores de costas cantavam baixinho o seu nome entre os versos, e a voz do seu tio, dentro da sua cabeça, contou: um, dois, três — e esperou, educada, você contar o quarto. Você tapou os ouvidos e contou os degraus até o chão seco. Não vigie de novo sem dormir. A janela está aberta dos dois lados.",
+    ],
+  },
+  c5_hub: {
+    calm: [
+      "Três horas sobre o mar de vidro, vigiando o silêncio trabalhar: o vidro estalando longe, a vila prendendo a respiração, o farol girando para o lado certo por enquanto. Nada andou sobre a superfície. Você voltou com o frio nos ossos e a mente, ainda, sua.",
+      "A vigília no mar parado foi quase só escuta: um sino que não tocava, um canto segurado atrás dos dentes da vila, o vidro devolvendo o céu sem uma ruga. Três horas de nada acontecendo — em Porto Cinzento, isso era um acontecimento.",
+      "Você vigiou o vidro até os olhos arderem. Pegadas antigas brilhavam sob a superfície, indo para a cidade e nunca voltando. As suas, ao lado, eram as únicas novas. Isso bastou por hoje.",
+    ],
+    vision: [
+      "Sob o vidro, uma figura caminhou de cabeça para baixo, acompanhando seus passos com precisão de espelho — até parar quando você não parou, e levantar a cabeça. O rosto era o seu, descansado, educado. Você recuou dois passos e o vidro estalou sob os calcanhares como gelo fino. Algo olha de volta através do mar parado. Vigiar aqui, agora, tem plateia.",
+      "O mar de vidro virou uma página: sob a superfície, nomes escritos em sal brilhavam na ordem em que a maré pretendia chamá-los, e o seu acendeu por último — ou por primeiro, dependendo de onde se começa a contar. Uma voz sem boca contou até três dentro do seu peito. Você voltou para a margem contando os próprios passos em voz alta, para não ouvir o quarto número. Durma antes de vigiar o vidro de novo.",
+      "Na hora mais funda, o vidro inteiro respirou e o céu refletido ganhou olhos — não estrelas: olhos, abrindo um a um, com a paciência de quem esperou dois séculos. Um deles piscou no seu ritmo. Outro, no ritmo de Tobias, preso entre 3h33 e 3h34. Você fechou os olhos e andou de costas até a areia, guiado pelo som da vila. A vigília virou janela aberta dos dois lados, {nome}. Só o sono fecha.",
+    ],
+  },
+  c6_hub: {
+    calm: [
+      "Três horas na última noite, vigiando a vila se preparar: sal nas soleiras, velas nas janelas, Anselmo contando toques que ainda não vieram. O céu tinha olhos, mas eles piscavam devagar, como quem também está cansado. Você guardou essas três horas como quem guarda munição.",
+      "A vigília da última noite passou em preparativos e silêncios: Lívia nos telhados, Odete no caderninho, Inês com o registro fechado no colo. Nada chamou seu nome. Ainda. O relógio andou, e andar, essa noite, já era resistência.",
+      "Você vigiou a rua principal até as velas baixarem. A cidade de ecos respirava ao fundo, a lente girava, e por três horas inteiras o mundo quase pareceu do tamanho de uma vila. Quase. Você anotou o quase como esperança.",
+    ],
+    vision: [
+      "No meio da vigília, todas as velas da rua se inclinaram na sua direção ao mesmo tempo, como girassóis de um sol errado — e nas janelas, silhuetas de costas viraram a cabeça para você, sem virar o corpo. Uma delas tinha a postura de Tobias. Você contou até três e as velas voltaram ao normal, educadas. Algo olha de volta na última noite. Vigiar, agora, é se apresentar.",
+      "O céu de olhos abriu mais um, bem sobre você, e a rua inteira ficou em silêncio de uma vez — até o mar parou de fingir. Uma voz com o seu timbre, mais velha, disse de dentro da sua cabeça: “Escolha acordado, {nome}. Mas não escolha sozinho.” Quando o som voltou, você estava sentado no meio-fio sem lembrar de sentar. Não vigie de novo antes de dormir: a última noite já sabe seu nome de cor.",
+      "Três horas que a atenção usou para te medir: cada janela virou pálpebra, cada sino contou até três e esperou, cada reflexo chegou um instante adiantado. No fim, uma figura descansada, com o seu rosto e a sua educação, acenou do outro lado da rua — como quem diz “eu vigio, você dorme”. Você não acenou de volta. Durma, {nome}: se vigiar outra vez sem dormir, quem volta da vigília pode não ser você.",
+    ],
+  },
+  c7_manha: {
+    calm: [
+      "Três horas olhando o mar comum fazer coisas comuns: maré subindo devagar sobre a lama, crianças disputando uma poça, Silas fingindo não vigiar ninguém. Nenhum sino chamou, nenhuma janela acendeu sozinha. Você vigiou por hábito — e o hábito, aos poucos, virou só gosto de ficar.",
+      "A vigília na maré baixa foi de sol e sal: Odete varrendo a soleira sem sal nenhum, Anselmo dormindo no degrau da capela de orelhas nuas, o farol descansado contra o céu comum. Três horas de nada acontecendo, e nada nunca foi tão bonito.",
+      "Você ficou três horas onde antes vigiava com medo, e a praia devolveu só praia: conchas, lama, pegadas de criança indo e voltando. Lívia passou correndo e gritou que você estava “vigilando o nada”. Ela tinha razão. Era o melhor nada da sua vida.",
+    ],
+    vision: [
+      "O mar comum continuou comum por três horas inteiras — e foi isso que te fez chorar um pouco, sem vergonha, sentado na lama boa. Nenhuma visão veio. A maré baixa não cobra vigília de ninguém.",
+      "Três horas de céu comum. Se alguma coisa olhou de volta, foi só uma gaivota, interessada no seu sanduíche. Você dividiu. Porto Cinzento, enfim, cobrava só o preço das coisas simples.",
+      "Você vigiou o nada acontecer com a dedicação de um faroleiro aposentado. O nada aconteceu lindamente, por três horas, até o relógio comum mandar você almoçar.",
+    ],
+  },
+};
+
+/** "Caminhar e clarear a mente": o que substitui a vigília depois da visão. */
+export const WALK_TEXTS: Record<string, string[]> = {
+  c2_praia: [
+    "Você caminhou meia hora pela lama firme, longe da beira da cidade, contando conchas em vez de toques. O ar frio fez o trabalho que a vigília não fazia: a cabeça clareou um pouco, e as pegadas atrás de você eram só suas.",
+    "Caminhada curta, passo firme, olhos no chão comum: caranguejos, redes, o cais rangendo. A figura da borda da visão ficou para trás, sem pressa de acompanhar. Dormir continua sendo a resposta — mas agora você chega até a cama inteiro.",
+    "Você andou até o farol virar só uma torre e a cidade submersa, só um desenho na lama. Meia hora de mundo do tamanho certo. A tensão baixou um degrau; o sono, esse, continua devendo ser pago.",
+  ],
+  c3_hub: [
+    "Você caminhou meia hora entre as estantes e depois pela rua, sem ler nome nenhum. O ar da noite lavou o cheiro de papel velho da cabeça. As gavetas ficaram quietas atrás de você, catalogando o próprio silêncio.",
+    "Caminhada curta ao redor do arquivo, contando postes em vez de páginas. Inês, da janela, fez um sinal de aprovação com a xícara. Clarear a mente também é arquivar: cada pensamento no seu lugar, por enquanto.",
+    "Você andou até a respiração acompanhar os passos e não o contrário. Os nomes ficaram nas páginas, onde pertencem. A vigília espera o sono; a cabeça, pelo menos, parou de sussurrar.",
+  ],
+  c4_hub: [
+    "Você caminhou meia hora pelos telhados e passarelas, longe dos espelhos de água, ouvindo a vila inundada fazer barulhos de vila: panela, rede, criança brigando com o sono. O reflexo acompanhou você no ritmo certo. Quase descansou.",
+    "Caminhada curta sobre as tábuas, passo de quem conhece o caminho: sal nas soleiras, velas nas janelas, Odete contando hóspedes. A água bateu nas paredes no ritmo dela, não no do seu coração. Melhor assim.",
+    "Você andou até a cabeça parar de contar toques. A maré alta continuou alta, mas virou só água de novo. Dormir segue sendo a dívida — a caminhada só renegociou o prazo.",
+  ],
+  c5_hub: [
+    "Você caminhou meia hora pela margem, sem pisar no vidro, ouvindo a vila prender e soltar a respiração. Sob a superfície, nada acompanhou seus passos. O silêncio voltou a ser só silêncio, e isso já era alívio.",
+    "Caminhada curta na areia dura, olhos nas casas acesas em vez do céu de olhos. O vidro estalou longe, uma vez, como quem se vira na cama. Sua cabeça clareou um degrau; o sono continua sendo o próximo.",
+    "Você andou contando pegadas de criança na lama — indo e voltando, como deve ser. A figura sob o vidro ficou para trás. Meia hora de mundo comum, comprada a passo firme.",
+  ],
+  c6_hub: [
+    "Você caminhou meia hora pela rua principal da última noite, de vela em vela, cumprimentando quem estava acordado. Gente de verdade, de frente, com nomes ditos em voz alta. A atenção lá em cima perdeu o foco por um instante — e um instante bastava.",
+    "Caminhada curta entre soleiras com sal e janelas acesas: Lívia acenou do telhado, Anselmo contou até três e parou porque quis. A cabeça clareou. A última noite continua última, mas você voltou a ser só uma pessoa nela.",
+    "Você andou até o coração acompanhar os passos. As velas se inclinaram só com o vento, como velas normais. Dormir ainda é a conta a pagar — mas agora dá para chegar à cama sem ser seguido pelo próprio reflexo.",
+  ],
+  c7_manha: [
+    "Você caminhou meia hora pela maré baixa sem destino, só pelo gosto: lama boa, sol comum, crianças onde ontem era mar. Clarear a mente, agora, era só passear.",
+    "Caminhada curta até o cais e de volta, cumprimentando todo mundo pelo nome — nomes comuns, ditos em voz alta, sem preço nenhum. Porto Cinzento aprendia a ser vila, e você, a ser visita.",
+    "Você andou contando conchas e perdeu a conta de propósito. Era o novo luxo da maré baixa: não precisar contar nada até o fim.",
+  ],
+};
+
+/** Frase-ponte ao terminar um tópico e voltar ao menu do NPC. */
+export const NPC_BRIDGE_LINES: Record<NpcKey, string[]> = {
+  Silas: [
+    "Silas fez um nó na rede e esperou. “Mais alguma coisa, {nome}? Pergunta enquanto a maré deixa.”",
+    "“Isso era o que eu sabia disso”, disse Silas. “Se tem mais pergunta, faz. Rede não remenda sozinha — nem conversa.”",
+    "Silas olhou para o mar, depois para você. “Continua. O cais escuta melhor que a vila.”",
+  ],
+  Odete: [
+    "Odete serviu mais café sem perguntar. “Continua, {nome}. Conversa boa não se interrompe — se anota.”",
+    "“Pronto, isso está dito”, disse Odete, fechando e abrindo o caderninho. “O que mais? A pensão tem tempo; a maré, nem tanto.”",
+    "Odete mediu você de novo, como fazia a cada assunto. “Ainda de pé. Fala o resto.”",
+  ],
+  Inês: [
+    "Inês virou uma página em branco e esperou, caneta pronta. “Próxima pergunta, {nome}. O arquivo cobra por silêncio também.”",
+    "“Catalogado”, disse Inês. “O que mais você quer saber antes que a noite feche as gavetas?”",
+    "Inês apagou a vela com os dedos e acendeu outra. “Continua. Papel velho tem paciência; eu, quase.”",
+  ],
+  Marta: [
+    "Marta ajeitou o xale e sorriu como quem já sabia a próxima pergunta. “Fala, {nome}. O sal escuta.”",
+    "“Isso a maré já te contou”, disse Marta. “Pergunta o que ela não conta.”",
+    "Marta esperou, descalça e paciente. “Ainda tem pergunta, tem? Faz antes que o sino faça por você.”",
+  ],
+  Anselmo: [
+    "Anselmo contou até três em silêncio e assentiu. “Continua, {nome}. O sino espera; eu também.”",
+    "“Isso está contado”, disse Anselmo. “Pergunta o resto antes do próximo toque.”",
+    "Anselmo tirou a cera de um ouvido só. “Um pra você, outro pro sino. Fala.”",
+  ],
+  Lívia: [
+    "Lívia balançou os pés, impaciente e contente. “E aí? Pergunta outra, rápido, que adulto vigiado dá trabalho.”",
+    "“Pronto, falei”, disse Lívia. “Agora pergunta outra coisa antes que meu pai finja que não está escutando.”",
+    "Lívia apontou o mar com o queixo. “Ele continua aí. Você também. Fala.”",
+  ],
+};
+
+/** Saudação de revisita à noite/madrugada: a vila nota quem não dorme. */
+export const NPC_NIGHT_GREETINGS: Record<NpcKey, string[]> = {
+  Silas: [
+    "Silas olhou para o céu escuro e depois para você. “A essa hora, {nome}? Quem vigia demais começa a ser vigiado. Pergunta logo e vai dormir.”",
+    "“Madrugada não é hora de conversa”, disse Silas, sem parar de remendar. “Mas você já está aqui. Fala — e depois cama, ouviu?”",
+  ],
+  Odete: [
+    "Odete abriu a porta de roupão, caderninho na mão. “A essa hora, {nome}? Anotado: sem sono de novo. Entra, café primeiro — depois eu brigo.”",
+    "“Quem bate na pensão de madrugada ou está fugindo da maré ou de si mesmo”, disse Odete. “Sentou. Fala, e depois dorme sob meu teto.”",
+  ],
+  Inês: [
+    "Inês ergueu a lamparina no arquivo escuro. “A essa hora os nomes dormem, {nome} — ou fingem. Pergunte baixo, e depois vá dormir você também.”",
+    "“Madrugada no arquivo é hora de gaveta respirar”, disse Inês. “Fala logo, antes que ela responda.”",
+  ],
+  Marta: [
+    "Marta esperava na rua escura, descalça, como se a noite fosse a casa dela. “A essa hora a maré escuta melhor, {nome}. Fala baixo — e não diz nome nenhum.”",
+    "“Você de novo, e a essa hora”, disse Marta, sorrindo. “A vigília está te marcando. Pergunta, e depois dorme.”",
+  ],
+  Anselmo: [
+    "Anselmo contou até três no escuro antes de responder. “A essa hora, {nome}, até o sino fala baixo. Pergunta — e depois cama, que eu conto os toques por você.”",
+    "“Madrugada”, disse Anselmo, para o céu sem lua. “Tempo fechando e você acordado. Fala logo, que o sino tem horário.”",
+  ],
+  Lívia: [
+    "Lívia desceu do telhado no escuro, sem fazer barulho. “A essa hora? Meu pai vai fingir que dormiu. Pergunta rápido, {nome} — e depois vai dormir de verdade.”",
+    "“Você não dorme nunca?”, perguntou Lívia, de pijama e rede no ombro. “Tá. Fala. Mas amanhã eu conto pra Odete.”",
+  ],
+};
+
+/** Reabrir um tópico já ouvido: resumo em vez de repetição palavra por palavra. */
+export const NPC_TOPIC_REVISIT: Record<NpcKey, string[]> = {
+  Silas: [
+    "Silas balançou a cabeça devagar. “Isso eu já te contei, {nome}. Não mudou: o mar continua aí, a rede continua rasgada e você continua precisando descer — ou dormir.”",
+    "“De novo isso?”, disse Silas, sem raiva. “O que eu sabia, já é seu. O resto quem conta é a maré, e ela cobra caro.”",
+  ],
+  Odete: [
+    "Odete bateu no caderninho com a unha. “Isso já está anotado e dito, {nome}. Minha conversa não muda com a maré — só o café esfria.”",
+    "“Você já ouviu isso de mim”, disse Odete. “Guarda bem, que eu não repito para não gastar a voz que uso para xingar o mar.”",
+  ],
+  Inês: [
+    "Inês apontou a gaveta certa sem olhar. “Isso já foi catalogado para você, {nome}. Arquivo bom não se repete — se consulta no diário.”",
+    "“Já te mostrei isso”, disse Inês, virando a página. “O papel lembra. Você também devia.”",
+  ],
+  Marta: [
+    "Marta sorriu como quem ouve a maré repetir a mesma onda. “Isso eu já te disse, {nome}. O sal não muda de ideia.”",
+    "“De novo?”, disse Marta, paciente. “O que eu tinha para contar já está na sua mão, junto com o sal. Usa bem.”",
+  ],
+  Anselmo: [
+    "Anselmo contou até três e parou, como sempre. “Isso eu já contei, {nome}. Três avisam. Repetir é que chama.”",
+    "“Já falamos disso”, disse Anselmo, recolocando a cera num ouvido. “O sino não repete toque. Eu também não.”",
+  ],
+  Lívia: [
+    "Lívia revirou os olhos com carinho. “Isso eu já te contei, {nome}! Você dormiu desde então? Devia. Pergunta outra coisa.”",
+    "“De novo isso?”, disse Lívia, balançando os pés. “Tá tudo no seu diário. Eu sou pescadora, não repetidora.”",
+  ],
+};
+
+/** Fecho por período do dia nas revisitas de hub (rotação anti-repetição). */
+export const PERIOD_REVISIT_LINES: Record<string, string[]> = {
+  madrugada: [
+    "Era madrugada, e a vila fingia dormir com as janelas acesas.",
+    "Na madrugada, até o silêncio de Porto Cinzento tinha sotaque.",
+    "O relógio marcava a hora em que a maré escuta melhor.",
+  ],
+  amanhecer: [
+    "O amanhecer lavava a vila com uma luz que quase era comum.",
+    "Cedo assim, Porto Cinzento parecia só uma vila de pescadores. Quase.",
+  ],
+  manhã: [
+    "A manhã fazia a vila parecer comum, o que era o disfarce favorito dela.",
+    "De manhã, até o farol parecia só uma torre velha.",
+  ],
+  tarde: [
+    "A tarde passava devagar, como tudo que a maré não tinha pressa de levar.",
+    "Sob a luz da tarde, o sal nas soleiras brilhava como aviso educado.",
+  ],
+  entardecer: [
+    "O entardecer acendia as janelas uma a uma, como quem conta até três.",
+    "Na luz do entardecer, as sombras da vila apontavam para o mar.",
+  ],
+  noite: [
+    "A noite tinha caído e as soleiras já tinham sal novo.",
+    "De noite, Porto Cinzento falava baixo — e escutava alto.",
+    "O sino contou até três e parou, educado, antes do quarto.",
+  ],
+};
+
+// ---------------------------------------------------------------------------
+// v9.4 (TESTE INTERNO) — QoL escolhida pelo jogador: viagem rápida entre
+// lugares já visitados do capítulo, cartão "onde eu estava", registro de
+// decisões no diário e toque para avançar.
+//
+// TRAVEL_HUBS: nós-hub de cada capítulo entre os quais a viagem rápida
+// pode levar o jogador — só lugares já visitados nesta partida (sem
+// spoiler), com custo de tempo calculado das rotas existentes (nunca
+// gratuito) e restrições de horário/item/flag respeitadas.
+// DECISION_META: o que cada flag de memória significa no registro
+// "O que a vila anotou" (tipo, com quem, capítulo em que costuma nascer).
+// A data/hora exata é gravada em flag `decisao:<flag>:<cap>:<dia>:<hora>`
+// quando a decisão acontece; saves antigos sem a marca mostram só o
+// capítulo, com honestidade ("antes desta versão").
+// ---------------------------------------------------------------------------
+
+export const TRAVEL_HUBS: Record<number, string[]> = {
+  1: ["rua", "pensao1", "arquivo_mais", "farol_base"],
+  2: ["c2_praia", "c2_ruas", "c2_capela", "c2_sala"],
+  3: ["c3_hub", "c3_sala", "c3_farol"],
+  4: ["c4_hub", "c4_caverna", "c4_farol"],
+  5: ["c5_hub", "c5_cidade", "c5_caverna", "c5_farol"],
+  6: ["c6_hub", "c6_cidade_ecos", "c6_caverna"],
+  7: ["c7_manha", "c7_cidade"],
+};
+
+export interface DecisionMeta {
+  kind: string;
+  who: string;
+  chapter: number;
+}
+
+export const DECISION_META: Record<string, DecisionMeta> = {
+  mem_ajudou_silas: { kind: "Favor", who: "Silas e Lívia", chapter: 1 },
+  mem_mentiu_silas: { kind: "Mentira", who: "Silas", chapter: 1 },
+  mem_confessou_silas: { kind: "Confissão", who: "Silas", chapter: 2 },
+  mem_dobrou_mentira: { kind: "Mentira sustentada", who: "Silas e Lívia", chapter: 2 },
+  mem_mentiu_odete: { kind: "Mentira", who: "Dona Odete", chapter: 1 },
+  mem_confessou_odete: { kind: "Confissão", who: "Dona Odete", chapter: 2 },
+  mem_aceitou_amuleto: { kind: "Acordo", who: "Marta e o Culto", chapter: 1 },
+  mem_recusou_marta: { kind: "Recusa", who: "Marta", chapter: 1 },
+  catalogou: { kind: "Favor", who: "Inês", chapter: 1 },
+  mem_cantou_culto: { kind: "Canto", who: "Culto da Maré Baixa", chapter: 1 },
+  mem_respondeu_voz: { kind: "Resposta à voz", who: "A voz", chapter: 1 },
+  mem_dormiu_rua: { kind: "Sono perigoso", who: "A vila", chapter: 1 },
+  mem_vigilia_longa: { kind: "Vigília longa", who: "A vila", chapter: 1 },
+  mem_vigilia_120: { kind: "Cinco dias acordado", who: "A vila", chapter: 1 },
+  ritual_rua_selada: { kind: "Ritual", who: "A rua submersa", chapter: 2 },
+  mem_prometeu_ines: { kind: "Promessa", who: "Inês", chapter: 3 },
+  mem_quebrou_promessa: { kind: "Promessa quebrada", who: "Inês", chapter: 3 },
+  mem_conversou_clima_anselmo: { kind: "Conversa", who: "Anselmo", chapter: 3 },
+  ritual_nomes_feita: { kind: "Ritual", who: "Arquivo dos Nomes", chapter: 3 },
+  mem_ajudou_vila_inundada: { kind: "Favor", who: "A vila inundada", chapter: 4 },
+  mem_prometeu_livia: { kind: "Promessa", who: "Lívia", chapter: 4 },
+  ritual_ancora_feita: { kind: "Ritual", who: "A caverna", chapter: 4 },
+  mem_contou_verdade: { kind: "Verdade contada", who: "A vila", chapter: 5 },
+  mem_escondeu_verdade: { kind: "Verdade escondida", who: "A vila", chapter: 5 },
+  mem_prometeu_acordar_odete: { kind: "Promessa", who: "Dona Odete", chapter: 5 },
+  mem_guardou_eco_livia: { kind: "Favor", who: "Lívia", chapter: 5 },
+  mem_cantou_ao_contrario: { kind: "Canto ao contrário", who: "Culto da Maré Baixa", chapter: 5 },
+  ritual_silencio_feita: { kind: "Ritual", who: "O mar parado", chapter: 5 },
+  ritual_quatro_ancoras_feita: { kind: "Ritual", who: "As quatro âncoras", chapter: 6 },
+  mem_recusou_olhar: { kind: "Recusa", who: "O olho", chapter: 6 },
+};
+
+// ---------------------------------------------------------------------------
+// v9.6 (TESTE INTERNO) — Platina "A Vigília Completa", pendências por
+// capítulo e "Pistas da maré".
+//
+// A platina é uma conquista master separada das 35 conquistas comuns: ela
+// não conta a si mesma. Requisitos por perfil, somando partidas e New
+// Game+: (a) as 35 conquistas comuns; (b) álbum completo (23/23 lugares);
+// (c) os 9 rituais realizados ao menos uma vez. Como as conquistas comuns
+// já implicam 23/23 finais, Codex 48/48, 12/12 páginas e 6/6 contos, a
+// tela "Rumo à platina" mostra todas essas categorias sem spoiler.
+//
+// As pistas têm dois níveis pedidos pelo jogador: um sussurro vago e uma
+// dica direta (capítulo e onde/como, sem walkthrough completo). Elas foram
+// conferidas contra as rotas reais acima: requisitos dos finais, cenas
+// hospedeiras das páginas, itens/pistas dos rituais e cenas que liberam
+// cada registro do Codex. O cliente nunca mostra a pista específica de um
+// capítulo ainda bloqueado naquele perfil.
+// ---------------------------------------------------------------------------
+
+export const PLATINUM_ACHIEVEMENT_ID = "vigilia-completa";
+
+export const PLATINUM_ACHIEVEMENT: Achievement = {
+  id: PLATINUM_ACHIEVEMENT_ID,
+  title: "A Vigília Completa",
+  description:
+    "A platina de Porto Cinzento: todas as 35 conquistas, o álbum completo com 23 lugares e os 9 rituais realizados ao menos uma vez, somando todas as partidas deste perfil.",
+};
+
+export interface TideHint {
+  /** Capítulo em que o objetivo costuma ser alcançado (null = global). */
+  chapter: number | null;
+  /** Nível 1: sussurro vago, no tom do jogo. */
+  whisper: string;
+  /** Nível 2: dica direta de onde/como, sem walkthrough completo. */
+  direct: string;
+}
+
+const hint = (
+  chapter: number | null,
+  whisper: string,
+  direct: string,
+): TideHint => ({ chapter, whisper, direct });
+
+/** Pistas dos finais, por id do final (o título nunca é revelado). */
+export const ENDING_HINTS: Record<string, TideHint> = {
+  fuga: hint(1, "Há uma porta que só se fecha por fora — e uma chama que pede para apagar.", "Capítulo I: suba à sala da lente e, diante da voz na chama, escolha apagar a chama e fugir."),
+  guardiao: hint(1, "Alguém precisa olhar de volta. O sal lembra como — e o conhecimento também.", "Capítulo I: na sala da lente, complete o Selo de Sal com o amuleto de Marta (Rua das Redes) ou sele a lente com conhecimento 4 ou mais."),
+  olho: hint(1, "Saber tem um preço: não conseguir mais não saber.", "Capítulo I: na sala da lente, escolha olhar dentro do olho."),
+  loucura: hint(1, "A maré interior não precisa de porta: basta a clareza apagar.", "Capítulo I: acumule tensão sem recuperar a clareza (vigílias, lugares errados, alucinações) até a lucidez chegar a zero antes de um final de capítulo. Salve antes — é um caminho sem volta naquela partida."),
+  "loucura-vigilia-120": hint(null, "Cinco dias acordado. A vigília vira morada — e a vila conta como aviso.", "Final especial, em qualquer capítulo e dificuldade: fique 120 horas contínuas acordado, usando as vigílias de três horas dos hubs, café e rituais para empurrar o limite. Os avisos de 72h, 96h e 108h são reais: depois deles, dormir ainda salva — até não salvar mais."),
+  sino: hint(1, "Três avisam. O quarto, de propósito, chama pelo nome errado.", "Capítulo I: aprenda sobre o sino que toca sozinho (converse com Silas/Lívia no cais ou fique na Rua das Redes de madrugada) e, na sala da lente, responda com o quarto toque."),
+  "cidade-selada": hint(2, "Uma rua pode ser fechada com sal, mapa e uma hora de concentração.", "Capítulo II: faça o ritual Fechar a Rua Submersa (sal grosso + mapa das ruas de Inês) ou chegue à rua mais funda com conhecimento 9 e sele com o que aprendeu."),
+  "sino-submerso": hint(2, "Um sino menor, tocado além da conta, chama a cidade pelo nome errado.", "Capítulo II: consiga o sino menor da capela (confessar a mentira a Silas ajuda) e toque-o passando de três na rua mais funda."),
+  "vigia-submerso": hint(2, "Deixar o nome na porta é uma forma de ficar para sempre.", "Capítulo II: na rua mais funda, escolha ficar como vigia da cidade submersa — sem item nem conhecimento exigidos."),
+  "nome-apagado": hint(3, "Sal apaga. A página em branco guarda o lugar do que foi apagado.", "Capítulo III: na decisão do Arquivo dos Nomes, apague o próprio nome com sal grosso ou com o amuleto de sal."),
+  "arquivista-dos-nomes": hint(3, "Quem escreve com tinta de maré é lido de volta.", "Capítulo III: escreva seu nome como arquivista com a tinta de maré de Inês (ajude a catalogar) ou assuma o arquivo com conhecimento 7 ou mais."),
+  "coro-dos-nomes": hint(3, "Ler todos em voz alta é convidar todos a responder.", "Capítulo III: aprenda sobre o coro dos nomes (Anselmo na capela ou Marta) e, na decisão, leia todos os nomes em voz alta."),
+  "mare-contida": hint(4, "Correntes seguram melhor quando o sal passa elo a elo.", "Capítulo IV: na caverna sob o farol, sele as correntes com sal grosso, com o amuleto de sal ou depois de fazer a Vigília da Âncora."),
+  "travessia-da-mare": hint(4, "Quem atravessa paga com corda — ou com uma carta que voltou pelo mar.", "Capítulo IV: prepare o barco de Silas para pegar a corda, ou consiga a carta de volta com Inês no arquivo, e parta de barco na decisão da caverna."),
+  "ancora-de-porto-cinzento": hint(4, "Ficar também é uma forma de ancorar: o nome escrito na pedra segura a maré.", "Capítulo IV: fique como âncora escrevendo seu nome com a tinta de maré, ou com conhecimento 9 ou mais diante do elo em branco."),
+  "vigia-da-mare-parada": hint(5, "Quem vigia o mar parado paga com sono — duas mãos seguram melhor o minuto.", "Capítulo V: na convergência das âncoras, prepare a vigília e comece a vigília da maré parada."),
+  "carta-para-o-amanha": hint(5, "Quem escreve paga com tinta. O amanhã pode ser avisado.", "Capítulo V: pegue a página em branco (Inês, no arquivo) e, na convergência, escreva e sele a carta para o amanhã."),
+  "coro-ao-contrario": hint(5, "Cantar de frente para a vila é o avesso de tudo que o culto ensinou.", "Capítulo V: aprenda o canto invertido com Marta e, na convergência, cante o coro ao contrário sobre o vidro."),
+  "amanhecer-comum": hint(6, "Apagar a luz também é uma escolha — a atenção pode piscar.", "Capítulo VI: diante do olho, apague a luz selando as âncoras com sal grosso, com o amuleto de sal ou depois do Selo das Quatro Âncoras."),
+  "novo-intervalo": hint(6, "Entre 3h33 e 3h34 há um minuto esperando uma mão.", "Capítulo VI: aprenda sobre o intervalo (o espelho da casa de Tobias no Capítulo V, ou Tobias na sala da lente) e fique no intervalo no lugar dele."),
+  "nome-ao-mar": hint(6, "Quem dá o nome paga com o nome. A vila acorda comum.", "Capítulo VI: com a tinta de maré de Inês, dê o seu nome à maré na página da lua."),
+  "olho-que-nao-pisca": hint(6, "Quem olha de volta paga com os olhos. O abismo pode piscar primeiro.", "Capítulo VI: chegue diante do olho com conhecimento 12 ou mais e olhe de volta, sem desviar os olhos."),
+  "mare-baixa": hint(7, "Depois da última noite, resta descer a escada e fechar o dia.", "Capítulo VII: visite quem quiser no epílogo, suba ao farol e desça para fechar o dia na praia."),
+  "nome-que-ficou": hint(6, "Uma história recomposta inteira abre uma página que os índices não mostram.", "Final secreto, Capítulo VI: chegue à última noite com as 12 páginas do diário de Tobias recompostas (conhecimento 12 ou mais ajuda) e desça ao Arquivo dos Nomes — uma escolha que não existia vai esperar por você."),
+  "vigilia-que-piscou": hint(6, "Quem nunca pisca não sabe descansar. Ensinar também é uma arma.", "Final secreto, Capítulo VI: suba à sala da lente no limite do corpo — clareza baixa (25 ou menos) depois de dias de vigília (72h ou mais acordado) — e escolha piscar de propósito."),
+};
+
+/** Pistas das páginas de Tobias, por id do registro no Codex. */
+export const PAGE_HINTS: Record<string, TideHint> = {
+  "pagina-tobias-1": hint(1, "Tobias escondeu o começo onde o papel velho guarda os mortos com pressa.", "Capítulo I: no Arquivo da Vila, durante a busca nos registros, use “Vasculhar este lugar com calma”."),
+  "pagina-tobias-2": hint(1, "A segunda página dorme onde a luz gira para o lado errado.", "Capítulo I: na base do Farol de Pedra Negra, use “Vasculhar este lugar com calma”."),
+  "pagina-tobias-3": hint(2, "Na casa onde Tobias nasceu, a sala guarda mais do que cortinas.", "Capítulo II: na sala da casa de Tobias, na cidade submersa, vasculhe o lugar com calma."),
+  "pagina-tobias-4": hint(2, "Três toques avisam; uma página espera onde o sino afundou.", "Capítulo II: na capela submersa, vasculhe o lugar com calma."),
+  "pagina-tobias-5": hint(3, "O nome no registro tem companhia escondida no arquivo de cima.", "Capítulo III: no Arquivo da Vila (o hub do capítulo, com Inês), vasculhe o lugar com calma."),
+  "pagina-tobias-6": hint(3, "Anselmo fala do clima; o pai dele deixou outra história na capela.", "Capítulo III: na capela, na cena de Anselmo, vasculhe o lugar com calma."),
+  "pagina-tobias-7": hint(4, "Um elo em branco, ainda quente, espera uma mão — e uma página.", "Capítulo IV: na caverna sob o farol, vasculhe o lugar com calma."),
+  "pagina-tobias-8": hint(4, "Uma dívida e meia, anotada com carinho, esconde papel antigo.", "Capítulo IV: na Pensão da Dona Odete, na cena dela, vasculhe o lugar com calma."),
+  "pagina-tobias-9": hint(5, "O espelho reflete a sala como ela era; debaixo do relógio parado, outra coisa.", "Capítulo V: na sala da casa de Tobias, vasculhe o lugar com calma."),
+  "pagina-tobias-10": hint(5, "Quatro âncoras, nenhuma de ferro — a máquina guarda uma página entre engrenagens.", "Capítulo V: na sala do mecanismo do farol, vasculhe o lugar com calma."),
+  "pagina-tobias-11": hint(6, "A última noite marcada deixou papel na casa mais funda.", "Capítulo VI: na casa de Tobias, vasculhe o lugar com calma."),
+  "pagina-tobias-12": hint(6, "A última página é um mapa: ela espera onde os nomes são guardados.", "Capítulo VI: no Arquivo dos Nomes, vasculhe o lugar com calma."),
+};
+
+/** Pistas dos rituais, por id do ritual (o nome não é exibido no Rumo). */
+export const RITUAL_HINTS: Record<string, TideHint> = {
+  "selo-menor": hint(1, "Um círculo de sal e a respiração no ritmo das ondas — não do coração.", "Com o amuleto de sal de Marta (Rua das Redes, Capítulo I), abra o diário e realize o ritual de sal menor. Uma vez por dia do jogo."),
+  "vigilia-vela": hint(2, "Vigiar a chama sem piscar, como os antigos faroleiros — só à noite.", "Precisa da vela de sebo (Marta a entrega a partir do Capítulo II) e da pista da regra da vigília (Inês, no arquivo, fala de sono). Realize pelo diário entre 22h e 5h."),
+  "oferenda-moeda": hint(2, "Devolver ao fundo o que o fundo emprestou, com as palavras certas.", "Precisa da moeda antiga do fundo do mar (a capela submersa do Capítulo II guarda uma). Realize pelo diário; a moeda é consumida e o culto nota."),
+  "cafe-forte": hint(1, "Amargo como remédio: espanta o cansaço e aumenta a conta.", "Pegue o café forte com Dona Odete na pensão (Capítulo I em diante) e beba pelo diário. Máximo de 3 por vigília, com retorno cada vez menor."),
+  "fechar-a-rua": hint(2, "Sal grosso e um mapa: desenhar o selo rua a rua, nome a nome.", "Capítulo II: sal grosso consagrado (Odete ou Marta) + mapa das ruas submersas (Inês, no arquivo). Realize pelo diário; o sal é consumido."),
+  "vigilia-nomes": hint(3, "Vigiar as páginas sem dizer nenhum nome em voz alta — só à noite.", "Capítulo III: vela de sebo + a pista do índice dos nomes (consulte o índice com Inês). Realize pelo diário entre 22h e 5h."),
+  "vigilia-ancora": hint(4, "Vigiar o reflexo da lua no poço até a maré hesitar — só à noite.", "Capítulo IV: vela de sebo + garrafa com água do poço da lua (pegue no poço da caverna, que também dá a pista). Realize pelo diário entre 22h e 5h; a garrafa é consumida."),
+  "vigilia-silencio": hint(5, "Escutar o que o mar parado está segurando, com um eco guardado — só à noite.", "Capítulo V: vela de sebo + frasco com um eco guardado (Lívia, sobre o mar de vidro) e a pista da maré parada. Realize pelo diário entre 22h e 5h; o frasco é consumido."),
+  "selo-quatro-ancoras": hint(5, "Uma só linha ligando farol, cidade, arquivo e correntes.", "Capítulo V: sal grosso + engrenagem de sal (sala do mecanismo) e a pista das quatro âncoras (Inês, no arquivo). Realize pelo diário; o sal é consumido. Também dá para fazer no Capítulo VI."),
+};
+
+/** Pistas das conquistas comuns, por id. */
+export const ACHIEVEMENT_HINTS: Record<string, TideHint> = {
+  "primeira-pista": hint(1, "Porto Cinzento entrega a primeira pista a quem lê a carta.", "Capítulo I: comece a história — a carta de Tobias já conta como primeira pista."),
+  colecionador: hint(1, "Um diário cheio pesa mais que uma mala.", "Reúna 6 pistas numa única partida: explore arquivo, cais, Rua das Redes e praia no Capítulo I antes de subir ao farol."),
+  "noite-inteira": hint(1, "Atravessar a meia-noite acordado é o primeiro estágio da vigília.", "Fique acordado atravessando a meia-noite do relógio do jogo, sem dormir antes."),
+  "sono-perigoso": hint(1, "Dormir em lugar errado cobra em eventos — e a vila comenta.", "Durma num lugar improvisado ou perigoso (não a pensão), quando o cansaço permitir."),
+  "sonho-profetico": hint(1, "Sonhos aqui são cartas que a maré escreve.", "Durma em lugar seguro (a pensão de Odete) e receba um sonho da maré."),
+  "alucinacao-grave": hint(1, "Sussurros, figuras, e então a voz responde.", "Fique acordado até o nível mais grave de alucinação (a partir de ~72h de vigília, conforme a dificuldade). Salve antes."),
+  "cinco-dias-acordado": ENDING_HINTS["loucura-vigilia-120"] as TideHint,
+  reputacao: hint(2, "Um nome conhecido na vila abre portas — e fecha outras.", "Alcance reputação 3 com pescadores, arquivo ou culto: ajude, confesse, cante, ritualize — a vila anota tudo."),
+  "primeiro-final": hint(1, "A primeira noite termina na sala da lente — de um jeito ou de outro.", "Complete o Capítulo I uma vez, com qualquer final."),
+  "todos-finais": hint(1, "Cinco maneiras de a primeira noite terminar.", "Descubra os 5 finais do Capítulo I rejogando a decisão da sala da lente (e o colapso de clareza). As pistas de finais do Rumo ajudam sem revelar títulos."),
+  "codex-completo": hint(null, "O arquivo inteiro, incluindo páginas e contos, sem uma gaveta selada.", "Desbloqueie os 48 registros do Codex: finais e exploração liberam os de lugares/pessoas/fenômenos, as 12 páginas de Tobias e os 6 Contos da Vila completam o resto."),
+  "primeiro-ritual": hint(1, "O que cabe no bolso também serve para ritualizar.", "Realize qualquer ritual pelo diário — o café de Odete e o selo de sal menor são os mais cedo."),
+  "confessou-mentira": hint(2, "Verdade tardia dói — mas o cais respeita quem confessa.", "Minta para Silas ou Odete no Capítulo I e confesse no Capítulo II, na conversa com quem você enganou."),
+  "cidade-submersa": hint(2, "A maré recuou além do possível; a cidade antiga apareceu.", "Conclua o Capítulo I e comece o Capítulo II."),
+  "final-cap2": hint(2, "A rua mais funda espera uma decisão.", "Complete o Capítulo II uma vez, com qualquer final."),
+  "todos-finais-cap2": hint(2, "Fechar, chamar pelo nome errado ou ficar de vigia.", "Descubra os 3 finais do Capítulo II rejogando a decisão da rua mais funda."),
+  "arquivo-dos-nomes": hint(3, "Sob o arquivo há um salão que não consta da planta.", "Conclua o Capítulo II e comece o Capítulo III."),
+  "final-cap3": hint(3, "O seu nome está no registro, com horário marcado.", "Complete o Capítulo III uma vez, com qualquer final."),
+  "todos-finais-cap3": hint(3, "Apagar, guardar ou ler em voz alta.", "Descubra os 3 finais do Capítulo III rejogando a decisão do Arquivo dos Nomes."),
+  "album-lugares": hint(2, "Lembrar de um lugar é uma forma de ele lembrar de você.", "Visite 8 lugares diferentes do álbum — a vila do Capítulo I e a cidade do Capítulo II já bastam."),
+  "conversa-clima": hint(1, "Cinco minutos de conversa: o assunto que o sino não escuta.", "Converse sobre o clima com Silas no cais (Capítulo I) — ou com Anselmo/Silas nos capítulos seguintes."),
+  "mare-alta": hint(4, "A maré subiu e não baixou: ruas viraram canais.", "Conclua o Capítulo III e comece o Capítulo IV."),
+  "final-cap4": hint(4, "Ancorar, atravessar ou ficar.", "Complete o Capítulo IV uma vez, com qualquer final."),
+  "todos-finais-cap4": hint(4, "Sal nas correntes, barco na maré ou nome na pedra.", "Descubra os 3 finais do Capítulo IV rejogando a decisão da caverna."),
+  "mare-parada": hint(5, "O mar segurou a respiração — e os relógios voltaram às 3h33.", "Conclua o Capítulo IV e comece o Capítulo V."),
+  "quatro-ancoras": hint(5, "Um olhar, um lugar, um livro e um peso: uma só máquina.", "Capítulo V: fale com Inês no arquivo sobre as quatro âncoras."),
+  "final-cap5": hint(5, "Sono, tinta ou voz: a convergência cobra um preço.", "Complete o Capítulo V uma vez, com qualquer desfecho."),
+  "todos-finais-cap5": hint(5, "Três preços para a mesma noite seguinte.", "Descubra os 3 desfechos do Capítulo V rejogando a convergência das âncoras."),
+  "olho-nao-pisca": hint(6, "A última noite: o céu de olhos e o sino que conta até quatro.", "Conclua o Capítulo V e comece o Capítulo VI."),
+  "final-cap6": hint(6, "Escolha acordado: a história fecha diante do olho.", "Complete o Capítulo VI uma vez, com qualquer final."),
+  "todos-finais-cap6": hint(6, "Apagar, ficar, dar o nome ou olhar de volta.", "Descubra os 4 finais do Capítulo VI rejogando a decisão diante do olho."),
+  "mare-baixa": hint(7, "Depois da última noite, a maré baixou de verdade.", "Conclua o Capítulo VI (qualquer final) e comece o Capítulo VII, o epílogo."),
+  "final-cap7": hint(7, "Fechar o diário também é um verbo de Porto Cinzento.", "Complete o Capítulo VII até o desfecho na praia."),
+  "paginas-de-tobias": hint(6, "Doze páginas, um mapa: saber tudo de uma vez enlouquece os vigias.", "Encontre as 12 páginas escondidas nos Capítulos I a VI — duas por capítulo, vasculhando lugares com calma. As pistas de páginas do Rumo apontam cada esconderijo."),
+  "contos-da-vila": hint(2, "Seis moradores, seis histórias de antes de você chegar.", "Leia os 6 Contos da Vila até o fim na tela Contos — cada um libera ao conhecer o morador (Anselmo aparece a partir do Capítulo II)."),
+};
+
+/** Pistas dos registros do Codex (sem páginas/contos, que têm categoria própria). */
+export const CODEX_HINTS: Record<string, TideHint> = {
+  "porto-cinzento": hint(1, "A vila que não aparece em mapas recentes se apresenta a quem chega.", "Capítulo I: chegue a Porto Cinzento no começo da história."),
+  farol: hint(1, "A luz gira para dentro, para a vila, como um olho.", "Capítulo I: pergunte a Silas sobre o farol no cais ou chegue à base do Farol de Pedra Negra."),
+  tobias: hint(1, "Quarenta anos de faroleiro, resumidos numa carta tremida.", "Capítulo I: leia a carta de Tobias no início."),
+  "selo-de-sal": hint(1, "O sal lembra o mar de quando ele era apenas mar.", "Capítulo I: encontre Marta na Rua das Redes."),
+  culto: hint(1, "De costas para a vila, de frente para o escuro: negociar, não adorar.", "Capítulo I: siga a procissão até a praia à noite."),
+  mare: hint(1, "Tábuas de maré impossíveis, guardadas onde o papel tem pressa.", "Capítulo I: examine as tábuas de maré no Arquivo da Vila."),
+  olho: hint(1, "Não é um deus, nem um monstro: é uma atenção.", "Capítulo I: leia o livro antigo no arquivo ou chegue à sala da lente."),
+  pensao: hint(1, "Café forte, portas trancadas duas vezes e sal em cada soleira.", "Capítulo I: entre na Pensão da Dona Odete."),
+  sino: hint(1, "Três avisam; o quarto chama alguém pelo nome.", "Capítulo I: fique na Rua das Redes de madrugada e ouça o sino com Anselmo."),
+  vigilia: hint(1, "Inês sabe os estágios de quem não dorme — e os conta sem piscar.", "Capítulo I: converse com Inês no arquivo sobre sono e vigília."),
+  sonhos: hint(1, "Dormir em lugar seguro não garante descanso.", "Durma e receba um sonho da maré (a pensão é o lugar mais seguro)."),
+  livia: hint(1, "Ela fala de Tobias no presente, como se ele só estivesse atrasado.", "Capítulo I: ajude Silas com a rede no cais e conheça Lívia."),
+  "cidade-submersa": hint(2, "Porto Cinzento já foi maior — e a maré guardou a parte antiga.", "Comece o Capítulo II (ou revisite a cidade seca no Capítulo V)."),
+  "casa-tobias": hint(2, "Na rua mais funda, nomes riscados de dentro para fora.", "Capítulo II: pergunte a Inês sobre a casa ou chegue à porta da casa de Tobias."),
+  "rituais-vila": hint(2, "Selos, vigílias e oferendas: o que cabe no bolso.", "Capítulo II: receba o presente de Marta na lama da praia exposta."),
+  "memoria-vila": hint(2, "Ninguém esquece um favor — nem uma mentira.", "Capítulo II: fale com Marta sobre o culto na praia exposta."),
+  "arquivo-nomes": hint(3, "Estantes sem fim e um registro gigante, com datas.", "Comece o Capítulo III ou desça ao salão dos nomes."),
+  ines: hint(3, "Ela cataloga pessoas como livros: com carinho e precisão.", "Capítulo III: converse com Inês no Arquivo da Vila."),
+  anselmo: hint(3, "Cinquenta anos de sino e cera nos ouvidos.", "Converse com Anselmo na capela (Capítulo III em diante)."),
+  "album-lugares": hint(2, "O álbum guarda cada lugar em nanquim sobre papel de mapa.", "Visite 8 lugares diferentes do álbum — o registro se libera junto da conquista do álbum."),
+  "mare-alta": hint(4, "Depois dos nomes, a maré fez o contrário do costume.", "Comece o Capítulo IV."),
+  "caverna-farol": hint(4, "O farol não foi construído sobre a caverna: foi para tampá-la.", "Desça à caverna sob o farol (Capítulo IV ou V)."),
+  "mare-parada": hint(5, "Superfície de vidro, barcos imóveis, ondas presas no gesto.", "Comece o Capítulo V."),
+  "quatro-ancoras": hint(5, "Quatro âncoras de uma só máquina, erguida por gerações.", "Capítulo V: fale com Inês no arquivo sobre as quatro âncoras."),
+  "mecanismo-farol": hint(5, "A lente não é a máquina: é só a parte que se vê de longe.", "Entre na sala do mecanismo do farol (Capítulo V ou VI)."),
+  intervalo: hint(5, "Entre 3h33 e 3h34 existe um minuto fora dos relógios.", "Capítulo V: examine o espelho na casa de Tobias e leia a última carta."),
+  "tobias-intervalo": hint(5, "Tobias não morreu nem fugiu: ficou segurando a porta do minuto.", "Capítulo V: entre na sala da casa de Tobias (ou encontre Tobias no Capítulo VI)."),
+  "olho-nao-pisca": hint(6, "Um concurso de quem pisca primeiro, há dois séculos.", "Comece o Capítulo VI."),
+  "carta-de-volta": hint(4, "Cartas jogadas ao mar voltam com datas que ainda não chegaram.", "Capítulo IV: fale com Inês no arquivo e receba a carta de volta de Tobias."),
+  "mare-baixa": hint(7, "A maré baixou de verdade, como um animal velho deitando para dormir.", "Comece o Capítulo VII, o epílogo."),
+  "carta-tobias-interludio": hint(1, "Uma carta reescrita três vezes, numa noite que ninguém viu.", "Depois de concluir o Capítulo I, abra o interlúdio “A Carta de Tobias” no menu e viva a última noite dele até o fim."),
+};
+
+/** Pistas dos lugares do álbum, por id do lugar (nome não exibido se não visitado). */
+export const PLACE_HINTS: Record<string, TideHint> = {
+  "porto-cinzento": hint(1, "A vila inteira, entre falésias, inclinada como quem escuta o mar.", "Capítulo I: chegue a Porto Cinzento e passe a primeira noite."),
+  cais: hint(1, "Redes remendadas, barco encalhado e conversas de cinco minutos.", "Capítulo I: vá ao cais falar com Silas."),
+  "rua-redes": hint(1, "Casas sem número, onde Marta sabe seu nome antes de você dizer.", "Capítulo I: entre na Rua das Redes e encontre Marta."),
+  pensao: hint(1, "O sono mais seguro da vila — um elogio modesto.", "Capítulo I: entre na Pensão da Dona Odete."),
+  arquivo: hint(1, "Papel velho, vela e Inês atrás da mesa.", "Capítulo I: entre no Arquivo da Vila."),
+  praia: hint(1, "Pegadas fundas demais indo da água até a vila. Nenhuma voltando.", "Capítulo I: siga a procissão ou as pegadas até a praia."),
+  farol: hint(1, "Sobre rocha vulcânica, a luz gira para o lado errado.", "Capítulo I: suba a trilha até a base do Farol de Pedra Negra."),
+  "escada-farol": hint(1, "Degraus gastos por dois séculos de faroleiros.", "Capítulo I: entre no farol e suba a escada."),
+  "sala-lente": hint(1, "Quem fica diante da lente vira uma fechadura.", "Capítulo I: chegue ao topo do farol, na sala da lente."),
+  "praia-exposta": hint(2, "O fundo virou lama, poças e ruas — e a vila fingiu dormir.", "Capítulo II: desça à praia exposta pela maré impossível."),
+  "cidade-submersa": hint(2, "Ruas, casas com cortinas e janelas com luz, guardadas sob o mar.", "Capítulo II: entre nas ruas da cidade submersa."),
+  capela: hint(2, "Três toques avisam; o quarto chama.", "Capítulo II: explore a capela submersa (ou a capela da vila nos capítulos seguintes)."),
+  "casa-tobias": hint(2, "A porta tem nomes riscados de dentro para fora.", "Capítulo II: chegue à casa de Tobias na rua mais funda."),
+  "arquivo-nomes": hint(3, "Todos que a maré já chamou — e os que ainda vai chamar, com datas.", "Capítulo III: desça ao Arquivo dos Nomes."),
+  "vila-inundada": hint(4, "Ruas viraram canais; telhados, calçadas.", "Capítulo IV: chegue a Porto Cinzento inundado."),
+  "caverna-farol": hint(4, "Correntes com nomes gravados e um poço onde a lua se reflete sem céu.", "Capítulo IV: desça à caverna sob o farol."),
+  "barco-silas": hint(4, "Uma lanterna, o mar escuro e a dúvida: sair ou entrar?", "Capítulo IV: prepare o barco de Silas (ou embarque no Capítulo V)."),
+  "mare-parada": hint(5, "Pegadas andando sobre a superfície — e outras, por baixo, acompanhando.", "Capítulo V: chegue ao mar de vidro."),
+  "mecanismo-farol": hint(5, "Engrenagens do tamanho de rodas de carroça, sob a lente.", "Capítulo V: entre na sala do mecanismo do farol."),
+  "rua-dos-ecos": hint(5, "Moradores imóveis nas portas, de costas para você.", "Capítulo V: entre na rua mais funda da cidade seca."),
+  "olho-final": hint(6, "Onde a luz encontra a atenção e o céu inteiro pisca em intervalos.", "Capítulo VI: faça a subida final e fique diante do olho."),
+  abismo: hint(1, "Do outro lado, algo imenso volta o olhar para a costa.", "Capítulo I: olhe dentro do olho na sala da lente — ou chegue à revelação do Capítulo VI."),
+  "quarto-de-tobias": hint(6, "Um quarto atrás da lente só abre para quem recompôs o diário.", "Reúna as 12 páginas do diário de Tobias (Capítulos I a VI): o lugar secreto se libera sozinho no álbum."),
+};
+
+/** Pistas dos Contos da Vila, por id do conto. */
+export const TALE_HINTS: Record<string, TideHint> = {
+  "conto-silas": hint(1, "A rede que ele remenda em vez de queimar guarda um agradecimento.", "Conheça Silas no cais e leia o conto até o fim na tela Contos da Vila."),
+  "conto-odete": hint(1, "A primeira linha do caderninho não é uma dívida.", "Conheça Dona Odete na pensão e leia o conto até o fim na tela Contos da Vila."),
+  "conto-ines": hint(1, "Uma página com o próprio nome, escrita duas vezes.", "Conheça Inês no arquivo e leia o conto até o fim na tela Contos da Vila."),
+  "conto-marta": hint(1, "Cantar ao contrário também é uma forma de pedir de volta.", "Conheça Marta na Rua das Redes e leia o conto até o fim na tela Contos da Vila."),
+  "conto-anselmo": hint(2, "O quarto toque tinha o formato exato de um nome.", "Conheça Anselmo na capela (a partir do Capítulo II) e leia o conto até o fim na tela Contos da Vila."),
+  "conto-livia": hint(1, "Atrasado não é passado: é futuro que ainda não chegou.", "Conheça Lívia no cais e leia o conto até o fim na tela Contos da Vila."),
+};
+
+/** Capítulo ao qual um lugar do álbum pertence (null = secreto/global). */
+export const PLACE_CHAPTER: Record<string, number | null> = {
+  "porto-cinzento": 1,
+  cais: 1,
+  "rua-redes": 1,
+  pensao: 1,
+  arquivo: 1,
+  praia: 1,
+  farol: 1,
+  "escada-farol": 1,
+  "sala-lente": 1,
+  abismo: 1,
+  "praia-exposta": 2,
+  "cidade-submersa": 2,
+  capela: 2,
+  "casa-tobias": 2,
+  "arquivo-nomes": 3,
+  "vila-inundada": 4,
+  "caverna-farol": 4,
+  "barco-silas": 4,
+  "mare-parada": 5,
+  "mecanismo-farol": 5,
+  "rua-dos-ecos": 5,
+  "olho-final": 6,
+  "quarto-de-tobias": null,
+};
+
+export interface PlatinumProgressInput {
+  achievements: string[];
+  endings: string[];
+  codex: string[];
+  places: string[];
+  rituals: string[];
+}
+
+export interface PlatinumCounts {
+  achievements: number;
+  endings: number;
+  pages: number;
+  codex: number;
+  places: number;
+  rituals: number;
+  tales: number;
+  /** Soma de todas as categorias exibidas no Rumo (máximo 156). */
+  total: number;
+  totalMax: number;
+  percent: number;
+  /** Requisitos da platina: 35 conquistas + 23 lugares + 9 rituais. */
+  requirementsMet: boolean;
+  platinumUnlocked: boolean;
+}
+
+const CHAPTER_ENDING_ID_LISTS: string[][] = [
+  CAP1_ENDING_IDS,
+  CAP2_ENDING_IDS,
+  CAP3_ENDING_IDS,
+  CAP4_ENDING_IDS,
+  CAP5_ENDING_IDS,
+  CAP6_ENDING_IDS,
+  CAP7_ENDING_IDS,
+];
+
+/** Contadores da platina a partir do progresso permanente de um perfil. */
+export function platinumCounts(input: PlatinumProgressInput): PlatinumCounts {
+  const valid = (ids: string[], catalog: string[]) =>
+    catalog.filter((id) => ids.includes(id)).length;
+  const achievements = valid(
+    input.achievements,
+    ACHIEVEMENTS.map((a) => a.id),
+  );
+  const endings = valid(input.endings, [
+    ...CHAPTER_ENDING_ID_LISTS.flat(),
+    MADNESS_ENDING_ID,
+    ...SECRET_ENDING_IDS,
+  ]);
+  const pages = valid(
+    input.codex,
+    DIARY_PAGES.map((p) => p.codexId),
+  );
+  const codex = valid(
+    input.codex,
+    CODEX.map((c) => c.id),
+  );
+  const places = valid(
+    input.places,
+    PLACES.map((p) => p.id),
+  );
+  const rituals = valid(
+    input.rituals,
+    RITUALS.map((r) => r.id),
+  );
+  const tales = valid(
+    input.codex,
+    NPC_TALES.map((t) => t.codexId),
+  );
+  const total =
+    achievements + endings + pages + codex + places + rituals + tales;
+  const totalMax =
+    ACHIEVEMENTS.length +
+    TOTAL_ENDINGS +
+    DIARY_PAGES.length +
+    CODEX.length +
+    PLACES.length +
+    RITUALS.length +
+    NPC_TALES.length;
+  return {
+    achievements,
+    endings,
+    pages,
+    codex,
+    places,
+    rituals,
+    tales,
+    total,
+    totalMax,
+    percent: totalMax ? Math.floor((total / totalMax) * 100) : 0,
+    requirementsMet:
+      achievements >= ACHIEVEMENTS.length &&
+      places >= PLACES.length &&
+      rituals >= RITUALS.length,
+    platinumUnlocked: input.achievements.includes(PLATINUM_ACHIEVEMENT_ID),
+  };
+}
+
+export interface ChapterPending {
+  endings: number;
+  pages: number;
+  achievements: number;
+  codex: number;
+  places: number;
+  rituals: number;
+  tales: number;
+  total: number;
+}
+
+/**
+ * Pendências de um capítulo desbloqueado, só com contagens (sem títulos).
+ * Registros de páginas/contos contam nas categorias próprias, não no
+ * Codex, para não duplicar. Objetivos globais (final de loucura, Codex
+ * completo, lugar secreto) ficam fora dos capítulos e aparecem no Rumo.
+ */
+export function chapterPending(
+  chapter: number,
+  input: PlatinumProgressInput,
+): ChapterPending {
+  const endingIds = CHAPTER_ENDING_ID_LISTS[chapter - 1] ?? [];
+  const endings = endingIds.filter((id) => !input.endings.includes(id)).length;
+  const pages = DIARY_PAGES.filter(
+    (page) =>
+      PAGE_HINTS[page.codexId]?.chapter === chapter &&
+      !input.codex.includes(page.codexId),
+  ).length;
+  const achievements = ACHIEVEMENTS.filter(
+    (a) =>
+      ACHIEVEMENT_HINTS[a.id]?.chapter === chapter &&
+      !input.achievements.includes(a.id),
+  ).length;
+  const codex = CODEX.filter(
+    (entry) =>
+      entry.category !== "Diário de Tobias" &&
+      entry.category !== "Contos da Vila" &&
+      CODEX_HINTS[entry.id]?.chapter === chapter &&
+      !input.codex.includes(entry.id),
+  ).length;
+  const places = PLACES.filter(
+    (place) =>
+      PLACE_CHAPTER[place.id] === chapter && !input.places.includes(place.id),
+  ).length;
+  const rituals = RITUALS.filter(
+    (ritual) =>
+      RITUAL_HINTS[ritual.id]?.chapter === chapter &&
+      !input.rituals.includes(ritual.id),
+  ).length;
+  const tales = NPC_TALES.filter(
+    (tale) =>
+      TALE_HINTS[tale.id]?.chapter === chapter &&
+      !input.codex.includes(tale.codexId),
+  ).length;
+  return {
+    endings,
+    pages,
+    achievements,
+    codex,
+    places,
+    rituals,
+    tales,
+    total: endings + pages + achievements + codex + places + rituals + tales,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// v10.0 (mega update, teste interno) — interlúdio jogável, anti-repetição
+// total e ecos de consequência.
+//
+// INTERLUDE_TOBIAS: "A Carta de Tobias" — a última noite do faroleiro,
+// jogável pelas escolhas dele, fora das partidas (não toca em save nenhum).
+// Libera depois de concluir o Capítulo I; terminar registra o Codex
+// "carta-tobias-interludio". Três fins de carta, nenhum salva Tobias.
+//
+// Pools anti-repetição: sonhos, eventos de sono, alucinações, microssono e
+// desmaio ganham fechos rotativos; NPCs notam o jogador quebrado; o
+// New Game+ ecoa ("a maré lembra"); a clareza baixa distorce o texto.
+// A rotação é determinística por contagem de visitas — o mesmo texto nunca
+// aparece duas vezes seguidas na mesma superfície repetível.
+// ---------------------------------------------------------------------------
+
+export interface InterludeChoice {
+  label: string;
+  hint?: string;
+  next: string;
+}
+
+export interface InterludeNode {
+  id: string;
+  scene: SceneKey;
+  location: string;
+  speaker?: string;
+  text: string;
+  choices?: InterludeChoice[];
+  ending?: { title: string; subtitle: string };
+}
+
+export const INTERLUDE_TOBIAS_START = "carta_1";
+
+export const INTERLUDE_TOBIAS: Record<string, InterludeNode> = {
+  carta_1: {
+    id: "carta_1",
+    scene: "carta-tobias",
+    location: "A última noite de Tobias — a escrivaninha",
+    speaker: "Tobias Vane",
+    text: "A carta tinha três fins e nenhum começo que prestasse. Tobias olhou para a folha como quem olha para o mar antes de entrar: sabendo a temperatura, fingindo que não. Lá fora, a lua enorme vigiava a vila; dentro, o lampião vigiava a mão dele, que tremia só quando parava de escrever. 'Sobrinho', ele escreveu. Depois riscou. Depois escreveu de novo, menor, como quem pede desculpa ao papel.",
+    choices: [
+      { label: "Escrever a verdade inteira", hint: "O olho, o intervalo, o preço. Tudo.", next: "carta_verdade" },
+      { label: "Escrever só o aviso", hint: "Três regras. Nada de explicação.", next: "carta_aviso" },
+      { label: "Escrever como quem se despede", hint: "Sem aviso. Só adeus.", next: "carta_adeus" },
+    ],
+  },
+  carta_verdade: {
+    id: "carta_verdade",
+    scene: "carta-tobias",
+    location: "A última noite de Tobias — a verdade",
+    speaker: "Tobias Vane",
+    text: "'Ele não é um deus, nem um monstro. É uma atenção. E atenção, sobrinho, cansa — a dele e a nossa.' Tobias escreveu até a mão doer, páginas de uma letra que piorava conforme a noite andava: o sino, o sal, o minuto entre 3h33 e 3h34, a porta que alguém precisa segurar. No fim, leu tudo e riu, sozinho, do tamanho do presente que estava deixando: uma verdade grande demais para caber num envelope, pesada demais para um rapaz carregar sozinho.",
+    choices: [
+      { label: "Queimar as páginas da verdade", hint: "Proteger o sobrinho do peso.", next: "carta_queima" },
+      { label: "Esconder as páginas no diário", hint: "Doze páginas, doze lugares. Que ele ache aos poucos.", next: "carta_diario" },
+    ],
+  },
+  carta_aviso: {
+    id: "carta_aviso",
+    scene: "carta-tobias",
+    location: "A última noite de Tobias — o aviso",
+    speaker: "Tobias Vane",
+    text: "'Se a maré sussurrar seu nome, não responda. Conte os toques do sino: três avisam, o quarto chama alguém. Durma sob teto com sal na soleira.' Tobias leu as três regras e achou pouco. Depois achou muito. Regra sem explicação é superstição; explicação sem regra é convite. Ele ficou olhando para a folha, esperando que ela decidisse por ele — faroleiro velho sabe que papel, às vezes, decide.",
+    choices: [
+      { label: "Acrescentar uma quarta regra", hint: "'E descanse. Testemunha que descansa não vira janela.'", next: "carta_quarta" },
+      { label: "Deixar só as três", hint: "Três avisam. Como o sino.", next: "carta_tres" },
+    ],
+  },
+  carta_adeus: {
+    id: "carta_adeus",
+    scene: "carta-tobias",
+    location: "A última noite de Tobias — o adeus",
+    speaker: "Tobias Vane",
+    text: "'Não venha.' Foi a primeira frase honesta da noite, e Tobias a riscou na hora — porque sabia, com a certeza dos tios, que 'não venha' é o endereço mais preciso que existe. Escreveu sobre a vila, sobre Silas, sobre a rede que ele nunca terminou de remendar, sobre uma menina que fazia perguntas demais. Escreveu como quem arruma a casa antes de uma viagem longa, sem dizer para onde.",
+    choices: [
+      { label: "Terminar com um pedido", hint: "'Se vier, venha descansado.'", next: "carta_pedido" },
+      { label: "Terminar sem assinar", hint: "Nome sem assinatura a maré não chama.", next: "carta_sem_assinatura" },
+    ],
+  },
+  carta_queima: {
+    id: "carta_queima",
+    scene: "farol",
+    location: "A última noite de Tobias — a escada",
+    text: "As páginas queimaram no lampião com uma chama azulada e educada, sem fumaça, como se o farol aprovasse a censura. Tobias guardou só a carta curta — o aviso, as três regras, a letra tremida — e desceu a escada contando os degraus, como sempre. No último, parou. Alguém, muito longe e muito perto, tinha acabado de aprender o nome dele de cor. Ele sorriu para o escuro, cansado: 'Então segura a porta comigo, velho. Só mais um minuto.'",
+    choices: [
+      { label: "Subir para a sala da lente", next: "carta_fim_porta" },
+    ],
+  },
+  carta_diario: {
+    id: "carta_diario",
+    scene: "quarto-tobias",
+    location: "A última noite de Tobias — as doze páginas",
+    text: "Doze páginas, doze esconderijos: o arquivo, a capela, a caverna, a casa, o registro. Tobias espalhou a verdade pela vila como quem espalha sal — uma linha de cada vez, para o sobrinho tropeçar nela aos poucos, descansado entre um tropeço e outro. Na última página, desenhou um mapa torto e escreveu embaixo, com a letra já quase ilegível: 'Quem recompuser isto inteiro, que escreva o próprio nome onde nem a maré alcança.' Depois desceu a escada contando os degraus. No último, o sino contou até três. E parou.",
+    choices: [
+      { label: "Subir para a sala da lente", next: "carta_fim_diario" },
+    ],
+  },
+  carta_quarta: {
+    id: "carta_quarta",
+    scene: "carta-tobias",
+    location: "A última noite de Tobias — a quarta regra",
+    speaker: "Tobias Vane",
+    text: "'E descanse.' Tobias escreveu a quarta regra devagar, como quem assina um tratado. 'Faroleiro que não dorme vira janela. Faroleiro que dorme em lugar errado vira porta. Escolha ser parede — e parede, sobrinho, descansa de pé, sem pedir licença ao escuro.' Ele dobrou a carta, colocou a chave por cima, e pela primeira vez em quarenta anos deixou a escrivaninha arrumada. Lá fora, a maré sussurrou um nome. Não era o dele. Ainda.",
+    choices: [
+      { label: "Subir para a sala da lente", next: "carta_fim_descanso" },
+    ],
+  },
+  carta_tres: {
+    id: "carta_tres",
+    scene: "carta-tobias",
+    location: "A última noite de Tobias — três regras",
+    speaker: "Tobias Vane",
+    text: "Três regras, como três toques. Tobias dobrou a carta e ouviu, da capela, o sino contar: um, dois, três — e parar, educado, antes do quarto. 'Isso', ele murmurou para ninguém. 'Aprende com ele.' Colocou a chave sobre o envelope e subiu a escada contando os degraus, sem pressa, como quem já sabe quantos são e quantos faltam.",
+    choices: [
+      { label: "Subir para a sala da lente", next: "carta_fim_porta" },
+    ],
+  },
+  carta_pedido: {
+    id: "carta_pedido",
+    scene: "carta-tobias",
+    location: "A última noite de Tobias — o pedido",
+    speaker: "Tobias Vane",
+    text: "'Se vier, venha descansado. Durma no caminho. Coma. Ria de alguma coisa boba. A maré aqui cobra caro de quem chega quebrado — e eu não criei sobrinho para pagar dívida minha.' Tobias assinou com o nome inteiro, porque adeus sem assinatura é só ausência, e ele queria deixar presença. Depois apagou o lampião com dois dedos, no escuro, sem errar — quarenta anos de prática — e subiu.",
+    choices: [
+      { label: "Subir para a sala da lente", next: "carta_fim_descanso" },
+    ],
+  },
+  carta_sem_assinatura: {
+    id: "carta_sem_assinatura",
+    scene: "carta-tobias",
+    location: "A última noite de Tobias — sem assinatura",
+    speaker: "Tobias Vane",
+    text: "A carta terminou sem nome, e Tobias olhou para o espaço em branco como quem olha para uma porta destrancada. 'Nome sem assinatura a maré não chama', ele disse à folha. 'Mas sobrinho sem tio, chama.' Quase assinou. Não assinou. Colocou a chave por cima do envelope — a assinatura dele sempre foi aquela chave — e subiu a escada no escuro, contando degraus que conhecia melhor que os próprios anos.",
+    choices: [
+      { label: "Subir para a sala da lente", next: "carta_fim_diario" },
+    ],
+  },
+  carta_fim_porta: {
+    id: "carta_fim_porta",
+    scene: "lente",
+    location: "A sala da lente — 3h33",
+    text: "Na sala da lente, Tobias fez o que quarenta anos de vigília ensinaram: olhou de volta, sem piscar, até o relógio marcar 3h33 — e então deu um passo para dentro do minuto, segurando a porta por dentro, para que ela não abrisse para mais ninguém. A luz girou para o lado certo. A vila dormiu. E no intervalo entre um toque e outro, um faroleiro velho continua de pé, contando degraus que não existem, esperando um sobrinho descansado chegar para render o turno — ou para fechar a porta de vez.",
+    ending: {
+      title: "Fim da carta — A Porta Segurada",
+      subtitle: "Tobias ficou no intervalo. A carta curta foi o que ele deixou para você.",
+    },
+  },
+  carta_fim_diario: {
+    id: "carta_fim_diario",
+    scene: "intervalo",
+    location: "O intervalo — 3h33",
+    text: "Tobias entrou no minuto como quem entra em casa: sem bater, conhecendo cada móvel do escuro. Do lado de fora, a verdade dele ficou espalhada em doze páginas pela vila inteira — um mapa de sal em forma de história, esperando mãos descansadas para recompô-la. 'Quem juntar tudo', ele pensou, já do outro lado da porta, 'vai saber onde escrever o próprio nome.' O sino contou até três. Tobias, educado, não esperou o quarto.",
+    ending: {
+      title: "Fim da carta — As Doze Páginas",
+      subtitle: "A verdade ficou escondida na vila, página a página. Recompô-la muda o fim.",
+    },
+  },
+  carta_fim_descanso: {
+    id: "carta_fim_descanso",
+    scene: "lente",
+    location: "A sala da lente — 3h33",
+    text: "Antes de subir, Tobias fez a coisa mais corajosa da noite: deitou no catre da sala da lente e dormiu vinte minutos, com a carta dobrada no bolso e a chave na mão fechada. Sonhou com uma praia comum. Acordou às 3h33, descansado, e olhou para o olho como quem olha para um credor antigo: 'Agora sim. Testemunha que descansa não vira janela — e eu descansei, velho. Segura essa.' O passo para dentro do minuto foi firme, quase leve. A porta, pela primeira vez em dois séculos, rangeu do lado de dentro — como se alguém, enfim, estivesse empurrando de volta.",
+    ending: {
+      title: "Fim da carta — A Testemunha que Descansou",
+      subtitle: "Tobias dormiu antes do fim. Foi a lição mais importante da carta.",
+    },
+  },
+};
+
+/** Fechos rotativos das superfícies repetíveis (nunca o mesmo duas vezes). */
+export const INTERLUDE_CLOSINGS: Record<string, string[]> = {
+  sonho: [
+    "Você acordou com o gosto de sal na boca e a certeza de que o sonho tinha endereço.",
+    "Ao acordar, o quarto parecia um grau mais frio — como se alguém tivesse acabado de sair dele.",
+    "O sonho desfez-se devagar, deixando só a frase mais importante grudada na memória.",
+    "Você acordou contando toques que não vinham. Três. E parou, educado, antes do quarto.",
+  ],
+  evento: [
+    "O resto do sono foi curto e vigiado — por você, desta vez.",
+    "Você dormiu o restante de costas para a parede, como os moradores ensinam.",
+    "Ao acordar de vez, a linha de sal ao redor estava refeita. Você não refez.",
+    "O lugar parecia menor ao amanhecer, como se tivesse encolhido de vergonha.",
+  ],
+  alucinacao: [
+    "A borda da visão voltou ao lugar — devagar, como maré que desiste.",
+    "Você piscou forte, três vezes, e o mundo aceitou voltar ao tamanho normal.",
+    "O sussurro ficou para trás, mas o caminho de volta parecia mais longo que o de ida.",
+    "Nada mais se moveu na periferia. Nada mais precisava: o aviso tinha sido dado.",
+  ],
+  microssono: [
+    "Você se apoiou na parede mais próxima e esperou o coração lembrar o ritmo.",
+    "Desta vez, você conferiu os bolsos duas vezes antes de seguir.",
+    "O tempo perdido não voltou. Nunca volta. Só muda de dono.",
+  ],
+  desmaio: [
+    "Levantar levou o dobro do tempo que devia. O corpo cobrou juros.",
+    "Alguém tinha deixado água ao seu lado. A vila cuida — e anota.",
+    "Você prometeu a si mesmo dormir sob teto. A promessa, como todas aqui, ficou registrada.",
+  ],
+};
+
+/** NPCs notam o jogador quebrado (cansaço no teto ou clareza no chão). */
+export const NPC_BROKEN_GREETINGS: Record<NpcKey, string[]> = {
+  Silas: [
+    "“Você está com a cara de quem vigiou o mar a noite inteira, rapaz. Senta. Rede se remenda sentado — gente também.”",
+    "“Olho fundo, mão tremendo... Já vi faroleiro assim, {nome}. Não acabou bem. Dorme antes de conversar comigo.”",
+    "“Não vou te contar nada importante hoje. Você não ia guardar — ia só carregar. Vai dormir.”",
+  ],
+  Odete: [
+    "“Quarto feito, sopa no fogão e nada de conversa fiada, {nome}. Você está quebrado — e quebrado aqui dorme sob meu teto ou não dorme.”",
+    "“Anotei seu estado no caderninho: exausto. Agora anota você no seu: cama, sal na soleira, sem heroísmo.”",
+    "“Não aceito hóspede caindo de sono em pé. Senta, come, dorme. A maré espera — ela é paciente, eu não.”",
+  ],
+  Inês: [
+    "“Sua letra sairia tremida hoje, {nome}. Não catalogo gente exausta: o registro merece você inteiro. Vá dormir.”",
+    "“Você está no estágio em que as páginas começam a ler a gente. Feche o livro. Durma. Depois conversamos.”",
+    "“Anotei: clareza baixa, cansaço alto. Não é julgamento, é catalogação. E catalogação manda você para a cama.”",
+  ],
+  Marta: [
+    "“Você cheira a vigília, {nome}. O culto canta para negociar uma noite — você já deve várias. Dorme antes que cobrem.”",
+    "“Olho assim, a maré reconhece de longe. Vai para debaixo de um teto, com sal na porta, e dorme como gente.”",
+    "“Não canto para quem está caindo, querido. Canto para quem descansa. Vai descansar.”",
+  ],
+  Anselmo: [
+    "“Você está contando toques que não vêm, {nome}. Eu conheço esse olhar. Cera nos ouvidos e cama — nessa ordem.”",
+    "“Cinquenta anos de sino me ensinaram: gente quebrada ouve o quarto toque em tudo. Dorme antes de ouvir.”",
+    "“Senta aqui um pouco. Não para conversar — para o corpo lembrar que sentar existe. Depois, cama.”",
+  ],
+  Lívia: [
+    "“Você está com cara de quem não dorme desde o capítulo passado, {nome}. Tio Tobias também ficava assim. Não fica assim.”",
+    "“Promete que vai dormir? Promessa aqui vale, lembra? Então promete direito e cumpre.”",
+    "“Se você cair de sono no cais, eu te acordo com um balde de água. Não é ameaça, é plano de resgate.”",
+  ],
+};
+
+/** New Game+: a maré lembra — NPCs estranham quem já viu o fim. */
+export const NPC_NGPLUS_ECHOES: Record<NpcKey, string[]> = {
+  Silas: [
+    "Silas olhou para você um instante a mais que o costume. “A gente já teve esta conversa, rapaz? ...Não. Deve ser o mar repetindo.”",
+    "“Você amarra o barco como quem já amarrou mil vezes”, disse Silas, franzindo a testa. “Onde aprendeu isso?”",
+  ],
+  Odete: [
+    "Odete abriu o caderninho, folheou, e fechou sem escrever. “Estranho. Seu nome já estava aqui. Com a letra de outra estação.”",
+    "“Você sabe onde fica o quarto sem eu mostrar”, disse Odete. “Hóspede que volta costuma avisar, {nome}.”",
+  ],
+  Inês: [
+    "Inês parou com a pena no ar. “Você lê o registro como quem relê. Pouca gente relê, {nome}. Pouca gente volta.”",
+    "“Sua página tem uma dobra que eu não fiz”, murmurou Inês. “Como se alguém já tivesse chegado ao fim dela.”",
+  ],
+  Marta: [
+    "Marta sorriu como quem reconhece uma música. “Você canta por dentro, querido. Quem já ouviu o coro uma vez nunca desouve.”",
+    "“A maré te cumprimentou pelo nome hoje”, disse Marta. “Ela só faz isso com quem já foi apresentado.”",
+  ],
+  Anselmo: [
+    "Anselmo tirou a cera de um ouvido só para olhar para você. “Você conta os toques antes deles, {nome}. Isso é coisa de quem já ouviu o quarto.”",
+    "“O sino tocou diferente quando você chegou”, disse Anselmo. “Como quem reconhece um passo na escada.”",
+  ],
+  Lívia: [
+    "“Você já me fez essa pergunta”, disse Lívia, de repente séria. “Numa noite que não aconteceu. Ou aconteceu?”",
+    "Lívia inclinou a cabeça. “Você fala do tio Tobias como quem já sabe o fim. Não conta. Eu quero chegar lá sozinha.”",
+  ],
+};
+
+/** Clareza no chão distorce a leitura (rotativo, nunca igual duas vezes). */
+export const LUCIDITY_DISTORTION_LINES: string[] = [
+  "As letras trocaram de lugar por um instante, como peixes assustados. Você piscou e elas voltaram — quase todas.",
+  "Uma palavra no meio da frase parecia escrita com a sua letra, mas mais velha. Você preferiu não reler.",
+  "O texto respirou. Foi só um instante, e talvez tenha sido você. Talvez.",
+  "Entre uma linha e outra, havia uma linha a mais, sussurrada. Ao olhar de novo, não havia.",
+  "Sua sombra leu por cima do seu ombro, um instante atrasada.",
+];
+
+/** Rotação determinística: índice pela contagem, nunca repete em seguida. */
+export function rotatingText(pool: string[], seed: number): string | null {
+  if (pool.length === 0) return null;
+  const index = ((seed % pool.length) + pool.length) % pool.length;
+  return pool[index] ?? null;
+}
