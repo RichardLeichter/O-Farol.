@@ -309,7 +309,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "10.0.1";
+const GAME_VERSION = "10.0.2";
 
 const SCENES: Record<SceneKey, { src: string; srcSmall: string; alt: string }> = {
   hero: {
@@ -11808,6 +11808,14 @@ interface NewsEntry {
 }
 
 const NEWS_ENTRIES: NewsEntry[] = [
+  {
+    version: "10.0.2",
+    tag: "VERSÃO OFICIAL",
+    title: "O site agora se apresenta pelo nome do jogo",
+    bullets: [
+      "A aba do navegador agora mostra “A Maré que Sussurra” — o site se apresenta pelo nome do jogo, sem mudar mais nada.",
+    ],
+  },
   {
     version: "10.0.1",
     tag: "VERSÃO OFICIAL",
