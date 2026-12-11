@@ -2060,11 +2060,11 @@
       "type": "tsx"
     },
     {
-      "bytes": 547206,
+      "bytes": 567699,
       "parts": 3,
       "path": "client/src/App.tsx",
       "scope": "client",
-      "sha256": "d6fca76d8b5fce20ada4b11d22653aa615fd7ee45f25644d73d13e639eaeef3b",
+      "sha256": "9142ea864d0cbee027cf23422e148623ab677e0d44749b90d6e0cfefa26eb788",
       "type": "tsx"
     },
     {
@@ -2076,11 +2076,11 @@
       "type": "ts"
     },
     {
-      "bytes": 553321,
+      "bytes": 560975,
       "parts": 3,
       "path": "client/src/story.ts",
       "scope": "client",
-      "sha256": "e6e43797837b4122331e857cce7b800d8f5c2d81f2e7d9d091581d1041e599b1",
+      "sha256": "a0dd83415ce937d1d2713446023e5656157220e855ccbd0ce1a7fe5e8a84c0ce",
       "type": "ts"
     },
     {
@@ -2108,19 +2108,19 @@
       "type": "json"
     },
     {
-      "bytes": 93819,
+      "bytes": 106426,
       "parts": 1,
       "path": "server/src/actions.ts",
       "scope": "server-reference",
-      "sha256": "f26727266f64f7c1f7dfe8f1dc68e763b1ce2bec8e6d0a625bd64c3c5957747e",
+      "sha256": "824eb01efe4e3467b63dbac86897aca2b54ed48b477dbcd737499c0d814a8503",
       "type": "ts"
     },
     {
-      "bytes": 4804,
+      "bytes": 5448,
       "parts": 1,
       "path": "server/src/schema.ts",
       "scope": "server-reference",
-      "sha256": "e06890209223d2e65484ddae0d33e7b30caccdd8cc3d71ce7435e233b01c347a",
+      "sha256": "ea9eb3483a333fa435d939d6e678215cfefa37deda6ffbc0807b73fe96668686",
       "type": "ts"
     },
     {
@@ -2128,7 +2128,7 @@
       "parts": 1,
       "path": "server/src/exportContent.ts",
       "scope": "server-reference",
-      "sha256": "35d19d75cacdc205e97ae9358f14cd0a1e4232252f631fdca7f21cd6bbbfd95b",
+      "sha256": "1bf742c19992fa15fe0f6a92b54f7d160023c895b0153ddc2bef11caf258260e",
       "type": "ts"
     },
     {
@@ -2136,7 +2136,7 @@
       "parts": 1,
       "path": "server/src/privileged.ts",
       "scope": "server-reference",
-      "sha256": "cc07c47ebe20f2549351f675b516819e6c33737edfe621fca0b8973a5d142652",
+      "sha256": "38103d4aaa0fb464bf4d3e728c704d7cca763db3bd4224a0cc926f5e7758ea5d",
       "type": "ts"
     }
   ],
@@ -2148,13 +2148,13 @@
     "@fontsource/crimson-pro/600.css"
   ],
   "game": "A Maré que Sussurra",
-  "gameVersion": "10.0.2",
+  "gameVersion": "10.0.3",
   "note": "Manifesto fiel do cliente: 'files' são os arquivos de texto/configuração servidos por exportClientFile (partes de até 200000 bytes UTF-8, 1-based); 'assets' são os arquivos binários de client/src/assets servidos por exportAssetPart (partes de até 262144 bytes binários em base64, 1-based). sha256 é o hash do arquivo completo; remontar as partes em ordem reproduz cada arquivo byte a byte. As fontes Cinzel e Crimson Pro vêm dos pacotes npm @fontsource listados em dependencies e importados no topo de client/src/App.tsx (ver fontImports). Os sons não têm arquivos: são sintetizados por WebAudio no próprio App.tsx (hook useSoundscape).",
   "textPartMaxBytes": 200000,
   "totals": {
     "assets": 219,
     "textFiles": 18,
-    "totalBytes": 29016281,
+    "totalBytes": 29057679,
     "webpImages": 158
   }
 }

@@ -8,6 +8,12 @@ catalogExport,
 chapterExport,
 type ChapterNumber,
 } from "./exportContent";
+import {
+chapterFloorFromSignals,
+hasExplicitChapterReturn,
+NODES,
+unlockedFloorFromState,
+} from "../../client/src/story";
 
 const MAX_PROFILES = 8;
 
@@ -227,6 +233,18 @@ const saveRowSchema = saveStateSchema.extend({
   slot: z.number().int().min(0).max(6),
   label: z.string().nullable(),
   updatedAt: z.string(),
+  // v10.0.3: sequência do cliente que produziu o estado (anti-autosave
+  // defasado). Bundles antigos não têm o campo — ver bundleSaveRowSchema.
+  clientSeq: z.number().int().min(0),
+});
+
+// Saves dentro de um bundle portátil: clientSeq é opcional SEM default,
+// para o checksum de bundles antigos (sem o campo) continuar conferindo.
+const bundleSaveRowSchema = saveStateSchema.extend({
+  slot: z.number().int().min(0).max(6),
+  label: z.string().nullable(),
+  updatedAt: z.string(),
+  clientSeq: z.number().int().min(0).optional(),
 });
 
 // v9.8 (TESTE INTERNO) — snapshot de ponto de decisão. REMOVIDO na v10.0
@@ -310,8 +328,12 @@ const profileBundleSchema = z.object({
     platinumUnlockedAt: z.string().max(40).nullable(),
     seen: seenStateSchema.nullable(),
     snapshots: z.array(decisionSnapshotSchema).max(MAX_SNAPSHOTS),
+    // v10.0.3: piso monotônico de capítulo. Opcional SEM default para o
+    // checksum de bundles antigos continuar conferindo; ausente = derivar
+    // de finais/saves/histórico/flags na importação.
+    maxUnlockedChapter: z.number().int().min(1).max(7).optional(),
   }),
-  saves: z.array(saveRowSchema).max(7),
+  saves: z.array(bundleSaveRowSchema).max(7),
   settings: settingsSchema,
   checksum: z.string().regex(/^sha256:[0-9a-f]{64}$/),
 });
@@ -422,6 +444,8 @@ const profileSchema = z.object({
   // snapshots: legado v9.8 ignorado desde a v10.0 (ver nota acima).
   seen: seenStateSchema.nullable(),
   snapshots: z.array(decisionSnapshotSchema),
+  // v10.0.3: maior capítulo já desbloqueado (piso monotônico, nunca regride).
+  maxUnlockedChapter: z.number().int().min(1).max(7),
   saves: z.array(saveRowSchema),
 });
 
@@ -558,6 +582,7 @@ async function loadProgress(ctx: Ctx, profileId: number) {
       platinumUnlockedAt: null as Date | null,
       seen: null as SeenState | null,
       snapshots: [] as DecisionSnapshot[],
+      maxUnlockedChapter: 1,
     };
   return {
     codex: parseJsonArray(row.codexJson),
@@ -572,6 +597,7 @@ async function loadProgress(ctx: Ctx, profileId: number) {
     platinumUnlockedAt: row.platinumUnlockedAt ?? null,
     seen: parseSeenState(row.seenJson),
     snapshots: parseSnapshots(row.snapshotsJson),
+    maxUnlockedChapter: Math.min(7, Math.max(1, row.maxUnlockedChapter || 1)),
   };
 }
 
@@ -591,6 +617,7 @@ async function storeProgress(
     platinumUnlockedAt?: Date | null;
     seen?: SeenState | null;
     snapshots?: DecisionSnapshot[];
+    maxUnlockedChapter?: number;
   },
 ) {
   const db = ctx.db<typeof schema>();
@@ -608,6 +635,10 @@ async function storeProgress(
     platinumUnlockedAt: next.platinumUnlockedAt ?? null,
     seenJson: next.seen ? JSON.stringify(next.seen) : "",
     snapshotsJson: JSON.stringify(capSnapshots(next.snapshots ?? [])),
+    maxUnlockedChapter: Math.min(
+      7,
+      Math.max(1, Math.round(next.maxUnlockedChapter ?? 1)),
+    ),
     updatedAt: new Date(),
   };
   await db
@@ -623,6 +654,74 @@ async function touchPlayer(ctx: Ctx, profileId: number) {
     .update(schema.players)
     .set({ lastPlayedAt: now, updatedAt: now })
     .where(eq(schema.players.id, profileId));
+}
+
+// v10.0.3 — piso monotônico de capítulo. O maior capítulo já desbloqueado
+// por um perfil nunca regride: ele é derivado de todos os sinais
+// persistidos (finais, saves, histórico, flags, cenas visitadas/lidas) e
+// gravado em player_progress.max_unlocked_chapter. Saves de versões
+// anteriores (9.1 etc.) ganham o piso derivado na primeira leitura, sem
+// perder capítulo; replay/NG+/save manual antigo só voltam com a marca
+// de retorno explícito confirmada pelo jogador no cliente.
+type ProgressState = Awaited<ReturnType<typeof loadProgress>>;
+
+function saveRowToChapterState(row: {
+  nodeId: string;
+  historyJson: string;
+  flagsJson: string;
+  returnNodeId: string | null;
+}) {
+  return {
+    nodeId: row.nodeId,
+    history: parseJsonArray(row.historyJson),
+    flags: parseJsonArray(row.flagsJson),
+    returnNodeId: row.returnNodeId ?? null,
+  };
+}
+
+async function loadProfileSaves(ctx: Ctx, profileId: number) {
+  const db = ctx.db<typeof schema>();
+  return db
+    .select()
+    .from(schema.playerSaves)
+    .where(eq(schema.playerSaves.profileId, profileId))
+    .orderBy(asc(schema.playerSaves.slot));
+}
+
+function derivedChapterFloor(
+  progress: ProgressState,
+  saves: Awaited<ReturnType<typeof loadProfileSaves>>,
+  extraEndings: string[] = [],
+  extraStates: { nodeId: string; history?: string[]; flags?: string[]; returnNodeId?: string | null }[] = [],
+): number {
+  return chapterFloorFromSignals({
+    stored: progress.maxUnlockedChapter,
+    endings: [...progress.endings, ...extraEndings],
+    saves: [...saves.map(saveRowToChapterState), ...extraStates],
+    visitedNodes: progress.visitedNodes,
+    readNodes: progress.readNodes,
+  });
+}
+
+/**
+ * Grava o piso derivado se ele for maior que o armazenado (migração de
+ * perfis antigos na primeira leitura) e devolve o piso vigente. Nunca
+ * rebaixa: o valor gravado só sobe.
+ */
+async function ensureChapterFloor(
+  ctx: Ctx,
+  profileId: number,
+  progress: ProgressState,
+  saves: Awaited<ReturnType<typeof loadProfileSaves>>,
+): Promise<number> {
+  const floor = derivedChapterFloor(progress, saves);
+  if (floor > progress.maxUnlockedChapter) {
+    await storeProgress(ctx, profileId, {
+      ...progress,
+      maxUnlockedChapter: floor,
+    });
+  }
+  return floor;
 }
 
 // ---------------------------------------------------------------------------
@@ -751,9 +850,46 @@ export const Actions = {
         .orderBy(asc(schema.playerSaves.profileId), asc(schema.playerSaves.slot));
       const progressRows = await db.select().from(schema.playerProgress);
 
-      const profiles = playerRows.map((player) => {
-        const progress = progressRows.find((p) => p.profileId === player.id);
-        return {
+      const profiles = await Promise.all(
+        playerRows.map(async (player) => {
+          const progress = progressRows.find((p) => p.profileId === player.id);
+          const playerSaves = saveRows.filter(
+            (row) => row.profileId === player.id,
+          );
+          // v10.0.3: deriva (e persiste, só para cima) o piso de capítulo
+          // de todos os sinais — perfil de versão antiga abre no capítulo
+          // mais alto já alcançado, nunca num anterior.
+          const maxUnlockedChapter = await ensureChapterFloor(
+            ctx,
+            player.id,
+            {
+              codex: progress ? parseJsonArray(progress.codexJson) : [],
+              endings: progress ? parseJsonArray(progress.endingsJson) : [],
+              achievements: progress
+                ? parseJsonArray(progress.achievementsJson)
+                : [],
+              places: progress ? parseJsonArray(progress.placesJson) : [],
+              readNodes: progress ? parseJsonArray(progress.readNodesJson) : [],
+              visitedNodes: progress
+                ? parseJsonArray(progress.visitedNodesJson)
+                : [],
+              endingsMeta: progress
+                ? parseEndingsMeta(progress.endingsMetaJson)
+                : {},
+              rituals: progress ? parseJsonArray(progress.ritualsJson) : [],
+              platinumCeremonySeen: progress
+                ? progress.platinumCeremonySeen !== 0
+                : false,
+              platinumUnlockedAt: progress?.platinumUnlockedAt ?? null,
+              seen: progress ? parseSeenState(progress.seenJson) : null,
+              snapshots: progress ? parseSnapshots(progress.snapshotsJson) : [],
+              maxUnlockedChapter: progress
+                ? Math.min(7, Math.max(1, progress.maxUnlockedChapter || 1))
+                : 1,
+            },
+            playerSaves,
+          );
+          return {
           id: player.id,
           displayName: player.displayName,
           createdAt: player.createdAt.toISOString(),
@@ -780,9 +916,8 @@ export const Actions = {
             : null,
           seen: progress ? parseSeenState(progress.seenJson) : null,
           snapshots: progress ? parseSnapshots(progress.snapshotsJson) : [],
-          saves: saveRows
-            .filter((row) => row.profileId === player.id)
-            .map((row) => ({
+          maxUnlockedChapter,
+          saves: playerSaves.map((row) => ({
               slot: row.slot,
               playerName: row.playerName,
               nodeId: row.nodeId,
@@ -801,9 +936,11 @@ export const Actions = {
               returnNodeId: row.returnNodeId ?? null,
               label: row.label ?? null,
               updatedAt: row.updatedAt.toISOString(),
+              clientSeq: row.clientSeq ?? 0,
             })),
-        };
-      });
+          };
+        }),
+      );
 
       const activeExists = profiles.some((p) => p.id === device.activeProfileId);
       return {
@@ -954,11 +1091,94 @@ export const Actions = {
       slot: z.number().int().min(0).max(6),
       state: saveStateSchema,
       label: z.string().trim().max(40).nullable().optional(),
+      // v10.0.3: sequência monotônica do cliente; uma gravação antiga do
+      // autosave que chegue depois de uma nova é ignorada (staleIgnored)
+      // em vez de fazer o Continuar voltar no tempo/capítulo.
+      clientSeq: z.number().int().min(0).default(0),
+      // Só replay/NG+/save manual antigo CONFIRMADO pelo jogador pode
+      // gravar o autosave num capítulo anterior ao piso desbloqueado.
+      allowChapterRegression: z.boolean().default(false),
     }),
-    response: z.object({ ok: z.literal(true), slot: z.number() }),
-    async handler(ctx, args): Promise<{ ok: true; slot: number }> {
+    response: z.object({
+      ok: z.literal(true),
+      slot: z.number(),
+      staleIgnored: z.boolean(),
+      maxUnlockedChapter: z.number(),
+    }),
+    async handler(
+      ctx,
+      args,
+    ): Promise<{
+      ok: true;
+      slot: number;
+      staleIgnored: boolean;
+      maxUnlockedChapter: number;
+    }> {
       await requirePlayer(ctx, args.profileId);
       const db = ctx.db<typeof schema>();
+      const progress = await loadProgress(ctx, args.profileId);
+      const existingSaves = await loadProfileSaves(ctx, args.profileId);
+      const existingAutosave = existingSaves.find((row) => row.slot === 0);
+      // Final e piso são registrados NA MESMA ação que grava o save:
+      // sair/recarregar no nó de final nunca deixa só metade persistida.
+      const endingId = NODES[args.state.nodeId]?.ending?.id;
+      const endings = endingId
+        ? [...new Set([...progress.endings, endingId])]
+        : progress.endings;
+      const endingsMeta = { ...progress.endingsMeta };
+      if (endingId && !endingsMeta[endingId]) {
+        endingsMeta[endingId] = new Date().toISOString();
+      }
+      const maxUnlockedChapter = derivedChapterFloor(
+        progress,
+        existingSaves,
+        endingId ? [endingId] : [],
+        [
+          {
+            nodeId: args.state.nodeId,
+            history: args.state.history,
+            flags: args.state.flags,
+            returnNodeId: args.state.returnNodeId,
+          },
+        ],
+      );
+      if (
+        endings.length !== progress.endings.length ||
+        maxUnlockedChapter > progress.maxUnlockedChapter
+      ) {
+        await storeProgress(ctx, args.profileId, {
+          ...progress,
+          endings,
+          endingsMeta,
+          maxUnlockedChapter,
+        });
+      }
+      // Guarda do autosave (slot 0): sequência antiga ou capítulo menor
+      // que o já gravado, sem retorno explícito confirmado, é ignorado.
+      // Slots manuais são saves explícitos do jogador e nunca bloqueiam.
+      if (args.slot === 0 && existingAutosave) {
+        const seqStale =
+          args.clientSeq > 0 &&
+          (existingAutosave.clientSeq ?? 0) > args.clientSeq;
+        const chapterStale =
+          unlockedFloorFromState({
+            nodeId: args.state.nodeId,
+            history: args.state.history,
+            flags: args.state.flags,
+            returnNodeId: args.state.returnNodeId,
+          }) <
+            unlockedFloorFromState(saveRowToChapterState(existingAutosave)) &&
+          !args.allowChapterRegression &&
+          !hasExplicitChapterReturn(args.state.flags);
+        if (seqStale || chapterStale) {
+          return {
+            ok: true,
+            slot: args.slot,
+            staleIgnored: true,
+            maxUnlockedChapter,
+          };
+        }
+      }
       const values = {
         profileId: args.profileId,
         slot: args.slot,
@@ -978,6 +1198,10 @@ export const Actions = {
         reputationJson: JSON.stringify(args.state.reputation),
         returnNodeId: args.state.returnNodeId,
         label: args.slot === 0 ? null : (args.label ?? null),
+        clientSeq:
+          args.slot === 0
+            ? Math.max(args.clientSeq, existingAutosave?.clientSeq ?? 0)
+            : args.clientSeq,
         updatedAt: new Date(),
       };
       await db
@@ -989,7 +1213,12 @@ export const Actions = {
         });
       await touchPlayer(ctx, args.profileId);
       ctx.invalidateQueries();
-      return { ok: true, slot: args.slot };
+      return {
+        ok: true,
+        slot: args.slot,
+        staleIgnored: false,
+        maxUnlockedChapter,
+      };
     },
   }),
 
@@ -1070,10 +1299,12 @@ export const Actions = {
       platinumUnlockedAt: z.string().nullable(),
       seen: seenStateSchema.nullable(),
       snapshots: z.array(decisionSnapshotSchema),
+      maxUnlockedChapter: z.number(),
     }),
     async handler(ctx, args) {
       await requirePlayer(ctx, args.profileId);
       const current = await loadProgress(ctx, args.profileId);
+      const profileSaves = await loadProfileSaves(ctx, args.profileId);
       const endingsMeta = { ...current.endingsMeta };
       const now = new Date();
       const nowIso = now.toISOString();
@@ -1109,6 +1340,15 @@ export const Actions = {
         // compatibilidade, mas ignorado; o que já estava gravado fica
         // como está (nunca exibido, nunca retomado, nada novo entra).
         snapshots: capSnapshots(current.snapshots),
+        // v10.0.3: piso monotônico — derivado de finais/saves/visitadas e
+        // nunca menor que o já gravado.
+        maxUnlockedChapter: chapterFloorFromSignals({
+          stored: current.maxUnlockedChapter,
+          endings: [...current.endings, ...args.endings],
+          saves: profileSaves.map(saveRowToChapterState),
+          visitedNodes: [...current.visitedNodes, ...args.visitedNodes],
+          readNodes: [...current.readNodes, ...args.readNodes],
+        }),
       };
       await storeProgress(ctx, args.profileId, next);
       ctx.invalidateQueries();
@@ -1148,6 +1388,8 @@ export const Actions = {
         // desbloqueios acenderem o pontinho normalmente.
         seen: { codex: [], tales: [] },
         snapshots: [],
+        // Zerar o progresso é a única forma de o piso voltar ao Capítulo I.
+        maxUnlockedChapter: 1,
       });
       await db
         .update(schema.players)
@@ -1316,6 +1558,20 @@ export const Actions = {
         seen: bundle.progress.seen,
         // v10.0: snapshots de bundles antigos são ignorados.
         snapshots: [],
+        // v10.0.3: bundle antigo sem piso deriva de finais/saves/
+        // histórico/flags/visitadas — importar nunca perde capítulo.
+        maxUnlockedChapter: chapterFloorFromSignals({
+          stored: bundle.progress.maxUnlockedChapter ?? 1,
+          endings: bundle.progress.endings,
+          saves: bundle.saves.map((save) => ({
+            nodeId: save.nodeId,
+            history: save.history,
+            flags: save.flags,
+            returnNodeId: save.returnNodeId,
+          })),
+          visitedNodes: bundle.progress.visitedNodes,
+          readNodes: bundle.progress.readNodes,
+        }),
       });
       for (const save of bundle.saves) {
         const updatedAt = new Date(save.updatedAt);
@@ -1338,6 +1594,7 @@ export const Actions = {
           reputationJson: JSON.stringify(save.reputation),
           returnNodeId: save.returnNodeId,
           label: save.slot === 0 ? null : save.label,
+          clientSeq: save.clientSeq ?? 0,
           updatedAt: Number.isNaN(updatedAt.getTime()) ? now : updatedAt,
         });
       }
@@ -1645,7 +1902,7 @@ export const Actions = {
       return {
         game: "A Maré que Sussurra",
         creator: "r_leichter",
-        gameVersion: "10.0.2",
+        gameVersion: "10.0.3",
         overview:
           "Estado do jogo no servidor: um registro único de aparelho (configurações + perfil ativo), até 8 perfis de jogador, saves por perfil em 7 slots (0 = autosave/Continuar, 1–6 = manuais nomeados) e progresso permanente por perfil (codex, finais, conquistas, álbum, cenas lidas/visitadas, datas dos finais, rituais realizados, platina e estado 'visto' dos pontinhos de novidade — v9.8; snapshots de pontos de decisão foram removidos na v10.0 e o campo é só compatibilidade ignorada). Todo o conteúdo do jogo (história, catálogos, imagens e sons) é estático e não faz parte deste estado. Reimplementar as 13 ações abaixo com a mesma semântica sobre localStorage reproduz o comportamento sem mudar a interface, incluindo o perfil portátil (exportar/importar) descrito nas notas.",
         storageModel: [
@@ -1702,6 +1959,7 @@ export const Actions = {
           { entity: "save", field: "returnNodeId", type: "text | null", constraints: "até 80 caracteres ou null (cena de retorno após interlúdios de sono/sonho/ritual)", defaultValue: "null" },
           { entity: "save", field: "label", type: "text | null", constraints: "nome do save manual: até 40 caracteres (após trim na ação); forçado para null no slot 0", defaultValue: "null" },
           { entity: "save", field: "updatedAt", type: "timestamp_ms", constraints: "instante do último saveGame naquele slot; exposto como ISO 8601", defaultValue: "agora" },
+          { entity: "save", field: "clientSeq", type: "integer", constraints: "v10.0.3: sequência monotônica gerada pelo cliente ao produzir o estado; no slot 0, gravação com clientSeq menor que o já gravado é ignorada (staleIgnored) para um autosave antigo nunca sobrescrever um novo; saves antigos/bundles sem o campo valem 0", defaultValue: "0" },
           { entity: "progress", field: "codexJson / endingsJson / achievementsJson", type: "text (JSON array)", constraints: "arrays de ids string desbloqueados pelo perfil, sem duplicatas", defaultValue: "'[]'" },
           { entity: "progress", field: "placesJson", type: "text (JSON array)", constraints: "entradas 'placeId' ou 'placeId|Dia X • HH:MM' (carimbo do relógio do jogo na primeira visita)", defaultValue: "'[]'" },
           { entity: "progress", field: "readNodesJson / visitedNodesJson", type: "text (JSON array)", constraints: "ids de cenas lidas/visitadas; recordProgress mantém apenas os últimos 600 de cada", defaultValue: "'[]'" },
@@ -1709,6 +1967,7 @@ export const Actions = {
           { entity: "progress", field: "ritualsJson", type: "text (JSON array)", constraints: "ids dos rituais já realizados pelo perfil (v9.6, platina), sem duplicatas; perfis antigos derivam de flags/histórico dos saves na leitura do cliente", defaultValue: "'[]'" },
           { entity: "progress", field: "platinumCeremonySeen", type: "integer (0/1)", constraints: "1 depois que a cerimônia da platina foi vista e confirmada; nunca volta a 0 exceto em resetProgress", defaultValue: "0" },
           { entity: "progress", field: "platinumUnlockedAt", type: "timestamp_ms | null", constraints: "instante em que a conquista master 'vigilia-completa' entrou no perfil; gravado uma única vez", defaultValue: "null" },
+          { entity: "progress", field: "maxUnlockedChapter", type: "integer", constraints: "v10.0.3: maior capítulo já desbloqueado neste perfil (1–7), piso monotônico que NUNCA regride (só resetProgress zera). Derivado de todos os sinais: finais de capítulo registrados (final do capítulo N comprova N+1; final secreto comprova VI sem desbloquear VII; loucura das 120h não desbloqueia), saves (nó atual, histórico, flags capX_started), cenas visitadas/lidas. Perfis/saves de versões anteriores ganham o valor derivado na primeira leitura (getState persiste só para cima). Replay/NG+/save manual antigo confirmado grava o autosave abaixo do piso com a flag retorno_explicito_capN (ou ng_plus), sem rebaixar o piso", defaultValue: "1" },
           { entity: "progress", field: "seenJson", type: "text (JSON object ou '')", constraints: "v9.8: objeto { codex: string[], tales: string[] } com os registros do Codex e contos desbloqueados já vistos pelo jogador (pontinhos de novidade); '' = nunca registrado (perfil anterior à v9.8) — o cliente grava a linha de base com tudo que já estava desbloqueado na primeira abertura, para o passado não acender pontinho; leitura inválida volta para '' (null na interface)", defaultValue: "''" },
           { entity: "progress", field: "snapshotsJson", type: "text (JSON array)", constraints: "LEGADO v9.8, removido na v10.0: snapshots de pontos de decisão não são mais registrados, exibidos nem retomados (escolha feita não tem volta). A coluna/campo permanece aceito por compatibilidade; valores antigos são ignorados e importações gravam []. Formato antigo de cada item: { id, chapter 1–7, nodeId, location, day, clockMinutes, takenAt ISO, state } com state no formato de um save", defaultValue: "'[]'" },
           { entity: "device", field: "settingsJson", type: "text (JSON object)", constraints: "objeto settings completo; ver settingsDefaults e settingsNotes", defaultValue: "settingsDefaults" },
@@ -1734,7 +1993,7 @@ export const Actions = {
             name: "getState",
             request: "{}",
             behavior:
-              "Retorna { profiles, activeProfileId, settings }: perfis ordenados por id, cada um com seus saves (ordenados por slot) e seu progresso embutidos (incluindo rituals, platinumCeremonySeen e platinumUnlockedAt da v9.6, e seen da v9.8 — seen null quando a linha de base dos pontinhos ainda não foi gravada; snapshots é legado ignorado (removido na v10.0)); settings do aparelho. Se activeProfileId não corresponder a nenhum perfil, devolve o id do primeiro perfil (ou null se não houver nenhum). Não escreve nada.",
+              "Retorna { profiles, activeProfileId, settings }: perfis ordenados por id, cada um com seus saves (ordenados por slot, incluindo clientSeq) e seu progresso embutidos (incluindo rituals, platinumCeremonySeen e platinumUnlockedAt da v9.6, seen da v9.8 — seen null quando a linha de base dos pontinhos ainda não foi gravada; snapshots é legado ignorado (removido na v10.0); e maxUnlockedChapter da v10.0.3); settings do aparelho. Se activeProfileId não corresponder a nenhum perfil, devolve o id do primeiro perfil (ou null se não houver nenhum). Única escrita: se o piso de capítulo derivado dos sinais (finais/saves/histórico/flags/visitadas) for maior que o gravado, persiste o valor derivado (só para cima) — é assim que saves de versões anteriores abrem no capítulo mais alto já alcançado.",
             validations: [],
             errors: [],
           },
@@ -1786,9 +2045,9 @@ export const Actions = {
           {
             name: "saveGame",
             request:
-              "{ profileId: number, slot: 0–6, state: { playerName, nodeId, lucidity, knowledge, fatigue, sleepDebt, clockMinutes, day, clues[], items[], flags[], history[], locationLabel, reputation{pescadores,arquivo,culto}, returnNodeId }, label?: string|null }",
+              "{ profileId: number, slot: 0–6, state: { playerName, nodeId, lucidity, knowledge, fatigue, sleepDebt, clockMinutes, day, clues[], items[], flags[], history[], locationLabel, reputation{pescadores,arquivo,culto}, returnNodeId }, label?: string|null, clientSeq?: number, allowChapterRegression?: boolean }",
             behavior:
-              "Upsert do save em (profileId, slot): cria ou sobrescreve o slot inteiro com updatedAt = agora; no slot 0 o label é sempre gravado como null; nos slots 1–6 grava label ?? null. Também marca lastPlayedAt do perfil. Retorna { ok: true, slot }.",
+              "Upsert do save em (profileId, slot): cria ou sobrescreve o slot inteiro com updatedAt = agora; no slot 0 o label é sempre gravado como null; nos slots 1–6 grava label ?? null. Também marca lastPlayedAt do perfil. v10.0.3: na MESMA ação, se state.nodeId for um nó de final, registra o final no progresso (união + endingsMeta na primeira descoberta) e eleva maxUnlockedChapter ao piso derivado — sair/recarregar no final nunca deixa só metade persistida. Guarda do autosave: no slot 0, gravação com clientSeq menor que o já gravado, ou cujo capítulo comprovado seja menor que o do autosave atual sem allowChapterRegression nem flag de retorno explícito (retorno_explicito_capN/ng_plus), é IGNORADA (o slot não muda; final/piso ainda são unidos) e retorna staleIgnored=true. Slots manuais nunca são bloqueados. Retorna { ok: true, slot, staleIgnored, maxUnlockedChapter }.",
             validations: [
               "o perfil precisa existir",
               "todos os limites numéricos e de tamanho dos campos de save (ver fields)",
@@ -1817,7 +2076,7 @@ export const Actions = {
             request:
               "{ profileId: number, codex: string[], endings: string[], achievements: string[], places: string[], readNodes?: string[], visitedNodes?: string[], rituals?: string[], platinumCeremonySeen?: boolean, seen?: { codex: string[], tales: string[] } | null, snapshots?: Snapshot[] | null }",
             behavior:
-              "MERGE no progresso do perfil: cada lista vira a união (sem duplicatas, ordem existente primeiro, novos ao final) da lista gravada com a enviada; readNodes/visitedNodes são cortados nos últimos 600; para cada final novo, endingsMeta[final] = agora (ISO 8601) apenas se ainda não tiver data; rituals (v9.6) também é união; platinumCeremonySeen só liga (OR) e nunca desliga; quando a conquista 'vigilia-completa' entra e platinumUnlockedAt ainda é null, grava agora uma única vez. v9.8: seen, quando enviado não-null, SUBSTITUI o gravado (o cliente manda sempre a lista completa); null/ausente mantém o gravado. v10.0: snapshots é aceito por compatibilidade e IGNORADO (pontos de decisão removidos; nenhum snapshot novo é gravado). Retorna o progresso mesclado completo { codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta, rituals, platinumCeremonySeen, platinumUnlockedAt, seen, snapshots }.",
+              "MERGE no progresso do perfil: cada lista vira a união (sem duplicatas, ordem existente primeiro, novos ao final) da lista gravada com a enviada; readNodes/visitedNodes são cortados nos últimos 600; para cada final novo, endingsMeta[final] = agora (ISO 8601) apenas se ainda não tiver data; rituals (v9.6) também é união; platinumCeremonySeen só liga (OR) e nunca desliga; quando a conquista 'vigilia-completa' entra e platinumUnlockedAt ainda é null, grava agora uma única vez. v9.8: seen, quando enviado não-null, SUBSTITUI o gravado (o cliente manda sempre a lista completa); null/ausente mantém o gravado. v10.0: snapshots é aceito por compatibilidade e IGNORADO (pontos de decisão removidos; nenhum snapshot novo é gravado). v10.0.3: maxUnlockedChapter é recalculado como o piso derivado de finais/saves/visitadas/lidas e nunca rebaixa. Retorna o progresso mesclado completo { codex, endings, achievements, places, readNodes, visitedNodes, endingsMeta, rituals, platinumCeremonySeen, platinumUnlockedAt, seen, snapshots, maxUnlockedChapter }.",
             validations: [
               "o perfil precisa existir",
               "codex ≤ 60 itens de até 60 caracteres; endings ≤ 25 (v10.0: 17 desfechos de capítulo + 6 finais definitivos + 2 secretos); achievements ≤ 60; places ≤ 40 itens de até 80 caracteres; readNodes/visitedNodes ≤ 600 itens de até 80 caracteres; rituals ≤ 20 itens de até 60 caracteres",
@@ -1829,7 +2088,7 @@ export const Actions = {
             name: "resetProgress",
             request: "{ profileId: number }",
             behavior:
-              "Apaga TODOS os saves do perfil e zera o progresso (codex, finais, conquistas, lugares, lidos, visitados, endingsMeta, rituais, platina/cerimônia e o legado snapshots) e ngPlus = 0; seen fica gravado como { codex: [], tales: [] } para os próximos desbloqueios acenderem o pontinho. Mantém o perfil, a dificuldade e as configurações. Retorna { ok: true }.",
+              "Apaga TODOS os saves do perfil e zera o progresso (codex, finais, conquistas, lugares, lidos, visitados, endingsMeta, rituais, platina/cerimônia, o legado snapshots e maxUnlockedChapter = 1 — única forma de o piso voltar ao Capítulo I) e ngPlus = 0; seen fica gravado como { codex: [], tales: [] } para os próximos desbloqueios acenderem o pontinho. Mantém o perfil, a dificuldade e as configurações. Retorna { ok: true }.",
             validations: ["o perfil precisa existir"],
             errors: ["Este perfil de jogador não existe mais."],
           },
@@ -1854,7 +2113,7 @@ export const Actions = {
             request:
               "{ bundle: <pacote de perfil portátil v1, ver notas>, mode: 'novo' | 'substituir', replaceProfileId?: number | null, displayName?: string | null, applySettings?: boolean }",
             behavior:
-              "Importa um backup de perfil (v9.8) depois da prévia e confirmação explícita do jogador no cliente. Confere o checksum SHA-256 do pacote de novo no servidor antes de tocar em qualquer perfil. mode 'novo': cria perfil novo (respeita o teto de 8 e nome único; displayName opcional substitui o nome do pacote), grava progresso e saves do pacote e torna o importado o perfil ativo. mode 'substituir': apaga os saves do perfil replaceProfileId escolhido, sobrescreve nome/dificuldade/ngPlus/progresso/saves dele com os do pacote (mantém o id) e o torna ativo. applySettings=true também substitui as configurações do aparelho pelas do pacote. Retorna { ok: true, profileId }. Nunca sobrescreve em silêncio: sem replaceProfileId em mode 'substituir', recusa.",
+              "Importa um backup de perfil (v9.8) depois da prévia e confirmação explícita do jogador no cliente. Confere o checksum SHA-256 do pacote de novo no servidor antes de tocar em qualquer perfil. mode 'novo': cria perfil novo (respeita o teto de 8 e nome único; displayName opcional substitui o nome do pacote), grava progresso e saves do pacote e torna o importado o perfil ativo. mode 'substituir': apaga os saves do perfil replaceProfileId escolhido, sobrescreve nome/dificuldade/ngPlus/progresso/saves dele com os do pacote (mantém o id) e o torna ativo. applySettings=true também substitui as configurações do aparelho pelas do pacote. v10.0.3: progress.maxUnlockedChapter e saves[].clientSeq são opcionais no pacote (sem default, para o checksum de bundles antigos conferir); ausentes, o piso é derivado de finais/saves/histórico/flags/visitadas e clientSeq vale 0 — importar backup antigo nunca perde capítulo. Retorna { ok: true, profileId }. Nunca sobrescreve em silêncio: sem replaceProfileId em mode 'substituir', recusa.",
             validations: [
               "pacote validado por schema estrito: format 'a-mare-que-sussurra/perfil', formatVersion 1, limites de tamanho em todas as listas e campos (ver notas), saves ≤ 7 com slots 0–6 sem repetição; snapshots ≤ 280 aceitos e ignorados (legado v9.8, removido na v10.0 — a importação grava [])",
               "checksum 'sha256:<hex>' confere com o SHA-256 do JSON canônico do pacote sem o campo checksum",

@@ -292,7 +292,7 @@ export const FidelityHandlers = definePrivilegedHandlers(FidelityContracts, {
     return {
       game: "A Maré que Sussurra",
       creator: "r_leichter",
-      gameVersion: "10.0.2",
+      gameVersion: "10.0.3",
       textPartMaxBytes: TEXT_PART_MAX_BYTES,
       assetPartMaxBytes: ASSET_PART_MAX_BYTES,
       dependencies,

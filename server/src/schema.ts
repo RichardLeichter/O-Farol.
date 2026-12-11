@@ -45,6 +45,10 @@ export const playerSaves = sqliteTable(
     returnNodeId: text("return_node_id"),
     // v8.0: nome dado pelo jogador ao save manual (null = sem nome).
     label: text("label"),
+    // v10.0.3: sequência monotônica gerada pelo cliente ao produzir o
+    // estado. Uma gravação antiga do autosave que chegue depois de uma
+    // nova é ignorada em vez de fazer o Continuar voltar no tempo.
+    clientSeq: integer("client_seq").notNull().default(0),
     updatedAt: integer("updated_at", { mode: "timestamp_ms" })
       .notNull()
       .$defaultFn(() => new Date()),
@@ -83,6 +87,11 @@ export const playerProgress = sqliteTable("player_progress", {
   // antigos são ignorados e nada novo é registrado.
   seenJson: text("seen_json").notNull().default(""),
   snapshotsJson: text("snapshots_json").notNull().default("[]"),
+  // v10.0.3: maior capítulo já desbloqueado neste perfil. É um piso
+  // monotônico: replay, NG+, save manual antigo ou autosave defasado
+  // nunca fazem o capítulo desbloqueado regredir. Perfis antigos ganham
+  // o valor derivado de finais/saves/histórico/flags na primeira leitura.
+  maxUnlockedChapter: integer("max_unlocked_chapter").notNull().default(1),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
