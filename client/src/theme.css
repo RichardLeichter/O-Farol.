@@ -352,6 +352,15 @@ input:focus-visible,
   justify-content: center;
 }
 
+/* v10.0.5 — varredura de centralização: botões do jogo quebram linha
+   sempre centrados (ícone e rótulo no centro, nunca encostados à
+   esquerda quando o texto é longo no celular). */
+.btn-play,
+.btn-gold {
+  flex-wrap: wrap;
+  row-gap: 0.125rem;
+}
+
 /* Alturas de tela com fallback (robustez da versão pública): navegadores
    e WebViews antigos sem dvh usam vh; os modernos usam dvh (acompanha a
    barra de endereço). Substituem as classes h-dvh/min-h-dvh/max-h-[Ndvh]

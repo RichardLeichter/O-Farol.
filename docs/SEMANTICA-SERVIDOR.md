@@ -326,3 +326,40 @@ do Muse e no adaptador localStorage:
   recupera um autosave defasado para o capítulo do piso em vez de
   regredir; voltar a capítulo anterior virou replay/NG+/save manual
   explícito e confirmado, sem apagar desbloqueios.
+
+## Adendo 10.0.5 — o final de capítulo manda (regressão fechada de vez)
+
+A 10.0.3 fechou a janela do autosave defasado, mas uma recorrência
+apareceu no playtest: a marca de retorno explícito tinha precedência
+sobre o final de capítulo no plano do Continuar, e a flag `ng_plus`
+(que nunca expira) contava como marca de retorno para sempre —
+finalizar um capítulo podia devolver o jogador ao anterior. Semântica
+nova, idêntica no servidor do Muse e no adaptador localStorage:
+
+- **Final manda antes da marca**: no plano do Continuar e no botão de
+  próximo capítulo da tela de final, concluir um capítulo leva sempre
+  ao piso desbloqueado (nunca menor); replay segue só por botão
+  secundário claramente marcado (`replayArc`).
+- **`ng_plus` não é marca de retorno**: é memória da história. Retorno
+  explícito é só a flag `retorno_explicito_capN`, escopada ao capítulo
+  atual da partida (`explicitReturnChapter` +
+  `isExplicitChapterReturnActive`): marca vencida (apontando para outro
+  capítulo, ou já no piso) não autoriza voltar atrás; NG+ confirmado
+  grava `retorno_explicito_cap1` como qualquer replay.
+- **Guarda do `saveGame` (slot 0)**: regressão de capítulo só é aceita
+  com retorno explícito confirmado E fresco — marca apontando para o
+  capítulo atual do estado E `clientSeq` maior que o já gravado
+  (`explicitActive`); `allowChapterRegression` sozinho não basta mais.
+  O `clientSeq` é carimbado quando o estado é gerado (não na gravação),
+  então uma gravação defasada de outra aba/sessão chega com sequência
+  menor e é ignorada (`staleIgnored: true`) mesmo com marca.
+- **Autosave defasado ≠ replay**: se o final que comprova o piso foi
+  registrado depois da última gravação do autosave, ele é resíduo de
+  antes do final e o Continuar recupera para o piso em vez de respeitar
+  a marca.
+- **Piso com mais sinais**: `chapterFloorFromSignals` também deriva de
+  conquistas de conclusão (`primeiro-final`, `final-capN`,
+  `todos-finais-capN`), do álbum de lugares (capítulo do lugar) e de
+  flags de desfecho `capN_<final>` — perfil legado com lacuna na lista
+  de finais (inclusive quem finalizou o III e ficou preso no II)
+  recupera o piso certo ao abrir, sem rejogar nada.

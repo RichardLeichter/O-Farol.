@@ -728,6 +728,172 @@ await api.deleteProfile({ profileId: legacy1002.profileId });
 await api.deleteProfile({ profileId: legacy91.profileId });
 await api.deleteProfile({ profileId: imported91.profileId });
 
+// --- v10.0.5: final manda antes da marca; ng_plus não é retorno ---
+const piso5 = await api.createProfile({ displayName: "Piso5", difficulty: "mare" });
+const pid5 = piso5.profileId;
+const state5 = (nodeId, extra = {}) => ({
+  ...state,
+  nodeId,
+  flags: ["cap3_started"],
+  history: ["c1_inicio", "c2_inicio", "c3_decisao", nodeId],
+  items: ["lanterna", "amuleto", "sal_grosso"],
+  locationLabel: "O Arquivo dos Nomes",
+  ...extra,
+});
+await api.recordProgress({
+  profileId: pid5,
+  codex: [],
+  endings: ["fuga", "cidade-selada"],
+  achievements: [],
+  places: [],
+});
+await api.saveGame({
+  profileId: pid5,
+  slot: 0,
+  state: state5("c3_final_apagado2"),
+  clientSeq: 100,
+});
+// ng_plus sozinho NÃO autoriza regressão (causa da recorrência).
+const ngPlusTry = await api.saveGame({
+  profileId: pid5,
+  slot: 0,
+  state: state5("c2_inicio", {
+    flags: ["cap2_started", "ng_plus"],
+    history: ["c2_inicio"],
+  }),
+  clientSeq: 200,
+});
+check("v10.0.5: flag ng_plus não autoriza voltar capítulo", ngPlusTry.staleIgnored === true);
+// allowChapterRegression sozinho também não basta mais.
+const allowOnly = await api.saveGame({
+  profileId: pid5,
+  slot: 0,
+  state: state5("c2_inicio", { flags: ["cap2_started"], history: ["c2_inicio"] }),
+  clientSeq: 201,
+  allowChapterRegression: true,
+});
+check(
+  "v10.0.5: allowChapterRegression sem marca escopada não autoriza",
+  allowOnly.staleIgnored === true,
+);
+// Marca apontando para outro capítulo (vencida) não autoriza.
+const wrongMark = await api.saveGame({
+  profileId: pid5,
+  slot: 0,
+  state: state5("c2_inicio", {
+    flags: ["cap2_started", "retorno_explicito_cap3"],
+    history: ["c2_inicio"],
+  }),
+  clientSeq: 202,
+});
+check(
+  "v10.0.5: marca de retorno de outro capítulo não autoriza",
+  wrongMark.staleIgnored === true,
+);
+// Marca certa mas sequência não fresca (igual à gravada) não autoriza.
+const staleMark = await api.saveGame({
+  profileId: pid5,
+  slot: 0,
+  state: state5("c2_inicio", {
+    flags: ["cap2_started", "retorno_explicito_cap2"],
+    history: ["c2_inicio"],
+  }),
+  clientSeq: 100,
+});
+check(
+  "v10.0.5: marca certa com sequência defasada não autoriza",
+  staleMark.staleIgnored === true,
+);
+// Marca escopada ao capítulo atual + sequência fresca grava; piso fica 4.
+const freshMark = await api.saveGame({
+  profileId: pid5,
+  slot: 0,
+  state: state5("c2_inicio", {
+    flags: ["cap2_started", "retorno_explicito_cap2"],
+    history: ["c2_inicio"],
+  }),
+  clientSeq: 300,
+});
+check(
+  "v10.0.5: retorno explícito escopado e fresco grava sem rebaixar o piso",
+  freshMark.staleIgnored === false && freshMark.maxUnlockedChapter === 4,
+);
+// Piso por conquista de conclusão.
+const achFloor = await api.recordProgress({
+  profileId: pid5,
+  codex: [],
+  endings: [],
+  achievements: ["final-cap5"],
+  places: [],
+});
+check("v10.0.5: conquista final-cap5 deriva piso 6", achFloor.maxUnlockedChapter === 6);
+// Piso por álbum (lugar do Capítulo IV) num perfil novo.
+const albumProfile = await api.createProfile({ displayName: "Album5" });
+const albumFloor = await api.recordProgress({
+  profileId: albumProfile.profileId,
+  codex: [],
+  endings: [],
+  achievements: [],
+  places: ["vila-inundada"],
+});
+check("v10.0.5: lugar do álbum do Cap. IV deriva piso 4", albumFloor.maxUnlockedChapter === 4);
+// Piso por flag de desfecho capN_<final> (lacuna legada).
+const flagProfile = await api.createProfile({ displayName: "Flag5" });
+const flagSave = await api.saveGame({
+  profileId: flagProfile.profileId,
+  slot: 1,
+  state: state5("c2_inicio", { flags: ["cap3_nome-apagado"], history: ["c2_inicio"] }),
+  clientSeq: 10,
+  label: "legado",
+});
+check("v10.0.5: flag cap3_nome-apagado deriva piso 4", flagSave.maxUnlockedChapter === 4);
+// Perfil preso no II após finalizar o III (lacuna no II, piso gravado 2)
+// recupera o piso 4 ao abrir, sem rejogar nada.
+const stuck = await api.createProfile({ displayName: "Preso5" });
+store.set(
+  `a-mare-que-sussurra:profile:${stuck.profileId}:progress`,
+  JSON.stringify({
+    codex: [],
+    endings: ["fuga", "nome-apagado"],
+    achievements: ["final-cap3"],
+    places: [],
+    readNodes: [],
+    visitedNodes: [],
+    endingsMeta: { "nome-apagado": new Date().toISOString() },
+    rituals: [],
+    platinumCeremonySeen: false,
+    platinumUnlockedAt: null,
+    seen: null,
+    snapshots: [],
+    maxUnlockedChapter: 2,
+  }),
+);
+store.set(
+  `a-mare-que-sussurra:profile:${stuck.profileId}:saves`,
+  JSON.stringify([
+    {
+      ...state,
+      nodeId: "c2_inicio",
+      flags: ["cap2_started", "ng_plus"],
+      history: ["c2_inicio"],
+      slot: 0,
+      label: null,
+      clientSeq: 50,
+      updatedAt: new Date().toISOString(),
+    },
+  ]),
+);
+const stuckState = await api.getState({});
+const stuckP = stuckState.profiles.find((x) => x.id === stuck.profileId);
+check(
+  "v10.0.5: perfil preso no II com final do III recupera piso 4 ao abrir",
+  stuckP.maxUnlockedChapter === 4,
+);
+await api.deleteProfile({ profileId: pid5 });
+await api.deleteProfile({ profileId: albumProfile.profileId });
+await api.deleteProfile({ profileId: flagProfile.profileId });
+await api.deleteProfile({ profileId: stuck.profileId });
+
 let missingError = "";
 try {
   await api.selectProfile({ profileId: 99 });

@@ -13,7 +13,8 @@
 import { z } from "zod";
 import {
   chapterFloorFromSignals,
-  hasExplicitChapterReturn,
+  currentChapterFromState,
+  explicitReturnChapter,
   NODES,
   unlockedFloorFromState,
 } from "./story";
@@ -713,6 +714,8 @@ function derivedChapterFloor(
     saves: [...saves.map(saveToChapterState), ...extraStates],
     visitedNodes: progress.visitedNodes,
     readNodes: progress.readNodes,
+    achievements: progress.achievements,
+    places: progress.places,
   });
 }
 
@@ -973,11 +976,20 @@ async function saveGame(
   if (slot === 0 && existingAutosave) {
     const seqStale =
       clientSeq > 0 && (existingAutosave.clientSeq ?? 0) > clientSeq;
+    // v10.0.5: regressão de capítulo só com retorno explícito
+    // CONFIRMADO e FRESCO — marca apontando para o capítulo atual
+    // do estado E sequência gerada depois da última gravação.
+    // Marca vencida, "ng_plus" (memória, não retorno) ou gravação
+    // defasada de outra aba/sessão nunca sobrescrevem o progresso.
+    const explicitActive =
+      explicitReturnChapter(state.flags) ===
+        currentChapterFromState(state) &&
+      clientSeq > (existingAutosave.clientSeq ?? 0);
     const chapterStale =
       unlockedFloorFromState(saveToChapterState(state)) <
         unlockedFloorFromState(saveToChapterState(existingAutosave)) &&
-      !allowChapterRegression &&
-      !hasExplicitChapterReturn(state.flags);
+      !(allowChapterRegression && explicitActive) &&
+      !explicitActive;
     if (seqStale || chapterStale) {
       return { ok: true, slot, staleIgnored: true, maxUnlockedChapter };
     }
@@ -1109,6 +1121,8 @@ async function recordProgress(
       saves: loadSaves(profileId).map(saveToChapterState),
       visitedNodes: [...current.visitedNodes, ...visitedNodes],
       readNodes: [...current.readNodes, ...readNodes],
+      achievements: nextAchievements,
+      places: [...current.places, ...places],
     }),
   };
   storeProgress(profileId, next);
@@ -1278,6 +1292,8 @@ async function importProfile(
       saves: bundle.saves.map(saveToChapterState),
       visitedNodes: bundle.progress.visitedNodes,
       readNodes: bundle.progress.readNodes,
+      achievements: bundle.progress.achievements,
+      places: bundle.progress.places,
     }),
   });
   storeSaves(

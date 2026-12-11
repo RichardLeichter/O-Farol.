@@ -1265,7 +1265,7 @@ export const NODES: Record<string, StoryNode> = {
     text: "“{nome}.” A voz era do seu tio e de todas as marés ao mesmo tempo. “A porta precisa de um olho para continuar fechada. O meu cansou. Escolha depressa: a maré está contando.”",
     choices: [
       {
-        label: "Apagar a chama e fugir",
+        label: "Apagar a chama e correr",
         minutes: 15,
         hint: "Fechar a porta por fora. Para sempre, talvez.",
         next: "final_fuga1",
@@ -1316,7 +1316,7 @@ export const NODES: Record<string, StoryNode> = {
     text: "Ao amanhecer, a maré voltou ao normal e os moradores fingiram que nada acontecera, com a prática de quem finge há séculos. Você partiu sem olhar para trás. Mas em noites de lua cheia, seu reflexo em qualquer vidro demora um instante a mais para piscar.",
     ending: {
       id: "fuga",
-      title: "Desfecho I — A Luz Apagada",
+      title: "Desfecho do Capítulo I — A Luz Apagada",
       subtitle: "Você fechou a porta. Ela continua lá.",
     },
   },
@@ -1337,7 +1337,7 @@ export const NODES: Record<string, StoryNode> = {
     text: "A luz voltou a girar para o lado certo. Porto Cinzento dormiu uma noite inteira pela primeira vez em décadas. Você ficou — não preso, mas de vigia, como todos os faroleiros antes de você. Nas noites calmas, escreve cartas. Cartas longas e bem-humoradas.",
     ending: {
       id: "guardiao",
-      title: "Desfecho II — O Novo Guardião",
+      title: "Desfecho do Capítulo I — O Novo Guardião",
       subtitle: "Alguém precisa olhar de volta. Agora é você.",
     },
   },
@@ -1359,7 +1359,7 @@ export const NODES: Record<string, StoryNode> = {
     text: "Encontraram você ao amanhecer na praia, sorrindo para o horizonte, repetindo coordenadas de estrelas que não existem em nenhum catálogo. Às vezes, quando a maré baixa, você canta. Os moradores escutam de longe, com respeito — e com medo de entender.",
     ending: {
       id: "olho",
-      title: "Desfecho III — O Olho Aberto",
+      title: "Desfecho do Capítulo I — O Olho Aberto",
       subtitle: "Você sabe. Agora não consegue mais não saber.",
     },
   },
@@ -1372,7 +1372,7 @@ export const NODES: Record<string, StoryNode> = {
     text: "Em algum ponto, a sua mente fez o que a costa faz diante de uma onda grande demais: cedeu. A maré entrou e não saiu mais. Dizem que você ainda anda pelas ruas de Porto Cinzento, tapando os ouvidos, fugindo de um nome que só você escuta.",
     ending: {
       id: "loucura",
-      title: "Desfecho IV — A Maré Interior",
+      title: "Desfecho do Capítulo I — A Maré Interior",
       subtitle: "Sua clareza se apagou. A maré, não.",
     },
   },
@@ -2005,7 +2005,7 @@ export const NODES: Record<string, StoryNode> = {
     text: "Ao amanhecer, Anselmo encontrou você dormindo na porta da capela, com cera nos ouvidos que ninguém colocou ali. A luz do farol girava para o lado certo. Você partiu de Porto Cinzento — mas, em noites de maré baixa, ouve um sino distante contar até três. E nunca, jamais, espera o quarto.",
     ending: {
       id: "sino",
-      title: "Desfecho V — O Quarto Toque",
+      title: "Desfecho do Capítulo I — O Quarto Toque",
       subtitle: "Você chamou a maré pelo nome errado. Ela recuou.",
     },
   },
@@ -8193,7 +8193,7 @@ const hint = (
 
 /** Pistas dos finais, por id do final (o título nunca é revelado). */
 export const ENDING_HINTS: Record<string, TideHint> = {
-  fuga: hint(1, "Há uma porta que só se fecha por fora — e uma chama que pede para apagar.", "Capítulo I: suba à sala da lente e, diante da voz na chama, escolha apagar a chama e fugir."),
+  fuga: hint(1, "Há uma porta que só se fecha por fora — e uma chama que pede para apagar.", "Capítulo I: suba à sala da lente e, diante da voz na chama, escolha apagar a chama e correr."),
   guardiao: hint(1, "Alguém precisa olhar de volta. O sal lembra como — e o conhecimento também.", "Capítulo I: na sala da lente, complete o Selo de Sal com o amuleto de Marta (Rua das Redes) ou sele a lente com conhecimento 4 ou mais."),
   olho: hint(1, "Saber tem um preço: não conseguir mais não saber.", "Capítulo I: na sala da lente, escolha olhar dentro do olho."),
   loucura: hint(1, "A maré interior não precisa de porta: basta a clareza apagar.", "Capítulo I: acumule tensão sem recuperar a clareza (vigílias, lugares errados, alucinações) até a lucidez chegar a zero antes de um final de capítulo. Salve antes — é um caminho sem volta naquela partida."),
@@ -8900,6 +8900,16 @@ function maxStartedChapter(flags: string[] | undefined): number {
     if (started) max = Math.max(max, Number(started[1]));
     const madness = /^(?:loucura|colapso)_cap_([1-7])$/.exec(flag);
     if (madness) max = Math.max(max, Number(madness[1]));
+    // v10.0.5: flag de desfecho (cap3_nome-apagado etc.) prova o capítulo
+    // seguinte mesmo se o final não estiver na lista do perfil (lacuna
+    // de perfis legados) — o piso é o máximo de todos os sinais.
+    const outcome = /^cap([1-7])_(.+)$/.exec(flag);
+    if (outcome) {
+      const chapter = Number(outcome[1]) as ChapterNumber;
+      if (CHAPTER_ENDING_IDS[chapter].includes(outcome[2] ?? "")) {
+        max = Math.max(max, Math.min(7, chapter + 1));
+      }
+    }
   }
   return max;
 }
@@ -8992,6 +9002,10 @@ export interface ChapterFloorSignals {
   saves?: ChapterProgressState[];
   visitedNodes?: string[];
   readNodes?: string[];
+  // v10.0.5: conquistas de conclusão e álbum também provam capítulo —
+  // perfil legado com lacuna na lista de finais não perde o piso.
+  achievements?: string[];
+  places?: string[];
 }
 
 /**
@@ -9014,15 +9028,64 @@ export function chapterFloorFromSignals(
     const ending = endingChapterForProgress(NODES[nodeId]?.ending?.id);
     if (ending && ending < 7) floor = Math.max(floor, ending + 1);
   }
+  for (const achievementId of signals.achievements ?? []) {
+    if (achievementId === "primeiro-final" || achievementId === "todos-finais") {
+      floor = Math.max(floor, 2);
+    }
+    const match = /^(?:final|todos-finais)-cap([2-7])$/.exec(achievementId);
+    if (match) floor = Math.max(floor, Math.min(7, Number(match[1]) + 1));
+  }
+  const romanToChapter: Record<string, number> = {
+    I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7,
+  };
+  for (const entry of signals.places ?? []) {
+    const placeId = entry.split("|")[0] ?? "";
+    const place = PLACES.find((candidate) => candidate.id === placeId);
+    const roman = /Capítulos? (VII|VI|IV|V|III|II|I)\b/.exec(
+      place?.chapter ?? "",
+    )?.[1];
+    if (roman) floor = Math.max(floor, romanToChapter[roman] ?? 1);
+  }
   return clampChapter(floor);
+}
+
+/**
+ * Capítulo do retorno intencional confirmado (replay/NG+/save antigo),
+ * ou null. v10.0.5: a flag "ng_plus" NÃO é mais marca de retorno — ela é
+ * memória da história e nunca expirava, então autorizava para sempre o
+ * Continuar/autosave a voltar capítulo (causa da recorrência: finalizar
+ * o Capítulo III e retornar ao II). NG+ confirmado grava
+ * retorno_explicito_cap1 como qualquer replay.
+ */
+export function explicitReturnChapter(
+  flags: string[] | undefined,
+): ChapterNumber | null {
+  for (const flag of flags ?? []) {
+    const match = new RegExp(`^${EXPLICIT_RETURN_FLAG_PREFIX}([1-7])$`).exec(flag);
+    if (match) return Number(match[1]) as ChapterNumber;
+  }
+  return null;
 }
 
 /** Retorno intencional confirmado pelo jogador (replay/NG+/save antigo). */
 export function hasExplicitChapterReturn(
   flags: string[] | undefined,
 ): boolean {
-  return (flags ?? []).some(
-    (flag) =>
-      flag === "ng_plus" || flag.startsWith(EXPLICIT_RETURN_FLAG_PREFIX),
-  );
+  return explicitReturnChapter(flags) !== null;
+}
+
+/**
+ * Retorno explícito ainda ativo neste estado: a marca existe, aponta
+ * para o capítulo em que a partida está e esse capítulo está abaixo do
+ * piso desbloqueado. Marca vencida (replay já alcançou o piso, ou ficou
+ * para trás num capítulo anterior) não autoriza voltar atrás.
+ */
+export function isExplicitChapterReturnActive(
+  state: ChapterProgressState,
+  floor: number,
+): boolean {
+  const marked = explicitReturnChapter(state.flags);
+  if (marked === null) return false;
+  const current = currentChapterFromState(state);
+  return marked === current && current < floor;
 }
