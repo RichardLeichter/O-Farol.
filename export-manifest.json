@@ -2060,11 +2060,11 @@
       "type": "tsx"
     },
     {
-      "bytes": 574556,
+      "bytes": 581857,
       "parts": 3,
       "path": "client/src/App.tsx",
       "scope": "client",
-      "sha256": "3ea7d9b1fac88fd9fe9dd4c17b9f1a95f78be2207c13f6817b2d33ead36b3b09",
+      "sha256": "52f22dfd09a459bb3c628794158c6e47b011e5ee89ccb81ddc930133f5cec44b",
       "type": "tsx"
     },
     {
@@ -2076,19 +2076,19 @@
       "type": "ts"
     },
     {
-      "bytes": 562118,
+      "bytes": 564881,
       "parts": 3,
       "path": "client/src/story.ts",
       "scope": "client",
-      "sha256": "ca46cd17db0ad856462704fd57bc5eb396a97ce7c97bebca57c7403ec67289e8",
+      "sha256": "5d7f4c41e37c09fb29c43e5d01075f55ebc1e33a9e1dcffa42524c86ed9208c7",
       "type": "ts"
     },
     {
-      "bytes": 9440,
+      "bytes": 9702,
       "parts": 1,
       "path": "client/src/theme.css",
       "scope": "client",
-      "sha256": "73de5e100d1cf6a839a8160895821a103f5016d71b9089f5dd4071e71ac86bb2",
+      "sha256": "7b949879123edbe06e895eb8d481060cd387d1b35f9886778f2e3b0e2ee455d6",
       "type": "css"
     },
     {
@@ -2108,11 +2108,11 @@
       "type": "json"
     },
     {
-      "bytes": 106426,
+      "bytes": 107247,
       "parts": 1,
       "path": "server/src/actions.ts",
       "scope": "server-reference",
-      "sha256": "f4f06fea643a10f0b469de911d613a6d810d81b1d4f88a1d2dba073b83194a3a",
+      "sha256": "01b0207b9bb46b7b1360054d3368a570f217dcb482b9fca994bb98341a8cd36c",
       "type": "ts"
     },
     {
@@ -2154,7 +2154,7 @@
   "totals": {
     "assets": 219,
     "textFiles": 18,
-    "totalBytes": 29066063,
+    "totalBytes": 29077210,
     "webpImages": 158
   }
 }

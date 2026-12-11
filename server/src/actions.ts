@@ -10,7 +10,8 @@ type ChapterNumber,
 } from "./exportContent";
 import {
 chapterFloorFromSignals,
-hasExplicitChapterReturn,
+currentChapterFromState,
+explicitReturnChapter,
 NODES,
 unlockedFloorFromState,
 } from "../../client/src/story";
@@ -700,6 +701,8 @@ function derivedChapterFloor(
     saves: [...saves.map(saveRowToChapterState), ...extraStates],
     visitedNodes: progress.visitedNodes,
     readNodes: progress.readNodes,
+    achievements: progress.achievements,
+    places: progress.places,
   });
 }
 
@@ -1160,6 +1163,15 @@ export const Actions = {
         const seqStale =
           args.clientSeq > 0 &&
           (existingAutosave.clientSeq ?? 0) > args.clientSeq;
+        // v10.0.5: regressão de capítulo só com retorno explícito
+        // CONFIRMADO e FRESCO — marca apontando para o capítulo atual
+        // do estado E sequência gerada depois da última gravação.
+        // Marca vencida, "ng_plus" (memória, não retorno) ou gravação
+        // defasada de outra aba/sessão nunca sobrescrevem o progresso.
+        const explicitActive =
+          explicitReturnChapter(args.state.flags) ===
+            currentChapterFromState(args.state) &&
+          args.clientSeq > (existingAutosave.clientSeq ?? 0);
         const chapterStale =
           unlockedFloorFromState({
             nodeId: args.state.nodeId,
@@ -1168,8 +1180,8 @@ export const Actions = {
             returnNodeId: args.state.returnNodeId,
           }) <
             unlockedFloorFromState(saveRowToChapterState(existingAutosave)) &&
-          !args.allowChapterRegression &&
-          !hasExplicitChapterReturn(args.state.flags);
+          !(args.allowChapterRegression && explicitActive) &&
+          !explicitActive;
         if (seqStale || chapterStale) {
           return {
             ok: true,
@@ -1348,6 +1360,8 @@ export const Actions = {
           saves: profileSaves.map(saveRowToChapterState),
           visitedNodes: [...current.visitedNodes, ...args.visitedNodes],
           readNodes: [...current.readNodes, ...args.readNodes],
+          achievements,
+          places: [...current.places, ...args.places],
         }),
       };
       await storeProgress(ctx, args.profileId, next);
@@ -1571,6 +1585,8 @@ export const Actions = {
           })),
           visitedNodes: bundle.progress.visitedNodes,
           readNodes: bundle.progress.readNodes,
+          achievements: bundle.progress.achievements,
+          places: bundle.progress.places,
         }),
       });
       for (const save of bundle.saves) {
