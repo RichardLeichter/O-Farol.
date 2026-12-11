@@ -11,6 +11,12 @@
 // chamando `api.getState({})`, `api.saveGame(...)` etc. exatamente como antes.
 
 import { z } from "zod";
+import {
+  chapterFloorFromSignals,
+  hasExplicitChapterReturn,
+  NODES,
+  unlockedFloorFromState,
+} from "./story";
 
 // ---------------------------------------------------------------------------
 // Tipos (espelham os schemas zod de server/src/actions.ts)
@@ -123,9 +129,21 @@ const saveRowSchema = saveStateSchema.extend({
   slot: z.number().int().min(0).max(6),
   label: z.string().nullable(),
   updatedAt: z.string(),
+  // v10.0.3: sequência do cliente que produziu o estado (anti-autosave
+  // defasado). Bundles antigos não têm o campo — ver bundleSaveRowSchema.
+  clientSeq: z.number().int().min(0),
 });
 
 type SaveRow = z.infer<typeof saveRowSchema>;
+
+// Saves dentro de um bundle portátil: clientSeq é opcional SEM default,
+// para o checksum de bundles antigos (sem o campo) continuar conferindo.
+const bundleSaveRowSchema = saveStateSchema.extend({
+  slot: z.number().int().min(0).max(6),
+  label: z.string().nullable(),
+  updatedAt: z.string(),
+  clientSeq: z.number().int().min(0).optional(),
+});
 
 // v9.8 — snapshot de ponto de decisão. REMOVIDO na v10.0 por decisão do
 // criador ("escolha feita não tem volta"): nenhuma interface exibe ou
@@ -208,8 +226,12 @@ const profileBundleSchema = z.object({
     platinumUnlockedAt: z.string().max(40).nullable(),
     seen: seenStateSchema.nullable(),
     snapshots: z.array(decisionSnapshotSchema).max(MAX_SNAPSHOTS),
+    // v10.0.3: piso monotônico de capítulo. Opcional SEM default para o
+    // checksum de bundles antigos continuar conferindo; ausente = derivar
+    // de finais/saves/histórico/flags na importação.
+    maxUnlockedChapter: z.number().int().min(1).max(7).optional(),
   }),
-  saves: z.array(saveRowSchema).max(7),
+  saves: z.array(bundleSaveRowSchema).max(7),
   settings: settingsSchema,
   checksum: z.string().regex(/^sha256:[0-9a-f]{64}$/),
 });
@@ -314,6 +336,9 @@ interface Progress {
   // snapshots: legado v9.8 ignorado desde a v10.0 (ver nota acima).
   seen: SeenState | null;
   snapshots: DecisionSnapshot[];
+  // v10.0.3: maior capítulo já desbloqueado neste perfil (1–7), piso
+  // monotônico que nunca regride (só resetProgress zera).
+  maxUnlockedChapter: number;
 }
 
 interface ProfileRow {
@@ -335,6 +360,7 @@ interface ProfileRow {
   platinumUnlockedAt: string | null;
   seen: SeenState | null;
   snapshots: DecisionSnapshot[];
+  maxUnlockedChapter: number;
   saves: SaveRow[];
 }
 
@@ -372,8 +398,19 @@ export interface Actions {
       slot: number;
       state: SaveState;
       label?: string | null;
+      // v10.0.3: sequência monotônica do cliente; uma gravação antiga do
+      // autosave que chegue depois de uma nova é ignorada (staleIgnored).
+      clientSeq?: number;
+      // Só replay/NG+/save manual antigo CONFIRMADO pelo jogador pode
+      // gravar o autosave num capítulo anterior ao já gravado.
+      allowChapterRegression?: boolean;
     };
-    response: { ok: true; slot: number };
+    response: {
+      ok: true;
+      slot: number;
+      staleIgnored: boolean;
+      maxUnlockedChapter: number;
+    };
   };
   deleteSave: {
     request: { profileId: number; slot: number };
@@ -542,6 +579,13 @@ function loadSaves(profileId: number): SaveRow[] {
   if (!Array.isArray(stored)) return [];
   return stored
     .filter((s) => !!s && typeof s.slot === "number")
+    // v10.0.3: saves gravados por versões anteriores não têm clientSeq —
+    // valem 0 (qualquer gravação nova da 10.0.3 tem sequência maior).
+    .map((s) => ({
+      ...s,
+      clientSeq:
+        typeof s.clientSeq === "number" && s.clientSeq >= 0 ? s.clientSeq : 0,
+    }))
     .sort((a, b) => a.slot - b.slot);
 }
 
@@ -563,6 +607,7 @@ function emptyProgress(): Progress {
     platinumUnlockedAt: null,
     seen: null,
     snapshots: [],
+    maxUnlockedChapter: 1,
   };
 }
 
@@ -618,11 +663,74 @@ function loadProgress(profileId: number): Progress {
     platinumUnlockedAt: parsePlatinumDate(stored.platinumUnlockedAt),
     seen: parseSeenState(stored.seen),
     snapshots: parseSnapshots(stored.snapshots),
+    // v10.0.3: progresso de versões anteriores não tem piso gravado —
+    // vale 1 aqui e o piso real é derivado dos sinais na leitura
+    // (ensureChapterFloor), sem perder capítulo.
+    maxUnlockedChapter: Math.min(
+      7,
+      Math.max(1, Math.round(stored.maxUnlockedChapter ?? 1) || 1),
+    ),
   };
 }
 
 function storeProgress(profileId: number, next: Progress): void {
   writeJson(progressKey(profileId), next);
+}
+
+// ---------------------------------------------------------------------------
+// v10.0.3 — piso monotônico de capítulo. O maior capítulo já desbloqueado
+// por um perfil nunca regride: ele é derivado de todos os sinais
+// persistidos (finais, saves, histórico, flags, cenas visitadas/lidas) e
+// gravado em progress.maxUnlockedChapter. Saves de versões anteriores
+// (9.1, 10.0.2 etc.) ganham o piso derivado na primeira leitura, sem
+// perder capítulo; replay/NG+/save manual antigo só voltam com a marca
+// de retorno explícito confirmada pelo jogador no cliente.
+// ---------------------------------------------------------------------------
+
+function saveToChapterState(save: {
+  nodeId: string;
+  history?: string[];
+  flags?: string[];
+  returnNodeId?: string | null;
+}) {
+  return {
+    nodeId: save.nodeId,
+    history: save.history,
+    flags: save.flags,
+    returnNodeId: save.returnNodeId,
+  };
+}
+
+function derivedChapterFloor(
+  progress: Progress,
+  saves: SaveRow[],
+  extraEndings: string[] = [],
+  extraStates: ReturnType<typeof saveToChapterState>[] = [],
+): number {
+  return chapterFloorFromSignals({
+    stored: progress.maxUnlockedChapter,
+    endings: [...progress.endings, ...extraEndings],
+    saves: [...saves.map(saveToChapterState), ...extraStates],
+    visitedNodes: progress.visitedNodes,
+    readNodes: progress.readNodes,
+  });
+}
+
+/**
+ * Grava o piso derivado se ele for maior que o armazenado (migração de
+ * perfis antigos na primeira leitura) e devolve o piso vigente. Nunca
+ * rebaixa: o valor gravado só sobe.
+ */
+function ensureChapterFloor(
+  profileId: number,
+  progress: Progress,
+  saves: SaveRow[],
+): number {
+  const floor = derivedChapterFloor(progress, saves);
+  if (floor > progress.maxUnlockedChapter) {
+    storeProgress(profileId, { ...progress, maxUnlockedChapter: floor });
+  }
+  return floor;
 }
 
 function requirePlayer(profileId: number): StoredProfile {
@@ -671,6 +779,11 @@ async function getState(): Promise<GameState> {
   const device = loadDevice();
   const profiles = loadProfiles().map((player) => {
     const progress = loadProgress(player.id);
+    const saves = loadSaves(player.id);
+    // v10.0.3: deriva (e persiste, só para cima) o piso de capítulo de
+    // todos os sinais — perfil de versão antiga abre no capítulo mais
+    // alto já alcançado, nunca num anterior.
+    const maxUnlockedChapter = ensureChapterFloor(player.id, progress, saves);
     return {
       id: player.id,
       displayName: player.displayName,
@@ -690,7 +803,8 @@ async function getState(): Promise<GameState> {
       platinumUnlockedAt: progress.platinumUnlockedAt,
       seen: progress.seen,
       snapshots: progress.snapshots,
-      saves: loadSaves(player.id),
+      maxUnlockedChapter,
+      saves,
     } satisfies ProfileRow;
   });
   const activeExists = profiles.some((p) => p.id === device.activeProfileId);
@@ -812,17 +926,76 @@ async function saveGame(
     args.label === undefined || args.label === null
       ? null
       : z.string().trim().max(40).parse(args.label);
+  // v10.0.3: sequência monotônica do cliente; uma gravação antiga do
+  // autosave que chegue depois de uma nova é ignorada (staleIgnored)
+  // em vez de fazer o Continuar voltar no tempo/capítulo.
+  const clientSeq = z.number().int().min(0).default(0).parse(args.clientSeq);
+  // Só replay/NG+/save manual antigo CONFIRMADO pelo jogador pode
+  // gravar o autosave num capítulo anterior ao já gravado.
+  const allowChapterRegression = z
+    .boolean()
+    .default(false)
+    .parse(args.allowChapterRegression);
   requirePlayer(profileId);
+  const progress = loadProgress(profileId);
+  const existingSaves = loadSaves(profileId);
+  const existingAutosave = existingSaves.find((row) => row.slot === 0);
+  // Final e piso são registrados NA MESMA ação que grava o save:
+  // sair/recarregar no nó de final nunca deixa só metade persistida.
+  const endingId = NODES[state.nodeId]?.ending?.id;
+  const endings = endingId
+    ? [...new Set([...progress.endings, endingId])]
+    : progress.endings;
+  const endingsMeta = { ...progress.endingsMeta };
+  if (endingId && !endingsMeta[endingId]) {
+    endingsMeta[endingId] = new Date().toISOString();
+  }
+  const maxUnlockedChapter = derivedChapterFloor(
+    progress,
+    existingSaves,
+    endingId ? [endingId] : [],
+    [saveToChapterState(state)],
+  );
+  if (
+    endings.length !== progress.endings.length ||
+    maxUnlockedChapter > progress.maxUnlockedChapter
+  ) {
+    storeProgress(profileId, {
+      ...progress,
+      endings,
+      endingsMeta,
+      maxUnlockedChapter,
+    });
+  }
+  // Guarda do autosave (slot 0): sequência antiga ou capítulo menor
+  // que o já gravado, sem retorno explícito confirmado, é ignorado.
+  // Slots manuais são saves explícitos do jogador e nunca bloqueiam.
+  if (slot === 0 && existingAutosave) {
+    const seqStale =
+      clientSeq > 0 && (existingAutosave.clientSeq ?? 0) > clientSeq;
+    const chapterStale =
+      unlockedFloorFromState(saveToChapterState(state)) <
+        unlockedFloorFromState(saveToChapterState(existingAutosave)) &&
+      !allowChapterRegression &&
+      !hasExplicitChapterReturn(state.flags);
+    if (seqStale || chapterStale) {
+      return { ok: true, slot, staleIgnored: true, maxUnlockedChapter };
+    }
+  }
   const row: SaveRow = {
     ...state,
     slot,
     label: slot === 0 ? null : label,
+    clientSeq:
+      slot === 0
+        ? Math.max(clientSeq, existingAutosave?.clientSeq ?? 0)
+        : clientSeq,
     updatedAt: new Date().toISOString(),
   };
-  const saves = loadSaves(profileId).filter((s) => s.slot !== slot);
+  const saves = existingSaves.filter((s) => s.slot !== slot);
   storeSaves(profileId, [...saves, row].sort((a, b) => a.slot - b.slot));
   touchPlayer(profileId);
-  return { ok: true, slot };
+  return { ok: true, slot, staleIgnored: false, maxUnlockedChapter };
 }
 
 async function deleteSave(
@@ -928,6 +1101,15 @@ async function recordProgress(
     // compatibilidade, mas ignorado; o que já estava gravado fica como
     // está (nunca exibido, nunca retomado, nada novo entra).
     snapshots: capSnapshots(current.snapshots),
+    // v10.0.3: piso monotônico — derivado de finais/saves/visitadas e
+    // nunca menor que o já gravado.
+    maxUnlockedChapter: chapterFloorFromSignals({
+      stored: current.maxUnlockedChapter,
+      endings: [...current.endings, ...endings],
+      saves: loadSaves(profileId).map(saveToChapterState),
+      visitedNodes: [...current.visitedNodes, ...visitedNodes],
+      readNodes: [...current.readNodes, ...readNodes],
+    }),
   };
   storeProgress(profileId, next);
   return next;
@@ -1088,6 +1270,15 @@ async function importProfile(
     seen: bundle.progress.seen,
     // v10.0: snapshots de bundles antigos são ignorados.
     snapshots: [],
+    // v10.0.3: bundle antigo sem piso deriva de finais/saves/
+    // histórico/flags/visitadas — importar nunca perde capítulo.
+    maxUnlockedChapter: chapterFloorFromSignals({
+      stored: bundle.progress.maxUnlockedChapter ?? 1,
+      endings: bundle.progress.endings,
+      saves: bundle.saves.map(saveToChapterState),
+      visitedNodes: bundle.progress.visitedNodes,
+      readNodes: bundle.progress.readNodes,
+    }),
   });
   storeSaves(
     profileId,
@@ -1097,6 +1288,7 @@ async function importProfile(
         return {
           ...save,
           label: save.slot === 0 ? null : save.label,
+          clientSeq: save.clientSeq ?? 0,
           updatedAt: Number.isNaN(updatedAt.getTime())
             ? nowIso
             : updatedAt.toISOString(),

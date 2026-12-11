@@ -8813,3 +8813,200 @@ export function rotatingText(pool: string[], seed: number): string | null {
   const index = ((seed % pool.length) + pool.length) % pool.length;
   return pool[index] ?? null;
 }
+
+// ---------------------------------------------------------------------------
+// v10.0.3 — progresso de capítulos monotônico (correção do relato de
+// playtest: terminar um capítulo e "voltar" ao anterior). Estas funções
+// puras são a regra única usada pelo cliente e pelo servidor/adaptador:
+// o capítulo desbloqueado de um perfil é um piso que nunca regride, e ele
+// é derivado de TODOS os sinais persistidos (finais, saves, histórico,
+// flags e cenas visitadas/lidas), para saves de versões antigas abrirem
+// no capítulo mais alto já alcançado. Finais secretos e o final de
+// loucura das 120h não desbloqueiam capítulo; o colapso de clareza
+// ("loucura", desfecho do Capítulo I) acontecendo num capítulo posterior
+// também não conclui capítulo nenhum nem oferece voltar ao Capítulo II.
+// ---------------------------------------------------------------------------
+export type ChapterNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+export const CHAPTER_ENDING_IDS: Record<ChapterNumber, string[]> = {
+  1: CAP1_ENDING_IDS,
+  2: CAP2_ENDING_IDS,
+  3: CAP3_ENDING_IDS,
+  4: CAP4_ENDING_IDS,
+  5: CAP5_ENDING_IDS,
+  6: CAP6_ENDING_IDS,
+  7: CAP7_ENDING_IDS,
+};
+
+/** Marca de retorno intencional (replay/NG+/save manual antigo confirmado). */
+export const EXPLICIT_RETURN_FLAG_PREFIX = "retorno_explicito_cap";
+
+export interface ChapterProgressState {
+  nodeId: string;
+  history?: string[];
+  flags?: string[];
+  returnNodeId?: string | null;
+}
+
+function clampChapter(value: number): ChapterNumber {
+  return Math.min(7, Math.max(1, Math.round(value) || 1)) as ChapterNumber;
+}
+
+/** Capítulo ao qual um final de capítulo pertence (null = especial/secreto). */
+export function endingChapterForProgress(
+  endingId: string | undefined,
+): ChapterNumber | null {
+  if (!endingId) return null;
+  for (const chapter of [1, 2, 3, 4, 5, 6, 7] as ChapterNumber[]) {
+    if (CHAPTER_ENDING_IDS[chapter].includes(endingId)) return chapter;
+  }
+  return null;
+}
+
+/**
+ * Capítulo de uma cena isolada, pelo final dela ou pelo prefixo cN_.
+ * Interlúdios sem prefixo (ritual, sonho, evento, alucinação, colapso)
+ * devolvem 1 aqui — quem tem o estado usa currentChapterFromState, que
+ * resolve o capítulo real pelo retorno/histórico/flags.
+ */
+export function chapterOfNodeIdForProgress(nodeId: string): ChapterNumber {
+  const ending = endingChapterForProgress(NODES[nodeId]?.ending?.id);
+  if (ending) return ending;
+  const match = /^c([2-7])_/.exec(nodeId);
+  if (match) return Number(match[1]) as ChapterNumber;
+  return 1;
+}
+
+function maxStartedChapter(flags: string[] | undefined): number {
+  let max = 0;
+  for (const flag of flags ?? []) {
+    const started = /^cap([2-7])_started$/.exec(flag);
+    if (started) max = Math.max(max, Number(started[1]));
+    const madness = /^(?:loucura|colapso)_cap_([1-7])$/.exec(flag);
+    if (madness) max = Math.max(max, Number(madness[1]));
+  }
+  return max;
+}
+
+function historyChapterProof(history: string[] | undefined): number {
+  let max = 0;
+  for (const nodeId of history ?? []) {
+    max = Math.max(max, chapterOfNodeIdForProgress(nodeId));
+    const ending = endingChapterForProgress(NODES[nodeId]?.ending?.id);
+    if (ending && ending < 7) max = Math.max(max, ending + 1);
+  }
+  return max;
+}
+
+/**
+ * Capítulo em que esta partida está agora. Interlúdios herdam o capítulo
+ * da cena de retorno; finais especiais herdam o capítulo de origem; o
+ * colapso de clareza num capítulo posterior continua sendo daquele
+ * capítulo (nunca "volta" para o Capítulo I/II).
+ */
+export function currentChapterFromState(
+  state: ChapterProgressState,
+): ChapterNumber {
+  const node = NODES[state.nodeId];
+  const endingId = node?.ending?.id;
+  const started = maxStartedChapter(state.flags);
+  const historyProof = Math.min(7, historyChapterProof(state.history));
+  if (SECRET_ENDING_IDS.includes(endingId ?? "")) {
+    return clampChapter(Math.max(6, started, chapterOfNodeIdForProgress(state.nodeId)));
+  }
+  if (endingId === MADNESS_ENDING_ID) {
+    return clampChapter(Math.max(1, started, Math.min(historyProof, 7)));
+  }
+  if (endingId === "loucura") {
+    // Desfecho do Capítulo I — mas o colapso pode acontecer em qualquer
+    // capítulo; a origem manda, para o painel nunca oferecer o Cap. II
+    // a quem já estava no III/IV/...
+    return clampChapter(Math.max(1, started, Math.min(historyProof, 7)));
+  }
+  const nodeChapter = chapterOfNodeIdForProgress(state.nodeId);
+  const returnChapter = state.returnNodeId
+    ? chapterOfNodeIdForProgress(state.returnNodeId)
+    : 0;
+  const isInterlude =
+    !/^c[2-7]_/.test(state.nodeId) && !endingId && state.nodeId !== START_NODE;
+  if (isInterlude && (returnChapter > 1 || started > 1)) {
+    return clampChapter(Math.max(returnChapter, started, 1));
+  }
+  return clampChapter(Math.max(nodeChapter, started, 1));
+}
+
+/**
+ * Piso de capítulo desbloqueado que ESTE estado comprova: estar no
+ * capítulo N comprova N; estar num final de capítulo N comprova N+1.
+ * Histórico/flags contam como prova (save antigo), mas um replay novo
+ * tem histórico próprio, então o piso dele é o capítulo do replay — é a
+ * marca de retorno explícito que autoriza gravar por cima do autosave.
+ */
+export function unlockedFloorFromState(
+  state: ChapterProgressState,
+): ChapterNumber {
+  const current = currentChapterFromState(state);
+  const endingId = NODES[state.nodeId]?.ending?.id;
+  const ending = endingChapterForProgress(endingId);
+  let floor: number = current;
+  if (ending && ending < 7 && !(endingId === "loucura" && current > 1)) {
+    floor = Math.max(floor, ending + 1);
+  }
+  floor = Math.max(floor, maxStartedChapter(state.flags));
+  floor = Math.max(floor, Math.min(7, historyChapterProof(state.history)));
+  return clampChapter(floor);
+}
+
+/** Piso comprovado só pelos finais registrados no perfil. */
+export function chapterFloorFromEndings(endings: string[]): ChapterNumber {
+  let floor = 1;
+  for (const endingId of endings) {
+    const chapter = endingChapterForProgress(endingId);
+    if (chapter) floor = Math.max(floor, Math.min(7, chapter + 1));
+    // Final secreto prova ter chegado ao Capítulo VI, sem desbloquear o VII.
+    if (SECRET_ENDING_IDS.includes(endingId)) floor = Math.max(floor, 6);
+    // Loucura das 120h: registra, mas não conclui nem desbloqueia capítulo.
+  }
+  return clampChapter(floor);
+}
+
+export interface ChapterFloorSignals {
+  stored?: number | null;
+  endings?: string[];
+  saves?: ChapterProgressState[];
+  visitedNodes?: string[];
+  readNodes?: string[];
+}
+
+/**
+ * Piso monotônico do perfil: o maior capítulo comprovado por qualquer
+ * sinal persistido. Nunca devolve menos que o piso já gravado.
+ */
+export function chapterFloorFromSignals(
+  signals: ChapterFloorSignals,
+): ChapterNumber {
+  let floor = Math.max(1, signals.stored ?? 1);
+  floor = Math.max(floor, chapterFloorFromEndings(signals.endings ?? []));
+  for (const save of signals.saves ?? []) {
+    floor = Math.max(floor, unlockedFloorFromState(save));
+  }
+  for (const nodeId of [
+    ...(signals.visitedNodes ?? []),
+    ...(signals.readNodes ?? []),
+  ]) {
+    floor = Math.max(floor, chapterOfNodeIdForProgress(nodeId));
+    const ending = endingChapterForProgress(NODES[nodeId]?.ending?.id);
+    if (ending && ending < 7) floor = Math.max(floor, ending + 1);
+  }
+  return clampChapter(floor);
+}
+
+/** Retorno intencional confirmado pelo jogador (replay/NG+/save antigo). */
+export function hasExplicitChapterReturn(
+  flags: string[] | undefined,
+): boolean {
+  return (flags ?? []).some(
+    (flag) =>
+      flag === "ng_plus" || flag.startsWith(EXPLICIT_RETURN_FLAG_PREFIX),
+  );
+}

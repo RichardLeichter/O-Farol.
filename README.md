@@ -3,11 +3,11 @@
 Visual novel de terror cósmico lovecraftiano, criada por **r_leichter**.
 
 Esta é a versão pública do jogo, sincronizada com **fidelidade 100%** à
-versão 10.0.2 do Muse: mesmo cliente (`client/src/App.tsx`, `story.ts`,
+versão 10.0.3 do Muse: mesmo cliente (`client/src/App.tsx`, `story.ts`,
 `theme.css`), mesmas **158 imagens WebP** e o favicon do farol (PNG/ICO),
 conferidos por sha256 contra o manifesto de exportação, mesmos sons sintetizados por WebAudio, mesmas
 fontes (Cinzel e Crimson Pro) e o rodapé “Criado por r_leichter ·
-VERSÃO 10.0.2 — VERSÃO OFICIAL”.
+VERSÃO 10.0.3 — VERSÃO OFICIAL”.
 
 A única diferença estrutural em relação ao Muse é a camada de dados: lá,
 perfis e saves viviam num servidor; aqui, as mesmas **13 ações** de
@@ -52,12 +52,16 @@ Sem mudar interface, textos, arte ou sons:
 - `client/src/shims/` — equivalentes locais dos símbolos do SDK do Muse
 - `client/public/sw.js` — service worker offline/atualização segura
 - `assets-b64/` — as 158 imagens originais e os 3 arquivos do favicon em base64 + manifesto de hashes
-- `server/src/` — código original do servidor 10.0.2, mantido como referência
+- `server/src/` — código original do servidor 10.0.3, mantido como referência
 - `docs/` — arquitetura e semântica completa das ações
-- `export-manifest.json` — manifesto fiel da exportação 10.0.2 (hashes de tudo)
+- `export-manifest.json` — manifesto fiel da exportação 10.0.3 (hashes de tudo)
 - `tests/adapter-smoke.mjs` — testes de fumaça do adaptador localStorage
 
 Saves e perfis ficam no navegador de cada jogador (sem conta e sem
-servidor). Saves da versão pública anterior (9.1) abrem na 10.0 com os
-defaults novos aplicados sem apagar progresso. A verificação de jogadores
+servidor). Saves das versões públicas anteriores (9.1 e 10.0.x) abrem na 10.0.3 sem
+perder capítulo: desde a 10.0.3 cada perfil guarda o maior capítulo já
+desbloqueado (piso monotônico derivado de finais, saves e histórico),
+gravações defasadas do autosave são ignoradas e o progresso de capítulos
+nunca volta atrás — voltar a um capítulo anterior é replay explícito,
+NG+ ou save manual, sem apagar desbloqueios. A verificação de jogadores
 pelo WhatsApp é uma etapa futura, com backend de verdade.

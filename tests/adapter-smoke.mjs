@@ -471,6 +471,263 @@ check("v10.0: bundle com saves repetidos é recusado", dupError.includes("saves 
 await api.deleteProfile({ profileId: srcProfile.profileId });
 await api.deleteProfile({ profileId: imported.profileId });
 
+// --- v10.0.3: piso monotônico de capítulo + autosave anti-defasagem ---
+const pisoProfile = await api.createProfile({ displayName: "Piso", difficulty: "mare" });
+const pidPiso = pisoProfile.profileId;
+const pisoState = (nodeId, extra = {}) => ({
+  ...state,
+  nodeId,
+  flags: ["cap3_started"],
+  history: ["c1_inicio", "c2_inicio", "c3_decisao", nodeId],
+  items: ["lanterna", "amuleto", "sal_grosso"],
+  locationLabel: "O Arquivo dos Nomes",
+  ...extra,
+});
+const pisoProg = await api.recordProgress({
+  profileId: pidPiso,
+  codex: [],
+  endings: ["fuga", "cidade-selada"],
+  achievements: [],
+  places: [],
+});
+check(
+  "v10.0.3: finais I+II derivam piso 3 no recordProgress",
+  pisoProg.maxUnlockedChapter === 3,
+);
+const pisoSave = await api.saveGame({
+  profileId: pidPiso,
+  slot: 0,
+  state: pisoState("c3_decisao"),
+  clientSeq: 1000,
+});
+check(
+  "v10.0.3: autosave na decisão do III grava com piso 3",
+  pisoSave.staleIgnored === false && pisoSave.maxUnlockedChapter === 3,
+);
+// Final pelo amuleto de sal: o saveGame no nó de final registra o final
+// e sobe o piso atomicamente, sem recordProgress separado.
+const pisoFinal = await api.saveGame({
+  profileId: pidPiso,
+  slot: 0,
+  state: pisoState("c3_final_apagado2"),
+  clientSeq: 1001,
+});
+check(
+  "v10.0.3: final do III (amuleto) sobe o piso para 4 no saveGame",
+  pisoFinal.staleIgnored === false && pisoFinal.maxUnlockedChapter === 4,
+);
+const pisoAfter = await api.getState({});
+const pisoP = pisoAfter.profiles.find((x) => x.id === pidPiso);
+check(
+  "v10.0.3: final registrado atomicamente (endings + data + piso)",
+  pisoP.endings.includes("nome-apagado") &&
+    typeof pisoP.endingsMeta["nome-apagado"] === "string" &&
+    pisoP.maxUnlockedChapter === 4 &&
+    pisoP.saves[0].nodeId === "c3_final_apagado2" &&
+    pisoP.saves[0].clientSeq === 1001,
+);
+// Gravação defasada (sequência antiga) é ignorada.
+const staleSeq = await api.saveGame({
+  profileId: pidPiso,
+  slot: 0,
+  state: pisoState("c2_inicio", { flags: ["cap2_started"] }),
+  clientSeq: 500,
+});
+check("v10.0.3: autosave com sequência antiga é ignorado", staleSeq.staleIgnored === true);
+// Capítulo menor sem retorno explícito é ignorado mesmo com sequência nova.
+const staleChapter = await api.saveGame({
+  profileId: pidPiso,
+  slot: 0,
+  state: pisoState("c2_inicio", { flags: ["cap2_started"] }),
+  clientSeq: 2000,
+});
+check(
+  "v10.0.3: autosave de capítulo anterior sem confirmação é ignorado",
+  staleChapter.staleIgnored === true,
+);
+const pisoStill = await api.getState({});
+const pisoStillP = pisoStill.profiles.find((x) => x.id === pidPiso);
+check(
+  "v10.0.3: autosave continua no final do III após gravações defasadas",
+  pisoStillP.saves[0].nodeId === "c3_final_apagado2" && pisoStillP.maxUnlockedChapter === 4,
+);
+// Retorno explícito confirmado grava, mas o piso não rebaixa.
+const explicitReturn = await api.saveGame({
+  profileId: pidPiso,
+  slot: 0,
+  state: pisoState("c2_inicio", {
+    flags: ["cap2_started", "retorno_explicito_cap2"],
+    history: ["c2_inicio"],
+  }),
+  clientSeq: 2001,
+});
+check(
+  "v10.0.3: retorno explícito grava o autosave",
+  explicitReturn.staleIgnored === false && explicitReturn.maxUnlockedChapter === 4,
+);
+// Slot manual nunca é bloqueado.
+const manualOld = await api.saveGame({
+  profileId: pidPiso,
+  slot: 1,
+  state: pisoState("c2_inicio", { flags: ["cap2_started"] }),
+  clientSeq: 1,
+  label: "replay antigo",
+});
+check("v10.0.3: slot manual nunca é bloqueado", manualOld.staleIgnored === false);
+// allowChapterRegression também autoriza.
+const allowed = await api.saveGame({
+  profileId: pidPiso,
+  slot: 0,
+  state: pisoState("c3_decisao"),
+  clientSeq: 3000,
+  allowChapterRegression: true,
+});
+check("v10.0.3: allowChapterRegression grava o autosave", allowed.staleIgnored === false);
+// recordProgress nunca rebaixa o piso.
+const pisoNeverDown = await api.recordProgress({
+  profileId: pidPiso,
+  codex: [],
+  endings: [],
+  achievements: [],
+  places: [],
+  visitedNodes: ["c1_inicio"],
+});
+check("v10.0.3: recordProgress nunca rebaixa o piso", pisoNeverDown.maxUnlockedChapter === 4);
+
+// Dados 10.0.2 (sem piso/clientSeq): autosave no IV abre com piso 4.
+const legacy1002 = await api.createProfile({ displayName: "Legado1002" });
+store.set(
+  `a-mare-que-sussurra:profile:${legacy1002.profileId}:progress`,
+  JSON.stringify({
+    codex: [],
+    endings: ["fuga", "cidade-selada", "nome-apagado"],
+    achievements: [],
+    places: [],
+    readNodes: [],
+    visitedNodes: ["c4_inicio"],
+    endingsMeta: {},
+    rituals: [],
+    platinumCeremonySeen: false,
+    platinumUnlockedAt: null,
+    seen: null,
+    snapshots: [],
+  }),
+);
+store.set(
+  `a-mare-que-sussurra:profile:${legacy1002.profileId}:saves`,
+  JSON.stringify([
+    {
+      ...state,
+      nodeId: "c4_inicio",
+      flags: ["cap4_started"],
+      history: ["c3_final_apagado2", "c4_inicio"],
+      slot: 0,
+      label: null,
+      updatedAt: new Date().toISOString(),
+    },
+  ]),
+);
+const legacy1002State = await api.getState({});
+const lp1002 = legacy1002State.profiles.find((x) => x.id === legacy1002.profileId);
+check(
+  "v10.0.3: dados 10.0.2 sem piso/clientSeq abrem no capítulo IV",
+  lp1002.maxUnlockedChapter === 4 &&
+    lp1002.saves[0].nodeId === "c4_inicio" &&
+    lp1002.saves[0].clientSeq === 0,
+);
+// O piso derivado é persistido (só para cima).
+const persisted1002 = JSON.parse(
+  store.get(`a-mare-que-sussurra:profile:${legacy1002.profileId}:progress`),
+);
+check("v10.0.3: piso derivado é persistido na leitura", persisted1002.maxUnlockedChapter === 4);
+
+// Save 9.1 simulado parado no III (só sinais de save/histórico): piso 3.
+const legacy91 = await api.createProfile({ displayName: "Legado91" });
+store.set(
+  `a-mare-que-sussurra:profile:${legacy91.profileId}:progress`,
+  JSON.stringify({ codex: [], endings: ["fuga"], achievements: [], places: [] }),
+);
+store.set(
+  `a-mare-que-sussurra:profile:${legacy91.profileId}:saves`,
+  JSON.stringify([
+    {
+      ...state,
+      nodeId: "c3_decisao",
+      flags: ["cap3_started"],
+      history: ["c2_inicio", "c3_decisao"],
+      slot: 0,
+      label: null,
+      updatedAt: new Date().toISOString(),
+    },
+  ]),
+);
+const legacy91State = await api.getState({});
+const lp91 = legacy91State.profiles.find((x) => x.id === legacy91.profileId);
+check(
+  "v10.0.3: save 9.1 parado no III deriva piso 3",
+  lp91.maxUnlockedChapter === 3 && lp91.saves[0].nodeId === "c3_decisao",
+);
+
+// Bundle antigo (9.1) sem piso/clientSeq: importa derivando o piso.
+const bundle91 = signBundle({
+  format: "a-mare-que-sussurra/perfil",
+  formatVersion: 1,
+  gameVersion: "9.1",
+  exportedAt: new Date().toISOString(),
+  profile: {
+    displayName: "Bundle91",
+    difficulty: "mare",
+    ngPlus: 0,
+    createdAt: new Date().toISOString(),
+  },
+  progress: {
+    codex: [],
+    endings: ["fuga", "cidade-selada", "arquivista-dos-nomes"],
+    achievements: [],
+    places: [],
+    readNodes: [],
+    visitedNodes: ["c3_final_arquivista2"],
+    endingsMeta: {},
+    rituals: [],
+    platinumCeremonySeen: false,
+    platinumUnlockedAt: null,
+    seen: null,
+    snapshots: [],
+  },
+  saves: [
+    {
+      ...state,
+      nodeId: "c3_final_arquivista2",
+      flags: ["cap3_started"],
+      history: ["c3_decisao", "c3_final_arquivista2"],
+      slot: 0,
+      label: null,
+      updatedAt: new Date().toISOString(),
+    },
+  ],
+  settings: { ...legacy91State.settings },
+});
+const imported91 = await api.importProfile({ bundle: bundle91, mode: "novo" });
+const after91 = await api.getState({});
+const dest91 = after91.profiles.find((x) => x.id === imported91.profileId);
+check(
+  "v10.0.3: bundle 9.1 sem piso/clientSeq importa com piso 4 derivado",
+  dest91.maxUnlockedChapter === 4 &&
+    dest91.saves[0].nodeId === "c3_final_arquivista2" &&
+    dest91.saves[0].clientSeq === 0,
+);
+
+// resetProgress é a única forma de o piso voltar ao Capítulo I.
+await api.resetProgress({ profileId: pidPiso });
+const pisoReset = await api.getState({});
+const pisoResetP = pisoReset.profiles.find((x) => x.id === pidPiso);
+check("v10.0.3: resetProgress volta o piso ao Capítulo I", pisoResetP.maxUnlockedChapter === 1);
+
+await api.deleteProfile({ profileId: pidPiso });
+await api.deleteProfile({ profileId: legacy1002.profileId });
+await api.deleteProfile({ profileId: legacy91.profileId });
+await api.deleteProfile({ profileId: imported91.profileId });
+
 let missingError = "";
 try {
   await api.selectProfile({ profileId: 99 });

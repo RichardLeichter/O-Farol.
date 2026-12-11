@@ -289,3 +289,40 @@ Orientação:
 - Nenhum telefone, conta ou verificação de WhatsApp é coletado nesta
   versão; a verificação real ficou para a etapa pública futura com
   backend, como combinado com o criador.
+
+## Adendo 10.0.3 — o progresso de capítulos nunca volta atrás
+
+Correção de um bug real de playtest (terminar um capítulo às vezes fazia
+o jogo voltar ao capítulo anterior). Semântica nova, idêntica no servidor
+do Muse e no adaptador localStorage:
+
+- **Piso monotônico por perfil** (`maxUnlockedChapter`, 1–7): maior
+  capítulo já desbloqueado; nunca diminui (só `resetProgress` o volta
+  a 1). É derivado de todos os sinais — finais descobertos (final do
+  capítulo N prova N+1; finais secretos provam o VI sem desbloquear o
+  VII; o final especial de loucura de 120h não desbloqueia), saves
+  (nó, histórico, flags `capX_started`/`loucura_cap_X`), cenas visitadas
+  e lidas — pelos helpers `chapterFloorFromSignals`,
+  `unlockedFloorFromState` e `currentChapterFromState` em `story.ts`.
+  `getState` deriva e persiste o piso só para cima; dados antigos sem
+  piso (9.1/10.0.2) derivam na leitura, sem perder capítulo.
+- **Sequência anti-defasagem** (`clientSeq` por save): gravação do slot
+  0 com sequência menor que a gravada, ou provando capítulo menor que o
+  do autosave atual sem retorno explícito, é ignorada
+  (`staleIgnored: true`; final e piso ainda são unidos, sem
+  `touchPlayer`). Slots manuais nunca são bloqueados. O `clientSeq`
+  gravado é `max(novo, existente)`. Retorno explícito = flag
+  `retorno_explicito_capN` ou `ng_plus` no estado, ou
+  `allowChapterRegression: true` no `saveGame`.
+- **Final atômico no `saveGame`**: se `state.nodeId` é um nó de final,
+  o final é registrado na mesma ação (união em `endings` +
+  `endingsMeta` na primeira descoberta) e o piso sobe junto — não há
+  janela em que o autosave avance sem o final registrado.
+- `recordProgress` recalcula o piso sem rebaixar e o devolve;
+  `importProfile` aceita `progress.maxUnlockedChapter` e
+  `saves[].clientSeq` opcionais (bundles 9.1 conferem no checksum);
+  ausentes, o piso é derivado e `clientSeq` vira 0.
+- No cliente, um plano único de Continuar (`buildContinuePlan`)
+  recupera um autosave defasado para o capítulo do piso em vez de
+  regredir; voltar a capítulo anterior virou replay/NG+/save manual
+  explícito e confirmado, sem apagar desbloqueios.
