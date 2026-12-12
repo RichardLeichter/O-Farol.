@@ -320,7 +320,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "10.1";
+const GAME_VERSION = "10.1.1";
 
 const SCENES: Record<SceneKey, { src: string; srcSmall: string; alt: string }> = {
   hero: {
@@ -3082,7 +3082,7 @@ function MapOverlay({
           >
             {plateEl}
           </div>
-          <div className="max-h-48s shrink-0 overflow-y-auto border-t border-[#463714] bg-[#0a1428] p-3 pb-safe sm:p-5 min-[720px]:landscape:max-h-none min-[720px]:landscape:w-[360px] min-[720px]:landscape:border-l min-[720px]:landscape:border-t-0">
+          <div className="max-h-48s shrink-0 overflow-y-auto overscroll-contain border-t border-[#463714] bg-[#0a1428] p-3 pb-safe sm:p-5 min-[720px]:landscape:max-h-none min-[720px]:landscape:w-[360px] min-[720px]:landscape:border-l min-[720px]:landscape:border-t-0">
             {headerEl}
             {panelEl}
           </div>
@@ -3101,7 +3101,7 @@ function MapOverlay({
       onClick={handleClose}
     >
       <div
-        className="gold-frame fade-up max-h-94s w-full max-w-4xl overflow-y-auto bg-[#0a1428] p-3 sm:p-5"
+        className="gold-frame fade-up max-h-94s w-full max-w-4xl overflow-y-auto overscroll-contain bg-[#0a1428] p-3 sm:p-5"
         onClick={(e) => e.stopPropagation()}
       >
         {headerEl}
@@ -8557,7 +8557,7 @@ export function App() {
             Diálogos e narração desta partida, na ordem em que aconteceram.
             Fechar o histórico volta exatamente para a cena atual.
           </p>
-          <div className="max-h-55s space-y-4 overflow-y-auto pr-1">
+          <div className="max-h-55s space-y-4 overflow-y-auto overscroll-contain pr-1">
             {game.history.slice(-300).map((nodeId, index) => {
               const node = NODES[nodeId];
               if (!node) return null;
@@ -9609,7 +9609,7 @@ function Modal({
       onClick={onClose}
     >
       <div
-        className="gold-frame fade-up max-h-88s w-full max-w-lg overflow-y-auto bg-[#0a1428] p-5 sm:p-6"
+        className="gold-frame fade-up max-h-88s w-full max-w-lg overflow-y-auto overscroll-contain bg-[#0a1428] p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
@@ -13954,7 +13954,7 @@ function PlatinumCeremony({
   }, [onContinue]);
   return (
     <div
-      className="fixed inset-0 z-[80] overflow-y-auto bg-black/92"
+      className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/92"
       role="dialog"
       aria-modal="true"
       aria-label="Platina desbloqueada: A Vigília Completa"
@@ -14008,6 +14008,16 @@ interface NewsEntry {
 }
 
 const NEWS_ENTRIES: NewsEntry[] = [
+  {
+    version: "10.1.1",
+    tag: "VERSÃO OFICIAL",
+    title: "Correções do playtest: escolhas inteiras, tela cheia firme",
+    bullets: [
+      "Correção visual, a partir de relato de playtest: quando havia muitas opções de diálogo para selecionar, a primeira opção ficava com o pedaço de cima da caixa cortado — no modo normal e no Modo Imersivo. Agora a lista de escolhas rola dentro da área da cena com a primeira opção inteira e alcançável, até a última; cenas com poucas opções continuam compostas como antes, encostadas no diálogo.",
+      "Correção no Modo Imersivo: rolar o texto ou a lista de escolhas não sai mais da tela cheia. A rolagem fica contida dentro do jogo (sem puxar a página nem disparar o gesto do navegador) e, se o navegador encerrar a tela cheia nativa por conta própria, o jogo se mantém expandido ocupando a tela toda — sair continua sendo pelo botão SAIR no topo, ao lado da Pausa.",
+      "Perfis, saves e desbloqueios preservados.",
+    ],
+  },
   {
     version: "10.1",
     tag: "VERSÃO OFICIAL",
@@ -14558,7 +14568,8 @@ function GameScreen({
   // --- v9.1: Modo Imersivo -------------------------------------------------
   // Layout próprio de leitura em tela cheia: funciona mesmo onde a
   // Fullscreen API não existe (WebView/iOS). Quando a API existe, ela é
-  // pedida junto; sair do fullscreen do navegador sai do modo também.
+  // pedida junto; se o navegador encerrar o fullscreen nativo, o layout
+  // imersivo se mantém expandido (v10.1.1) — sair é só pelo SAIR.
   // A preferência vive nas configurações do aparelho (settings), então a
   // próxima cena abre do jeito que o jogador deixou.
   const [immersive, setImmersive] = useState(settings.immersiveScenes);
@@ -14635,29 +14646,40 @@ function GameScreen({
     }
   }, [onToggleImmersive]);
 
-  // Sair do fullscreen do navegador (Esc do navegador, gesto do sistema)
-  // sai do modo imersivo junto — mas só o fullscreen do PRÓPRIO imersivo
-  // (documentElement) manda nele: o mapa em tela cheia pede fullscreen
-  // no contêiner dele, e sair de lá não derruba o imersivo.
-  const immersiveFullscreenRef = useRef(false);
+  // v10.1.1: sair do fullscreen NATIVO do navegador (gesto do sistema,
+  // rolagem que o navegador interpreta como saída, Esc) NÃO derruba o
+  // modo imersivo. No site, rolar a lista de escolhas ou o texto fazia o
+  // navegador encerrar o fullscreen e o jogo caía de volta ao modo
+  // normal no meio da leitura. Agora o layout imersivo se mantém como
+  // visualização expandida ocupando a tela toda; sair é só pelo botão
+  // SAIR (ou Esc já fora do fullscreen nativo). Por isso não há handler
+  // de fullscreenchange mandando no estado imersivo.
+  //
+  // Enquanto imersivo, o documento fica travado: sem rolagem da página
+  // por trás, sem encadeamento de overscroll e sem pull-to-refresh —
+  // a rolagem acontece só dentro das listas e painéis do jogo, que têm
+  // overscroll-behavior: contain.
   useEffect(() => {
-    const onFullscreenChange = () => {
-      if (document.fullscreenElement === document.documentElement) {
-        immersiveFullscreenRef.current = true;
-        return;
-      }
-      if (!document.fullscreenElement && immersiveFullscreenRef.current) {
-        immersiveFullscreenRef.current = false;
-        if (immersiveRef.current) {
-          setImmersive(false);
-          onToggleImmersive(false);
-        }
-      }
+    if (!immersive) return;
+    const root = document.documentElement;
+    const body = document.body;
+    const prev = {
+      rootOverflow: root.style.overflow,
+      rootOverscroll: root.style.overscrollBehavior,
+      bodyOverflow: body.style.overflow,
+      bodyOverscroll: body.style.overscrollBehavior,
     };
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () =>
-      document.removeEventListener("fullscreenchange", onFullscreenChange);
-  }, [onToggleImmersive]);
+    root.style.overflow = "hidden";
+    root.style.overscrollBehavior = "none";
+    body.style.overflow = "hidden";
+    body.style.overscrollBehavior = "none";
+    return () => {
+      root.style.overflow = prev.rootOverflow;
+      root.style.overscrollBehavior = prev.rootOverscroll;
+      body.style.overflow = prev.bodyOverflow;
+      body.style.overscrollBehavior = prev.bodyOverscroll;
+    };
+  }, [immersive]);
 
   // Esc sai do modo imersivo quando o fullscreen do navegador não está
   // ativo (nesse caso o próprio navegador cuida da tecla). Modais abertos
@@ -15107,7 +15129,7 @@ function GameScreen({
       <div className="pointer-events-none relative mx-auto max-w-xl px-3 pt-safe">
         <div
           id="hud-estado-detalhe"
-          className="gold-frame fade-up pointer-events-auto mt-14 max-h-calc-100s overflow-y-auto bg-[#0a1428]/98 p-4 sm:p-5"
+          className="gold-frame fade-up pointer-events-auto mt-14 max-h-calc-100s overflow-y-auto overscroll-contain bg-[#0a1428]/98 p-4 sm:p-5"
         >
           <div className="flex items-center gap-3">
             <h2 className="font-display min-w-0 flex-1 text-sm font-black tracking-[0.22em] text-[#c8aa6e]">
@@ -15349,7 +15371,7 @@ function GameScreen({
   // Painel de final e caixa de diálogo são os mesmos nos dois layouts
   // (normal e imersivo); só a moldura e as medidas ao redor mudam.
   const endingPanel = node.ending ? (
-    <div className={`gold-frame fade-up mx-auto overflow-y-auto bg-[#0a1428]/97 p-5 text-center ${immersive ? "max-h-74s max-w-2xl" : "max-h-64s max-w-xl"}`}>
+    <div className={`gold-frame fade-up mx-auto max-h-full w-full overflow-y-auto overscroll-contain bg-[#0a1428]/97 p-5 text-center ${immersive ? "max-w-2xl" : "max-w-xl"}`}>
       <Trophy className="mx-auto h-7 w-7 text-[#c8aa6e]" aria-hidden />
       <p className="font-display mt-2 text-[10px] font-black tracking-[0.3em] text-[#0ac8b9]">
         {endingWing(node.ending.id) === "secreto"
@@ -15646,8 +15668,8 @@ function GameScreen({
           className={`font-story block min-h-[84px] text-[#f0e6d2] sm:min-h-[72px] ${fontClass} ${sepia ? "sepia-ink" : ""} ${
             choices.length > 0 && !typing
               ? immersive
-                  ? "max-h-34s overflow-y-auto pr-1"
-                  : "max-h-24s overflow-y-auto pr-1"
+                  ? "max-h-34s touch-pan-y overflow-y-auto overscroll-contain pr-1"
+                  : "max-h-24s touch-pan-y overflow-y-auto overscroll-contain pr-1"
               : ""
           }`}
         >
@@ -15699,7 +15721,7 @@ function GameScreen({
   if (immersive) {
     return (
       <main
-        className={`relative flex screen-h flex-col overflow-hidden bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}
+        className={`relative flex screen-h touch-pan-y flex-col overflow-hidden overscroll-none bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}
         onPointerMove={wakeHud}
         onPointerDown={wakeHud}
         onTouchStart={wakeHud}
@@ -15748,15 +15770,27 @@ function GameScreen({
         </div>
         {statusPanel}
 
-        {/* Escolhas e painel de final sobre a arte */}
+        {/* Escolhas e painel de final sobre a arte.
+            v10.1.1: o contêiner rolável tem topo E base definidos e o
+            conteúdo é ancorado embaixo por um invólucro min-h-full —
+            lista curta continua encostada no diálogo, lista longa rola
+            com a primeira opção inteira e alcançável. Antes ele era
+            ancorado só embaixo com max-h-full: ao encher, o topo passava
+            da área visível (bottom-2 = 8px no imersivo) e a rolagem
+            nunca recuperava esse pedaço da primeira caixa. */}
         <div className="relative z-20 min-h-0 flex-1">
           {!typing && (choices.length > 0 || showFalseChoice) && (
-            <div className="absolute inset-x-0 bottom-2 max-h-full overflow-y-auto px-3">
-              {choicesGrid}
+            <div
+              data-choices-scroll
+              className="absolute inset-x-0 bottom-2 top-2 touch-pan-y overflow-y-auto overscroll-contain px-3"
+            >
+              <div className="flex min-h-full flex-col justify-end pt-2">
+                {choicesGrid}
+              </div>
             </div>
           )}
           {!typing && node.ending && (
-            <div className="absolute inset-x-0 bottom-2 px-3">
+            <div className="absolute inset-x-0 bottom-2 top-2 flex touch-pan-y flex-col justify-end px-3">
               {endingPanel}
             </div>
           )}
@@ -15771,7 +15805,7 @@ function GameScreen({
 
   return (
     <main
-      className={`flex screen-h flex-col bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}
+      className={`flex screen-h touch-pan-y flex-col overflow-hidden overscroll-none bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}
       onClick={handleSceneTap}
     >
       {/* HUD compacto: uma linha fina de estado (tocável) + controles.
@@ -15799,16 +15833,25 @@ function GameScreen({
       <div className={`relative min-h-0 flex-1 overflow-hidden ${settings.effects ? "vignette" : ""}`}>
         {sceneArt}
 
-        {/* Choices */}
+        {/* Choices — v10.1.1: topo e base definidos + invólucro
+            min-h-full ancorando embaixo (ver o layout imersivo). Antes,
+            ancorado só embaixo com max-h-full, o topo da lista passava
+            12px (20px no desktop) da área da cena e a primeira opção
+            ficava cortada sem rolagem que a alcançasse. */}
         {!typing && (choices.length > 0 || showFalseChoice) && (
-          <div className="absolute inset-x-0 bottom-3 z-20 max-h-full overflow-y-auto px-3 sm:bottom-5">
-            {choicesGrid}
+          <div
+            data-choices-scroll
+            className="absolute inset-x-0 bottom-3 top-2 z-20 touch-pan-y overflow-y-auto overscroll-contain px-3 sm:bottom-5 sm:top-3"
+          >
+            <div className="flex min-h-full flex-col justify-end pt-2">
+              {choicesGrid}
+            </div>
           </div>
         )}
 
         {/* Ending panel */}
         {!typing && node.ending && (
-          <div className="absolute inset-x-0 bottom-3 z-20 px-3 sm:bottom-5">
+          <div className="absolute inset-x-0 bottom-3 top-2 z-20 flex touch-pan-y flex-col justify-end px-3 sm:bottom-5 sm:top-3">
             {endingPanel}
           </div>
         )}
