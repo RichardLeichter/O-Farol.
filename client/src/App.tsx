@@ -320,7 +320,29 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "10.1.3";
+const CREATOR_GITHUB_URL = "https://github.com/RichardLeichter";
+const GAME_VERSION = "10.1.4";
+
+/** v10.1.4: o nome do criador é link para o GitHub dele em toda
+ *  ocorrência visível do crédito — abre em nova aba, sem sair do jogo
+ *  nem perder estado. O stopPropagation protege superfícies clicáveis
+ *  ao redor (abertura toque-para-pular, modais). Visual idêntico ao
+ *  crédito de sempre, com sublinhado fino dourado como affordance e
+ *  respiro de toque via pseudo-elemento (rodapé não infla nem corta). */
+function CreatorLink({ className = "" }: { className?: string }) {
+  return (
+    <a
+      href={CREATOR_GITHUB_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Perfil de r_leichter no GitHub (abre em nova aba)"
+      onClick={(e) => e.stopPropagation()}
+      className={`relative -mx-1.5 inline-block px-1.5 after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-[''] text-[#c8aa6e] underline decoration-[#c8aa6e]/50 decoration-1 underline-offset-4 transition hover:text-[#f0e6d2] hover:decoration-[#c8aa6e] active:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0ac8b9] ${className}`}
+    >
+      {CREATOR}
+    </a>
+  );
+}
 
 /** v10.1.3 polimento: contagem com plural de verdade ("1 pista",
  *  "2 pistas") — nada de "1 pistas" nem "pista(s)" nos menus. */
@@ -8549,7 +8571,7 @@ export function App() {
           </div>
           <p className="mt-5 border-t border-[#463714] pt-3 text-center text-xs tracking-[0.2em] text-[#a09b8c]">
             A MARÉ QUE SUSSURRA • CRIADO POR{" "}
-            <span className="font-bold text-[#c8aa6e]">{CREATOR}</span>
+            <CreatorLink className="font-bold" />
           </p>
         </Modal>
       )}
@@ -9034,9 +9056,7 @@ function GameFooter() {
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-1 px-4 py-5 text-center">
         <p className="text-sm text-[#a09b8c]">
           Criado por{" "}
-          <span className="font-display font-black tracking-wider text-[#c8aa6e]">
-            {CREATOR}
-          </span>
+          <CreatorLink className="font-display font-black tracking-wider" />
         </p>
         <p className="text-[11px] tracking-[0.2em] text-[#a09b8c]">
           VERSÃO {GAME_VERSION} — VERSÃO OFICIAL
@@ -9300,7 +9320,14 @@ function OpeningSequence({
     timersRef.current.push(
       window.setTimeout(() => finish(520), OPENING_LAMP_MS),
     );
-    const onKey = () => finish(200);
+    const onKey = (event: KeyboardEvent) => {
+      // Tab navega até o link do crédito / botão PULAR sem pular; tecla
+      // sobre o link do GitHub ativa o link, não pula a abertura.
+      if (event.key === "Tab") return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest?.("a")) return;
+      finish(200);
+    };
     window.addEventListener("keydown", onKey);
     return () => {
       for (const timer of timersRef.current) window.clearTimeout(timer);
@@ -9322,22 +9349,23 @@ function OpeningSequence({
   if (reduceMotion || !enabled) return null;
 
   return (
-    <button
-      type="button"
+    <div
       onClick={() => finish(200)}
-      aria-label="Abertura do jogo: o farol acende sobre Porto Cinzento. Toque para pular."
       data-opening-duration-ms={OPENING_LAMP_MS}
       data-opening-audio={audioState}
       className={`fixed inset-0 z-[90] block cursor-pointer overflow-hidden bg-[#02060f] text-center transition-opacity duration-500 ${
         leaving ? "opacity-0" : "opacity-100"
       }`}
     >
+      <span className="sr-only">
+        Abertura do jogo: o farol acende sobre Porto Cinzento. Toque em
+        qualquer lugar para pular, ou toque em r_leichter para abrir o
+        perfil do criador no GitHub em nova aba.
+      </span>
       {/* Farol acendendo: placa inteira, feixe alinhado à lâmpada. */}
-      <span
-        aria-hidden
-        className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-3 py-6"
-      >
+      <span className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-3 py-6">
         <span
+          aria-hidden
           className="opening-plate relative block aspect-[1280/853] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
           style={{ width: "min(97vw, 940px, 112vh)" }}
         >
@@ -9361,29 +9389,41 @@ function OpeningSequence({
           />
           <span aria-hidden className="opening-dark" />
         </span>
-        <span className="opening-title block">
-          <span className="font-display block text-[clamp(1.55rem,6.8vw,2.7rem)] font-black leading-tight tracking-[0.16em] text-[#f0e6d2]">
-            A MARÉ QUE SUSSURRA
+        <span className="block">
+          <span className="opening-title block">
+            <span
+              aria-hidden
+              className="font-display block text-[clamp(1.55rem,6.8vw,2.7rem)] font-black leading-tight tracking-[0.16em] text-[#f0e6d2]"
+            >
+              A MARÉ QUE SUSSURRA
+            </span>
+            <span
+              aria-hidden
+              className="opening-rule mx-auto mt-3 block h-px w-44 bg-gradient-to-r from-transparent via-[#c8aa6e] to-transparent"
+            />
           </span>
-          <span
-            aria-hidden
-            className="opening-rule mx-auto mt-3 block h-px w-44 bg-gradient-to-r from-transparent via-[#c8aa6e] to-transparent"
-          />
-          <span className="mt-3 block text-[11px] font-bold tracking-[0.32em] text-[#a09b8c]">
-            CRIADO POR <span className="text-[#c8aa6e]">{CREATOR}</span>
+          {/* Crédito fora da animação do título: surge com a placa e o
+              link fica visível/tocável durante quase toda a abertura. */}
+          <span className="opening-credit mt-3 block text-[11px] font-bold tracking-[0.32em] text-[#a09b8c]">
+            CRIADO POR <CreatorLink />
           </span>
         </span>
       </span>
 
       {/* Pular: discreto, sempre no mesmo canto, desde o primeiro
           instante — tocar em qualquer lugar também pula. */}
-      <span
-        aria-hidden
-        className="opening-skip font-display absolute right-3 top-[max(0.85rem,env(safe-area-inset-top))] block border border-[#c8aa6e]/50 bg-[#02060f]/55 px-3.5 py-2 text-[11px] font-black tracking-[0.28em] text-[#e8dcc0] backdrop-blur-[2px]"
+      <button
+        type="button"
+        aria-label="Pular a abertura"
+        onClick={(e) => {
+          e.stopPropagation();
+          finish(200);
+        }}
+        className="opening-skip font-display absolute right-3 top-[max(0.85rem,env(safe-area-inset-top))] block cursor-pointer border border-[#c8aa6e]/50 bg-[#02060f]/55 px-3.5 py-2 text-[11px] font-black tracking-[0.28em] text-[#e8dcc0] backdrop-blur-[2px]"
       >
         PULAR ›
-      </span>
-    </button>
+      </button>
+    </div>
   );
 }
 
@@ -9541,9 +9581,7 @@ function PresentationScreen({
 
         <p className="mt-8 text-center text-sm text-[#a09b8c]">
           Criado por{" "}
-          <span className="font-display font-black tracking-wider text-[#c8aa6e]">
-            {CREATOR}
-          </span>
+          <CreatorLink className="font-display font-black tracking-wider" />
         </p>
         <p className="mt-1 text-center text-[11px] tracking-[0.2em] text-[#a09b8c]">
           VERSÃO {GAME_VERSION} — VERSÃO OFICIAL
@@ -9628,7 +9666,7 @@ function WelcomeSplash({
             </button>
           </div>
           <p className="mt-4 text-[11px] tracking-[0.2em] text-[#a09b8c]">
-            CRIADO POR <span className="font-bold text-[#c8aa6e]">{CREATOR}</span>
+            CRIADO POR <CreatorLink className="font-bold" />
           </p>
         </div>
       </div>
@@ -10861,7 +10899,7 @@ function MenuScreen({
               }
               onClick={onNews}
             />
-            <MenuButton tile icon={Sparkles} label="Créditos" sub={`Criado por ${CREATOR}`} onClick={onCredits} />
+            <MenuButton tile icon={Sparkles} label="Créditos" sub="História, arte e o criador" onClick={onCredits} />
             <MenuButton tile icon={Eye} label="Apresentação" sub="A porta de entrada de Porto Cinzento" onClick={onPresentation} />
           </div>
 
@@ -14071,6 +14109,15 @@ interface NewsEntry {
 
 const NEWS_ENTRIES: NewsEntry[] = [
   {
+    version: "10.1.4",
+    tag: "VERSÃO OFICIAL",
+    title: "O nome do criador agora leva ao GitHub",
+    bullets: [
+      "Onde o crédito “r_leichter” aparece — rodapé, página de apresentação, abertura do farol, boas-vindas, Pausa e Créditos — tocar no nome abre o perfil do criador no GitHub em nova aba, sem sair do jogo nem perder o seu estado. Na abertura, tocar no nome abre o perfil e não pula a animação; tocar em qualquer outro lugar continua pulando.",
+      "Nenhuma regra, história, capítulo ou save mudou; perfis e desbloqueios preservados.",
+    ],
+  },
+  {
     version: "10.1.3",
     tag: "VERSÃO OFICIAL",
     title: "Polimento dos menus: nenhum texto fora da caixa",
@@ -14431,9 +14478,7 @@ function CreditsScreen() {
               <span className="block text-[10px] tracking-[0.35em] text-[#a09b8c]">
                 CRIADO POR
               </span>
-              <span className="font-display mt-1 block text-2xl font-black tracking-wider text-[#c8aa6e]">
-                {CREATOR}
-              </span>
+              <CreatorLink className="font-display mt-1 text-2xl font-black tracking-wider" />
             </p>
           </div>
           <dl className="grid gap-4 text-[16px] sm:grid-cols-2">
