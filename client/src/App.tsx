@@ -321,7 +321,7 @@ const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
 const CREATOR_GITHUB_URL = "https://github.com/RichardLeichter";
-const GAME_VERSION = "10.1.4";
+const GAME_VERSION = "10.1.5";
 
 /** v10.1.4: o nome do criador é link para o GitHub dele em toda
  *  ocorrência visível do crédito — abre em nova aba, sem sair do jogo
@@ -9404,8 +9404,15 @@ function OpeningSequence({
           </span>
           {/* Crédito fora da animação do título: surge com a placa e o
               link fica visível/tocável durante quase toda a abertura. */}
-          <span className="opening-credit mt-3 block text-[11px] font-bold tracking-[0.32em] text-[#a09b8c]">
-            CRIADO POR <CreatorLink />
+          {/* v10.1.5: crédito empilhado e centrado — "CRIADO POR" numa
+              linha, o nome clicável logo abaixo (antes colavam na
+              mesma linha). Só aqui; os outros créditos não mudam. O
+              pl compensa o tracking para o centro ser ótico. */}
+          <span className="opening-credit mt-3 flex flex-col items-center text-[11px] font-bold tracking-[0.32em] text-[#a09b8c]">
+            <span className="block pl-[0.32em]">CRIADO POR</span>
+            <span className="mt-1.5 block pl-[0.32em]">
+              <CreatorLink />
+            </span>
           </span>
         </span>
       </span>
@@ -14108,6 +14115,14 @@ interface NewsEntry {
 }
 
 const NEWS_ENTRIES: NewsEntry[] = [
+  {
+    version: "10.1.5",
+    tag: "VERSÃO OFICIAL",
+    title: "Crédito da abertura alinhado",
+    bullets: [
+      "Na abertura do farol, o crédito agora aparece empilhado e centralizado — “CRIADO POR” numa linha e “r_leichter” logo abaixo, ainda clicável para o GitHub do criador sem pular a animação. Nada mais mudou.",
+    ],
+  },
   {
     version: "10.1.4",
     tag: "VERSÃO OFICIAL",

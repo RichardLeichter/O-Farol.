@@ -12,7 +12,7 @@
 //
 // Ao publicar uma versão nova do jogo, aumente VERSION abaixo.
 
-const VERSION = "10.1.4";
+const VERSION = "10.1.5";
 const SHELL_CACHE = `mare-shell-${VERSION}`;
 const ASSET_CACHE = `mare-assets-${VERSION}`;
 const IMAGE_CACHE = `mare-images-${VERSION}`;
