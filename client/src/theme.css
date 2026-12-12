@@ -50,6 +50,14 @@
   --space-accent: var(--accent);
 }
 
+/* v10.1.1 — o jogo nunca encadeia a rolagem para a página: sem
+   pull-to-refresh nem gesto de overscroll derrubando a tela cheia no
+   site. A rolagem vive nos contêineres internos (overscroll-contain). */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
 .font-display {
   font-family: "Cinzel", "Times New Roman", serif;
 }
