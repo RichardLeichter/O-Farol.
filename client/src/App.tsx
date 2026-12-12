@@ -320,7 +320,13 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "10.1.1";
+const GAME_VERSION = "10.1.3";
+
+/** v10.1.3 polimento: contagem com plural de verdade ("1 pista",
+ *  "2 pistas") — nada de "1 pistas" nem "pista(s)" nos menus. */
+function countLabel(n: number, singular: string, plural: string): string {
+  return `${n} ${n === 1 ? singular : plural}`;
+}
 
 const SCENES: Record<SceneKey, { src: string; srcSmall: string; alt: string }> = {
   hero: {
@@ -807,6 +813,11 @@ type ContinuePlan = {
   source: GameState | null;
   recovered: boolean;
   label: string;
+  // v10.1.2: selo NG+ da PARTIDA que o Continuar retoma ("NG+ 1",
+  // "NG+ 2"…; "NG+" se o perfil não tem contagem) ou null fora de NG+.
+  // Vale a flag ng_plus do estado retomado, não só o contador do
+  // perfil: replay/save antigo de quem já fez NG+ não ganha selo.
+  ngPlusLabel: string | null;
 };
 
 function stateFromRow(row: SaveRow): GameState {
@@ -874,6 +885,12 @@ function buildContinuePlan(
     }
     return best;
   };
+  const ngPlusLabelFor = (state: GameState | null): string | null =>
+    state?.flags.includes("ng_plus")
+      ? profile.ngPlus > 0
+        ? `NG+ ${profile.ngPlus}`
+        : "NG+"
+      : null;
   if (sourceState) {
     const current = currentChapterFromState(sourceState);
     const endingId = NODES[sourceState.nodeId]?.ending?.id;
@@ -886,12 +903,15 @@ function buildContinuePlan(
     // capítulo: o alvo é sempre o piso desbloqueado, nunca menor.
     if (endChapter && endChapter < 7 && !collapseOutsideChapter) {
       const target = Math.max(endChapter + 1, floor) as ChapterNumber;
+      const resumeSource =
+        target === endChapter + 1 ? sourceState : bestSource();
       return {
         kind: target === endChapter + 1 ? "ending" : "recover",
         chapter: target,
         row: autosave,
-        source: target === endChapter + 1 ? sourceState : bestSource(),
+        source: resumeSource,
         recovered: target !== endChapter + 1,
+        ngPlusLabel: ngPlusLabelFor(resumeSource),
         label:
           target === endChapter + 1
             ? `Capítulo ${CHAPTER_ROMAN[target]} • a partir do seu final do Capítulo ${CHAPTER_ROMAN[endChapter]}`
@@ -927,6 +947,7 @@ function buildContinuePlan(
         row: live ? null : autosave,
         source: live,
         recovered: false,
+        ngPlusLabel: ngPlusLabelFor(sourceState),
         label: `Capítulo ${CHAPTER_ROMAN[current]} • ${sourceState.locationLabel} • Dia ${sourceState.day}, ${formatClock(sourceState.clockMinutes)}`,
       };
     }
@@ -937,27 +958,32 @@ function buildContinuePlan(
         row: live ? null : autosave,
         source: live,
         recovered: false,
+        ngPlusLabel: ngPlusLabelFor(sourceState),
         label: `Capítulo ${CHAPTER_ROMAN[current]} • ${sourceState.locationLabel} • Dia ${sourceState.day}, ${formatClock(sourceState.clockMinutes)}`,
       };
     }
     // Autosave abaixo do piso sem retorno explícito: defasado/legado.
     // O Continuar recupera para o capítulo do piso — nunca volta atrás.
+    const recoveredSource = bestSource();
     return {
       kind: "recover",
       chapter: floor,
       row: autosave,
-      source: bestSource(),
+      source: recoveredSource,
       recovered: true,
+      ngPlusLabel: ngPlusLabelFor(recoveredSource),
       label: `Capítulo ${CHAPTER_ROMAN[floor]} • seu progresso registrado já estava aqui`,
     };
   }
   if (floor > 1) {
+    const startSource = bestSource();
     return {
       kind: "start",
       chapter: floor,
       row: null,
-      source: bestSource(),
+      source: startSource,
       recovered: true,
+      ngPlusLabel: ngPlusLabelFor(startSource),
       label: `Capítulo ${CHAPTER_ROMAN[floor]} • seu progresso registrado já estava aqui`,
     };
   }
@@ -3374,7 +3400,7 @@ function sceneAppendix(
     const bits: string[] = [];
     bits.push(
       decisions.length
-        ? `O que a vila anotou até aqui: ${decisions.length} decisão(ões) registrada(s)${lies ? `, incluindo ${lies} mentira(s) que ainda pesam` : ""}.`
+        ? `O que a vila anotou até aqui: ${countLabel(decisions.length, "decisão registrada", "decisões registradas")}${lies ? `, incluindo ${countLabel(lies, "mentira que ainda pesa", "mentiras que ainda pesam")}` : ""}.`
         : "A vila ainda não anotou nada sobre você — o que, aqui, também é uma anotação.",
     );
     if (rituals > 0)
@@ -3396,7 +3422,7 @@ function sceneAppendix(
     else
       bits.push("Você chegou ao fim com o corpo quase inteiro — e Porto Cinzento, que anota tudo, anotou também esse cuidado raro.");
     if (lies > 0)
-      bits.push(`As ${lies} mentira(s) que a vila guardou continuam guardadas: ninguém as esqueceu, só aprendeu a conviver com o peso delas.`);
+      bits.push(lies === 1 ? "A mentira que a vila guardou continua guardada: ninguém a esqueceu, só aprendeu a conviver com o peso dela." : `As ${lies} mentiras que a vila guardou continuam guardadas: ninguém as esqueceu, só aprendeu a conviver com o peso delas.`);
     if (promises > 0)
       bits.push(`As promessas feitas pelo caminho (${promises}) seguiram valendo depois do fim — promessa, aqui, não tem capítulo final.`);
     if (rituals >= 4)
@@ -4144,7 +4170,7 @@ function recapLines(row: SaveRow, plan?: ContinuePlan | null): string[] {
   }
   if (row.clues.length) {
     lines.push(
-      `No diário: ${row.clues.length} pista(s) — as mais recentes: ${row.clues
+      `No diário: ${countLabel(row.clues.length, "pista", "pistas")} — as mais recentes: ${row.clues
         .slice(-3)
         .map((c) => CLUES[c] ?? c)
         .join("; ")}.`,
@@ -4365,6 +4391,16 @@ function PlatinumSeal({
         sizes="48px"
         className="h-full w-full scale-[1.7] object-cover object-[50%_40%]"
       />
+    </span>
+  );
+}
+
+/** Selo NG+ do Continuar (v10.1.2): pílula dourada sobre azul-noite,
+ * legível sobre o teal do botão monumental e centrada ao quebrar. */
+function NgPlusSeal({ label }: { label: string }) {
+  return (
+    <span className="font-display inline-flex shrink-0 items-center border border-[#c8aa6e] bg-[#091428]/90 px-2 py-0.5 text-[11px] font-black leading-none tracking-[0.14em] text-[#f0e6d2] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.8),0_0_10px_rgba(200,170,110,0.35)]">
+      {label}
     </span>
   );
 }
@@ -7919,7 +7955,7 @@ export function App() {
               style={{ transform: "scale(1.16) translateY(2.5%)" }}
             />
           </span>
-          <span className="hidden leading-tight min-[420px]:block">
+          <span className="hidden leading-tight min-[560px]:block">
             <span className="font-display block text-[13px] font-bold tracking-[0.18em] text-[#f0e6d2]">
               CRÔNICAS DO ABISMO
             </span>
@@ -7948,7 +7984,7 @@ export function App() {
                 tab.id === "settings"
                   ? "Configurações"
                   : tab.id === "codex" && codexNewsCount > 0
-                    ? `Codex — ${codexNewsCount} registro(s) novo(s) não visto(s)`
+                    ? codexNewsCount === 1 ? "Codex — 1 registro novo não visto" : `Codex — ${codexNewsCount} registros novos não vistos`
                     : tab.label
               }
               onClick={() =>
@@ -7965,7 +8001,7 @@ export function App() {
               }`}
             >
               <tab.icon className="h-4 w-4" aria-hidden />
-              <span className="hidden min-[640px]:inline">{tab.label.toUpperCase()}</span>
+              <span className="hidden min-[1280px]:inline">{tab.label.toUpperCase()}</span>
               {tab.id === "codex" && codexNewsCount > 0 && (
                 <span
                   aria-hidden
@@ -7993,7 +8029,7 @@ export function App() {
               <Moon className="h-4 w-4" aria-hidden />
             )}
           </span>
-          <span className="hidden leading-tight sm:block">
+          <span className="hidden leading-tight min-[760px]:block">
             <span className="flex max-w-[150px] items-center gap-1.5 text-xs font-semibold text-[#f0e6d2]">
               <span className="truncate">
                 {activeProfile?.displayName ?? "Novo jogador"}
@@ -8436,8 +8472,7 @@ export function App() {
             {game.locationLabel} • Dia {game.day}, {formatClock(game.clockMinutes)} (
             {periodLabel(game.clockMinutes)}, {tideLabel(game.clockMinutes)},{" "}
             {moonLabel(game.day)}) • Cansaço{" "}
-            {game.fatigue} • Clareza {game.lucidity} • {game.clues.length} pistas
-            • acordado há {formatAwake(sleepState(game).awakeMinutes)} (
+            {game.fatigue} • Clareza {game.lucidity} • {countLabel(game.clues.length, "pista", "pistas")} • acordado há {formatAwake(sleepState(game).awakeMinutes)} (
             {sleepStage(sleepState(game).awakeMinutes).label}) • dívida de
             sono {game.sleepDebt}
           </p>
@@ -8461,7 +8496,7 @@ export function App() {
             CONSULTAR
           </h3>
           <div className="mt-2.5 grid gap-2.5">
-            <MenuButton icon={ScrollText} label="Diário, inventário e pistas" sub={`${game.clues.length} pistas • ${game.items.length} itens • rituais`} onClick={() => setOverlay("inventory")} />
+            <MenuButton icon={ScrollText} label="Diário, inventário e pistas" sub={`${countLabel(game.clues.length, "pista", "pistas")} • ${countLabel(game.items.length, "item", "itens")} • rituais`} onClick={() => setOverlay("inventory")} />
             <MenuButton icon={MapIcon} label="Mapa de Porto Cinzento" sub="Toque num lugar desenhado para ver o cartão e viajar" onClick={() => { setOverlay(null); setMapOpen(true); }} />
             <div className="grid grid-cols-2 gap-2.5">
               <MenuButton icon={History} label="Histórico" sub="Diálogos desta partida" onClick={() => setOverlay("backlog")} />
@@ -8596,12 +8631,18 @@ export function App() {
       {overlay === "recap" && pendingRecap && (
         <Modal title="Onde eu estava" onClose={() => setOverlay(null)}>
           <div className="space-y-3">
-            {(pendingRecap.row
-              ? recapLines(pendingRecap.row, pendingRecap)
-              : [
-                  `Seu progresso registrado já estava no Capítulo ${CHAPTER_ROMAN[pendingRecap.chapter]}. Continuar te leva direto para ele — o progresso de capítulos nunca volta atrás.`,
-                ]
-            ).map((line, index) => (
+            {[
+              ...(pendingRecap.ngPlusLabel
+                ? [
+                    `Você está no ${pendingRecap.ngPlusLabel}: a história recomeçou, mas a maré lembra — Codex, álbum, conquistas e galeria atravessaram com você.`,
+                  ]
+                : []),
+              ...(pendingRecap.row
+                ? recapLines(pendingRecap.row, pendingRecap)
+                : [
+                    `Seu progresso registrado já estava no Capítulo ${CHAPTER_ROMAN[pendingRecap.chapter]}. Continuar te leva direto para ele — o progresso de capítulos nunca volta atrás.`,
+                  ]),
+            ].map((line, index) => (
               <p
                 key={index}
                 className="font-story text-[17px] leading-relaxed text-[#d8cfb8]"
@@ -8948,7 +8989,14 @@ export function App() {
       {toast && (
         <div
           role="status"
-          className="fade-up fixed inset-x-0 top-16 z-[70] mx-auto w-fit max-w-[92vw] border border-[#c8aa6e] bg-[#091428]/97 px-4 py-2.5 text-center font-story text-[15px] text-[#f0e6d2] shadow-[0_0_24px_rgba(0,0,0,0.7)]"
+          // v10.1.3: toast nunca bloqueia toque (pointer-events-none) e,
+          // com modal/mapa abertos, desce para a base da tela em vez de
+          // cobrir o título do modal (ex.: "PAUSA") no topo.
+          className={`fade-up pointer-events-none fixed inset-x-0 z-[70] mx-auto w-fit max-w-[min(92vw,480px)] border border-[#c8aa6e] bg-[#091428]/97 px-4 py-2.5 text-center font-story text-[15px] leading-snug text-[#f0e6d2] shadow-[0_0_24px_rgba(0,0,0,0.7)] ${
+            overlay !== null || mapOpen
+              ? "bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
+              : "top-16"
+          }`}
         >
           {toast}
         </div>
@@ -9389,7 +9437,7 @@ function PresentationScreen({
         <div className="absolute inset-0 bg-gradient-to-r from-[#050d1a]/75 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0">
           <div className="mx-auto max-w-3xl px-4 pb-5">
-            <p className="font-display text-[11px] font-black tracking-[0.4em] text-[#0ac8b9]">
+            <p className="font-display text-[11px] font-black tracking-[0.32em] text-[#0ac8b9] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] sm:tracking-[0.4em]">
               TERROR CÓSMICO EM NANQUIM
             </p>
             <h1 className="font-display mt-2 text-[clamp(2.1rem,9vw,4rem)] font-black leading-[1.05] tracking-wide text-[#f0e6d2] drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
@@ -9416,6 +9464,9 @@ function PresentationScreen({
               <span className="font-display flex flex-wrap items-center justify-center gap-x-2.5 text-center text-[16px] font-black tracking-[0.06em] min-[420px]:text-[18px] sm:text-2xl sm:tracking-[0.2em]">
                 <Play className="h-6 w-6 fill-current" aria-hidden />
                 CONTINUAR — CAPÍTULO {CHAPTER_ROMAN[continuePlan.chapter]}
+                {continuePlan.ngPlusLabel && (
+                  <NgPlusSeal label={continuePlan.ngPlusLabel} />
+                )}
               </span>
               <span className="max-w-full truncate text-[13px] font-semibold text-[#d8f4f0]">
                 {loading
@@ -9565,6 +9616,7 @@ function WelcomeSplash({
               >
                 <Play className="h-4 w-4 fill-current" aria-hidden /> CONTINUAR
                 — CAPÍTULO {CHAPTER_ROMAN[plan.chapter]}
+                {plan.ngPlusLabel && <NgPlusSeal label={plan.ngPlusLabel} />}
               </button>
             )}
             <button
@@ -9613,14 +9665,14 @@ function Modal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="font-display min-w-0 break-words text-lg font-black tracking-[0.18em] text-[#f0e6d2]">
+          <h2 className="font-display min-w-0 break-words text-[15px] font-black leading-tight tracking-[0.12em] text-[#f0e6d2] sm:text-lg sm:tracking-[0.18em]">
             {title.toUpperCase()}
           </h2>
           <button
             type="button"
             aria-label="Fechar"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center border border-[#463714] text-[#c8aa6e] hover:border-[#c8aa6e]"
+            className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#463714] text-[#c8aa6e] hover:border-[#c8aa6e]"
           >
             <X className="h-5 w-5" aria-hidden />
           </button>
@@ -9675,7 +9727,7 @@ function MenuButton({
       <Icon className={`${tile ? "h-6 w-6" : "h-5 w-5"} shrink-0 text-[#c8aa6e]`} aria-hidden />
       <span className={tile ? "min-w-0 max-w-full" : "min-w-0 flex-1"}>
         <span
-          className={`font-display flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold leading-tight tracking-[0.08em] sm:text-sm sm:tracking-[0.12em] ${
+          className={`font-display flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] font-bold leading-tight tracking-[0.04em] sm:text-[13px] sm:tracking-[0.06em] ${
             tile ? "justify-center text-center" : ""
           }`}
         >
@@ -9750,7 +9802,7 @@ function ReportProblemModal({
               type="button"
               aria-pressed={category === option}
               onClick={() => setCategory(option)}
-              className={`px-3.5 py-2.5 text-sm font-semibold ${
+              className={`min-h-11 px-3.5 py-2.5 text-sm font-semibold ${
                 category === option
                   ? "border border-[#c8aa6e] bg-[#16263f] text-[#f0e6d2]"
                   : "border border-[#463714] text-[#a09b8c] hover:border-[#785a28]"
@@ -9926,7 +9978,7 @@ function SaveSlots({
               </p>
               <p className="break-words text-xs leading-relaxed text-[#a09b8c]">
                 {row
-                  ? `${chapterInfo ? `${chapterInfo.numeral} • ` : ""}${row.playerName} • Dia ${row.day}, ${formatClock(row.clockMinutes)} (${periodLabel(row.clockMinutes)}) • acordado há ${formatAwake(sleepState(row).awakeMinutes)} • Cansaço ${row.fatigue} • ${row.clues.length} pistas • salvo em ${formatSaveDate(row.updatedAt)}`
+                  ? `${chapterInfo ? `${chapterInfo.numeral} • ` : ""}${row.playerName} • Dia ${row.day}, ${formatClock(row.clockMinutes)} (${periodLabel(row.clockMinutes)}) • acordado há ${formatAwake(sleepState(row).awakeMinutes)} • Cansaço ${row.fatigue} • ${countLabel(row.clues.length, "pista", "pistas")} • salvo em ${formatSaveDate(row.updatedAt)}`
                   : "Nenhum progresso guardado aqui."}
               </p>
               {confirmingOverwrite && row && (
@@ -10648,6 +10700,9 @@ function MenuScreen({
                 <span className="font-display flex flex-wrap items-center justify-center gap-x-2.5 text-center text-[16px] font-black tracking-[0.06em] min-[420px]:text-[18px] sm:text-2xl sm:tracking-[0.2em]">
                   <Play className="h-6 w-6 fill-current" aria-hidden />
                   CONTINUAR — CAPÍTULO {CHAPTER_ROMAN[continuePlan.chapter]}
+                  {continuePlan.ngPlusLabel && (
+                    <NgPlusSeal label={continuePlan.ngPlusLabel} />
+                  )}
                 </span>
                 <span className="max-w-full truncate text-[13px] font-semibold text-[#d8f4f0]">
                   {loading ? "Consultando a maré…" : continuePlan.label}
@@ -10711,7 +10766,7 @@ function MenuScreen({
               dot={talesNewsCount > 0}
               ariaLabel={
                 talesNewsCount > 0
-                  ? `Contos da Vila — ${talesNewsCount} conto(s) novo(s) desbloqueado(s)`
+                  ? talesNewsCount === 1 ? "Contos da Vila — 1 conto novo desbloqueado" : `Contos da Vila — ${talesNewsCount} contos novos desbloqueados`
                   : "Contos da Vila"
               }
               onClick={onContos}
@@ -10747,7 +10802,7 @@ function MenuScreen({
               dot={codexNewsCount > 0}
               ariaLabel={
                 codexNewsCount > 0
-                  ? `Codex — ${codexNewsCount} registro(s) novo(s) não visto(s)`
+                  ? codexNewsCount === 1 ? "Codex — 1 registro novo não visto" : `Codex — ${codexNewsCount} registros novos não vistos`
                   : "Codex"
               }
               onClick={onCodex}
@@ -10875,7 +10930,7 @@ function MenuScreen({
                   {achievementsCount}
                   <span className="text-sm text-[#a09b8c]">/{ACHIEVEMENTS.length}</span>
                 </dd>
-                <dt className="mt-1 block text-[10px] tracking-[0.18em] text-[#a09b8c]">CONQUISTAS</dt>
+                <dt className="mt-1 block whitespace-nowrap text-[9px] tracking-[0.1em] text-[#a09b8c]">CONQUISTAS</dt>
               </div>
               <div>
                 <dd className="font-display text-2xl font-black">{1 + endingsCount}</dd>
@@ -11569,7 +11624,7 @@ function ImportProfileSection({
               {hasPlatinum(bundle.progress.achievements)
                 ? " • PLATINA"
                 : ` • rumo à platina: ${previewPlatinum.percent}%`}{" "}
-              • {bundle.saves.length} save(s) incluído(s)
+              • {countLabel(bundle.saves.length, "save incluído", "saves incluídos")}
             </p>
             <p className="mt-1 text-xs text-[#a09b8c]">
               Backup gerado em{" "}
@@ -11958,8 +12013,8 @@ function AlbumScreen({
   const selectedVisit = selectedPlace ? visited.get(selectedPlace.id) : undefined;
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
-      <h1 className="font-display flex items-center gap-3 text-3xl font-black tracking-wide">
-        <Images className="h-8 w-8 text-[#c8aa6e]" aria-hidden /> ÁLBUM DE LUGARES
+      <h1 className="font-display flex items-center gap-2.5 text-2xl font-black leading-tight tracking-wide sm:gap-3 sm:text-3xl">
+        <Images className="h-7 w-7 shrink-0 text-[#c8aa6e] sm:h-8 sm:w-8" aria-hidden /> ÁLBUM DE LUGARES
       </h1>
       <p className="font-story mt-2 max-w-2xl text-lg leading-relaxed text-[#a09b8c]">
         Os lugares de Porto Cinzento que{" "}
@@ -11967,14 +12022,24 @@ function AlbumScreen({
         desenho de nanquim sobre papel de mapa de tesouro. {visited.size} de{" "}
         {PLACES.length} lugares descobertos — cada jogador tem o seu álbum.
       </p>
-      <button
-        type="button"
-        onClick={onMap}
-        aria-label="Abrir o Mapa de Porto Cinzento"
-        className="btn-play font-display mt-4 flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 text-xs font-black tracking-[0.2em]"
-      >
-        <MapIcon className="h-4 w-4" aria-hidden /> MAPA DE PORTO CINZENTO
-      </button>
+      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+        <button
+          type="button"
+          onClick={onMap}
+          aria-label="Abrir o Mapa de Porto Cinzento"
+          className="btn-play font-display flex min-h-11 flex-1 items-center justify-center gap-2 px-5 py-2.5 text-xs font-black tracking-[0.16em] sm:tracking-[0.2em]"
+        >
+          <MapIcon className="h-4 w-4 shrink-0" aria-hidden /> MAPA DE PORTO CINZENTO
+        </button>
+        <button
+          type="button"
+          aria-pressed={onlyMissing}
+          onClick={() => setOnlyMissing((v) => !v)}
+          className={`btn-gold font-display flex min-h-11 items-center justify-center px-4 py-2.5 text-xs font-bold tracking-[0.18em] ${onlyMissing ? "border-[#0ac8b9] text-[#0ac8b9]" : ""}`}
+        >
+          {onlyMissing ? "MOSTRAR TODOS" : "SÓ O QUE FALTA"}
+        </button>
+      </div>
 
       {selectedPlace && selectedVisit !== undefined && (
         <article className="gold-frame fade-up mt-6 overflow-hidden bg-[#0a1428] md:grid md:grid-cols-2">
@@ -12010,14 +12075,6 @@ function AlbumScreen({
         </article>
       )}
 
-      <button
-        type="button"
-        aria-pressed={onlyMissing}
-        onClick={() => setOnlyMissing((v) => !v)}
-        className={`btn-gold font-display mt-4 px-4 py-2.5 text-xs font-bold tracking-[0.18em] ${onlyMissing ? "border-[#0ac8b9] text-[#0ac8b9]" : ""}`}
-      >
-        {onlyMissing ? "MOSTRAR TODOS" : "SÓ O QUE FALTA"}
-      </button>
       <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {PLACES.filter((place) => !onlyMissing || !visited.has(place.id)).map((place) => {
           const firstVisit = visited.get(place.id);
@@ -12567,9 +12624,8 @@ function TalesScreen({
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
-      <h1 className="font-display flex items-center gap-3 text-3xl font-black tracking-wide">
-        <ScrollText className="h-8 w-8 text-[#c8aa6e]" aria-hidden /> CONTOS DA
-        VILA
+      <h1 className="font-display flex items-center gap-2.5 text-2xl font-black leading-tight tracking-wide sm:gap-3 sm:text-3xl">
+        <ScrollText className="h-7 w-7 shrink-0 text-[#c8aa6e] sm:h-8 sm:w-8" aria-hidden /> CONTOS DA VILA
       </h1>
       <p className="font-story mt-2 max-w-2xl text-lg leading-relaxed text-[#a09b8c]">
         Histórias curtas dos moradores de Porto Cinzento
@@ -12597,7 +12653,7 @@ function TalesScreen({
                       alt=""
                       ariaHidden
                       sizes="400px"
-                      className="absolute inset-0 h-full w-full object-cover object-top opacity-25 blur-[2px] grayscale"
+                      className="absolute inset-0 h-full w-full object-cover object-[50%_55%] opacity-25 blur-[2px] grayscale"
                     />
                   )}
                   <Lock className="relative h-10 w-10 text-[#785a28]" aria-hidden />
@@ -12629,7 +12685,7 @@ function TalesScreen({
                     widths={[320, 480]}
                     sizes="(max-width: 640px) 100vw, 400px"
                     alt={portrait.alt}
-                    className="h-40 w-full object-cover object-top"
+                    className="h-40 w-full object-cover object-[50%_55%]"
                   />
                 )}
                 {read && (
@@ -12715,8 +12771,8 @@ function EndingsGalleryScreen({
   ];
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
-      <h1 className="font-display flex items-center gap-3 text-3xl font-black tracking-wide">
-        <Trophy className="h-8 w-8 text-[#c8aa6e]" aria-hidden /> GALERIA DE FINAIS
+      <h1 className="font-display flex items-center gap-2.5 text-2xl font-black leading-tight tracking-wide sm:gap-3 sm:text-3xl">
+        <Trophy className="h-7 w-7 shrink-0 text-[#c8aa6e] sm:h-8 sm:w-8" aria-hidden /> GALERIA DE FINAIS
       </h1>
       <p className="font-story mt-2 max-w-2xl text-lg leading-relaxed text-[#a09b8c]">
         Desfecho de capítulo não é final da história,{" "}
@@ -12742,8 +12798,9 @@ function EndingsGalleryScreen({
         );
         return (
           <section key={wing.wing} className="mt-10">
-            <h2 className="font-display text-lg font-black tracking-[0.22em] text-[#c8aa6e]">
-              {wing.label.toUpperCase()} • {wing.found}/{wing.total}
+            <h2 className="font-display text-base font-black tracking-[0.12em] text-[#c8aa6e] sm:text-lg sm:tracking-[0.22em]">
+              {wing.label.toUpperCase()}{" "}
+              <span className="whitespace-nowrap">• {wing.found}/{wing.total}</span>
             </h2>
             <p className="font-story mt-1 max-w-2xl text-[16px] italic text-[#a09b8c]">
               {wing.description}
@@ -12852,8 +12909,8 @@ function RouteMapScreen({
   const visitedSet = new Set(visited);
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
-      <h1 className="font-display flex items-center gap-3 text-3xl font-black tracking-wide">
-        <Route className="h-8 w-8 text-[#c8aa6e]" aria-hidden /> CRÔNICA DA MARÉ
+      <h1 className="font-display flex items-center gap-2.5 text-2xl font-black leading-tight tracking-wide sm:gap-3 sm:text-3xl">
+        <Route className="h-7 w-7 shrink-0 text-[#c8aa6e] sm:h-8 sm:w-8" aria-hidden /> CRÔNICA DA MARÉ
       </h1>
       <p className="font-story mt-2 max-w-2xl text-lg leading-relaxed text-[#a09b8c]">
         Os caminhos, as decisões e as consequências de{" "}
@@ -12864,8 +12921,8 @@ function RouteMapScreen({
       </p>
       {(decisions.length > 0 || endings.length > 0) && (
         <section className="gold-frame mt-6 bg-[#0a1428] p-5" aria-label="Linha do tempo de consequências">
-          <h2 className="font-display flex items-center gap-2 text-sm font-black tracking-[0.25em] text-[#c8aa6e]">
-            <History className="h-4 w-4" aria-hidden /> LINHA DO TEMPO — O QUE A VILA ANOTOU
+          <h2 className="font-display flex items-start gap-2 text-[13px] font-black leading-snug tracking-[0.14em] text-[#c8aa6e] sm:text-sm sm:tracking-[0.25em]">
+            <History className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> LINHA DO TEMPO — O QUE A VILA ANOTOU
           </h2>
           {decisions.length > 0 ? (
             <ol className="mt-4 space-y-3 border-l border-[#463714] pl-5">
@@ -13083,12 +13140,18 @@ function SettingsScreen({
         aria-checked={value}
         aria-label={label}
         onClick={() => apply(!value)}
-        className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors ${
-          value ? "border-[#0ac8b9] bg-[#005a82]" : "border-[#463714] bg-[#050d1a]"
-        }`}
+        // Alvo de toque de 44px; a pista visual continua com 32px.
+        className="relative h-11 w-14 shrink-0"
       >
         <span
-          className={`absolute top-1 rounded-full bg-[#f0e6d2] transition-all ${
+          aria-hidden
+          className={`absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-full border transition-colors ${
+            value ? "border-[#0ac8b9] bg-[#005a82]" : "border-[#463714] bg-[#050d1a]"
+          }`}
+        />
+        <span
+          aria-hidden
+          className={`absolute top-1/2 -translate-y-1/2 rounded-full bg-[#f0e6d2] transition-all ${
             value ? "left-7" : "left-1"
           }`}
           style={{ height: 22, width: 22 }}
@@ -13765,9 +13828,8 @@ function PlatinumScreen({
   return (
     <main className="mx-auto max-w-6xl px-4 pb-12 pt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display flex items-center gap-3 text-3xl font-black tracking-wide">
-          <Trophy className="h-8 w-8 text-[#d7dde8]" aria-hidden /> RUMO À
-          PLATINA
+        <h1 className="font-display flex items-center gap-2.5 text-2xl font-black leading-tight tracking-wide sm:gap-3 sm:text-3xl">
+          <Trophy className="h-7 w-7 shrink-0 text-[#d7dde8] sm:h-8 sm:w-8" aria-hidden /> RUMO À PLATINA
         </h1>
         <button
           type="button"
@@ -14008,6 +14070,28 @@ interface NewsEntry {
 }
 
 const NEWS_ENTRIES: NewsEntry[] = [
+  {
+    version: "10.1.3",
+    tag: "VERSÃO OFICIAL",
+    title: "Polimento dos menus: nenhum texto fora da caixa",
+    bullets: [
+      "Varredura completa de polimento nos menus, no celular e no desktop: títulos de tela que quebravam em duas linhas com o ícone desalinhado (Álbum de Lugares, Galeria de Finais, Crônica da Maré) agora cabem numa linha só no celular, e o contador de cada ala da Galeria não fica mais órfão na linha de baixo.",
+      "Rótulos de botão que quebravam feio foram ajustados: “CONFIGURAÇÕES” não perde mais o S sozinho na segunda linha na Pausa do desktop, e o cartão “Crônica da Maré” do menu cabe numa linha. Títulos de modal longos (como “Carregar jogo”) também cabem sem quebrar, e o botão de fechar dos modais ganhou alvo de toque maior.",
+      "Os retratos dos Contos da Vila não são mais cortados no topo do cartão: o enquadramento agora mostra o rosto do morador, liberado ou bloqueado. No cartão de progresso do menu, “CONQUISTAS” não quebra mais no meio da palavra.",
+      "Avisos rápidos (toast) não bloqueiam mais o toque nem cobrem o título da Pausa: com um modal ou o mapa abertos, o aviso aparece na base da tela. E a contagem ganhou plural de verdade em todo o jogo — “1 pista”, “1 item”, nada de “1 pistas” ou “pista(s)”.",
+      "A barra superior também foi ajustada para larguras intermediárias (tablet e janela estreita), onde marca, navegação e jogador podiam apertar um ao outro. Nenhuma regra, história, capítulo ou save mudou; perfis e desbloqueios preservados. Versão interna de teste, ainda não sincronizada com o site público.",
+    ],
+  },
+  {
+    version: "10.1.2",
+    tag: "VERSÃO OFICIAL",
+    title: "O Continuar agora mostra o selo NG+",
+    bullets: [
+      "Quem terminou o jogo e começou um New Game+ agora vê um selo dourado NG+ (com o número do ciclo, como NG+ 1 ou NG+ 2) ao lado de “Continuar — Capítulo …” no menu principal — e o mesmo selo na página de apresentação e nas boas-vindas, além de uma linha no resumo “Onde eu estava” ao tocar em Continuar. É só para não haver dúvida de que a partida atual é a do NG+, com a maré lembrando da anterior.",
+      "O selo vale para a partida que o Continuar retoma: perfil que nunca fez NG+ não mostra nada, e voltar a um capítulo em replay ou carregar um save antigo de antes do NG+ também não ganha selo. Trocar de jogador atualiza o selo na hora. Nenhuma regra de NG+, capítulos ou saves mudou.",
+      "Perfis, saves e desbloqueios preservados.",
+    ],
+  },
   {
     version: "10.1.1",
     tag: "VERSÃO OFICIAL",
@@ -15205,7 +15289,7 @@ function GameScreen({
               {
                 label: "CONHECIMENTO",
                 value: String(game.knowledge),
-                sub: `${game.clues.length} pistas • ${game.items.length} itens`,
+                sub: `${countLabel(game.clues.length, "pista", "pistas")} • ${countLabel(game.items.length, "item", "itens")}`,
               },
             ].map((cell, index) => (
               <div

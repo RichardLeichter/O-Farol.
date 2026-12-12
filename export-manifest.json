@@ -2078,11 +2078,11 @@
    "type": "tsx"
   },
   {
-   "bytes": 650385,
+   "bytes": 657319,
    "parts": 4,
    "path": "client/src/App.tsx",
    "scope": "client",
-   "sha256": "bf4a2c30367de0dfc115d5adcff0e2f6df5558a096fb3913134e8ba1a005e255",
+   "sha256": "bb7b6400bcedc7860c42e3948247f0c03e273b3855d36121d01b02818415ef11",
    "type": "tsx"
   },
   {
@@ -2172,7 +2172,7 @@
  "totals": {
   "assets": 221,
   "textFiles": 18,
-  "totalBytes": 29650385,
+  "totalBytes": 29657319,
   "webpImages": 160
  }
 }
