@@ -1,8 +1,7 @@
 <div align="center">
 
-# 🌊 A Maré que Sussurra 🐙
+# 🌊 A Maré que Sussurra 
 
-### Uma visual novel de terror cósmico lovecraftiano, desenhada em nanquim
 
 *Porto Cinzento não aparece em mapa nenhum. Mas a maré sabe o caminho — e sussurra o seu nome.*
 
