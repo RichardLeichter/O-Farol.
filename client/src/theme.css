@@ -377,3 +377,219 @@ input:focus-visible,
 .max-h-34s { max-height: 34vh; max-height: 34dvh; }
 .max-h-24s { max-height: 24vh; max-height: 24dvh; }
 @media (min-width: 768px) { .md-h-58s { height: 58vh; height: 58dvh; } }
+
+/* v10.1 refinamento — mapa limpo: região não descoberta vira névoa de
+   papel com bordas desfeitas (nunca um quadrado) e um cadeado desenhado
+   em nanquim por cima, como marca do cartógrafo. */
+.map-lock-veil {
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 38% 30%, rgba(120, 90, 40, 0.28), transparent 55%),
+    radial-gradient(ellipse at 72% 78%, rgba(90, 64, 28, 0.32), transparent 52%),
+    repeating-linear-gradient(0deg, rgba(70, 50, 20, 0.055) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #ead9b8, #d3bd8f);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 66%, rgba(0,0,0,0.96) 80%, transparent 94%);
+  mask-image: radial-gradient(ellipse at center, #000 66%, rgba(0,0,0,0.96) 80%, transparent 94%);
+}
+.map-current-pulse {
+  animation: map-current-pulse 2.6s ease-in-out infinite;
+}
+@keyframes map-current-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(10, 200, 185, 0.45), 0 2px 10px rgba(0,0,0,0.65); }
+  50% { box-shadow: 0 0 0 7px rgba(10, 200, 185, 0), 0 2px 10px rgba(0,0,0,0.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-current-pulse { animation: none; }
+}
+.reduce-motion .map-current-pulse { animation: none !important; }
+
+/* v10.1 — mapa em tela cheia: ícone pequeno no canto da placa, no
+   mesmo espírito dos botões dourados (canto chanfrado, dourado sobre
+   azul-noite translúcido para não brigar com o nanquim). O alvo de
+   toque é 44px; o glifo, discreto. */
+.map-fullscreen-btn {
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  background: linear-gradient(180deg, rgba(30, 40, 45, 0.92), rgba(5, 13, 26, 0.92));
+  border: 1px solid var(--gold-deep);
+  color: var(--gold);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(200, 170, 110, 0.25),
+    0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.map-fullscreen-btn:hover,
+.map-fullscreen-btn:active {
+  border-color: var(--gold);
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 14px rgba(200, 170, 110, 0.3),
+    0 0 12px rgba(200, 170, 110, 0.35);
+}
+
+/* v10.1 — abertura do farol: coreografia de vídeo de abertura em
+   ~6,6s (escuro -> placa surge com zoom lento -> farol acende ->
+   feixe varre com easing longo -> título e filete se revelam).
+   Pulável a qualquer instante; reduzir-animações pula a abertura no
+   cliente (e as classes abaixo também silenciam aqui, por garantia).
+
+   Feixe sem caixa (bug do print do POCO): nada de clip-path — o
+   recorte vinha depois do blur e as arestas retas do retângulo
+   apareciam contra o céu. O feixe é um degradê radial/linear maior
+   que a área visível, com máscara de feather generoso (alfa zero bem
+   antes de qualquer borda) e blend de luz (screen). */
+.opening-plate {
+  animation: opening-plate 6.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes opening-plate {
+  from { opacity: 0; }
+  14% { opacity: 1; }
+  to { opacity: 1; }
+}
+.opening-plate-img {
+  animation: opening-plate-img 6.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  will-change: transform, filter;
+}
+@keyframes opening-plate-img {
+  from { transform: scale(1.09); filter: brightness(0.35); }
+  50% { filter: brightness(0.85); }
+  to { transform: scale(1.01); filter: brightness(1); }
+}
+.opening-dark {
+  position: absolute;
+  inset: 0;
+  background: #02060f;
+  pointer-events: none;
+  animation: opening-dark 3.6s cubic-bezier(0.22, 0.61, 0.36, 1) 0.3s both;
+}
+@keyframes opening-dark {
+  from { opacity: 0.95; }
+  to { opacity: 0; }
+}
+.opening-beam {
+  /* A caixa começa bem à esquerda da lâmpada (que fica a 16,25% da
+     largura do elemento) e termina bem depois do fim do feixe: o
+     degradê e a máscara chegam a alfa zero antes de TODAS as bordas,
+     inclusive a esquerda — nenhum corte vertical junto ao farol. */
+  position: absolute;
+  left: -3%;
+  top: 11.5%;
+  width: 112%;
+  height: 64%;
+  transform-origin: 16.25% 50%;
+  background:
+    radial-gradient(
+      ellipse 62% 34% at 16.25% 50%,
+      rgba(255, 248, 220, 0.75),
+      rgba(255, 240, 200, 0.28) 42%,
+      rgba(255, 240, 200, 0) 72%
+    ),
+    linear-gradient(
+      180deg,
+      transparent 16%,
+      rgba(255, 244, 200, 0.18) 38%,
+      rgba(255, 248, 224, 0.4) 50%,
+      rgba(255, 244, 200, 0.18) 62%,
+      transparent 84%
+    );
+  -webkit-mask-image:
+    radial-gradient(ellipse 78% 62% at 16.25% 50%, #000 0%, rgba(0, 0, 0, 0.85) 38%, transparent 74%),
+    linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, #000 12%, #000 60%, transparent 92%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 78% 62% at 16.25% 50%, #000 0%, rgba(0, 0, 0, 0.85) 38%, transparent 74%),
+    linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, #000 12%, #000 60%, transparent 92%);
+  mask-composite: intersect;
+  filter: blur(14px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: opening-beam 5.4s cubic-bezier(0.3, 0.6, 0.3, 1) 1.05s both;
+  will-change: transform, opacity;
+}
+@keyframes opening-beam {
+  0% { opacity: 0; transform: translateY(-50%) rotate(-15deg); }
+  20% { opacity: 1; }
+  80% { opacity: 0.95; }
+  100% { opacity: 0.85; transform: translateY(-50%) rotate(10deg); }
+}
+.opening-glow {
+  position: absolute;
+  left: 15.2%;
+  top: 11.5%;
+  width: 30%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 246, 210, 0.95),
+    rgba(255, 230, 170, 0.32) 42%,
+    rgba(255, 230, 170, 0) 68%
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.8) 40%, transparent 72%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.8) 40%, transparent 72%);
+  filter: blur(8px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: opening-glow 5.4s cubic-bezier(0.3, 0.6, 0.3, 1) 1.05s both;
+}
+@keyframes opening-glow {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+  55% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0.82; transform: translate(-50%, -50%) scale(1.04); }
+}
+.opening-title {
+  animation: opening-title 6.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes opening-title {
+  0%, 48% { opacity: 0; transform: translateY(14px); }
+  72%, 100% { opacity: 1; transform: translateY(0); }
+}
+.opening-rule {
+  transform-origin: center;
+  animation: opening-rule 6.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes opening-rule {
+  0%, 60% { opacity: 0; transform: scaleX(0); }
+  86%, 100% { opacity: 1; transform: scaleX(1); }
+}
+.opening-skip {
+  animation: opening-skip 1.6s ease both;
+}
+@keyframes opening-skip {
+  0%, 45% { opacity: 0; }
+  100% { opacity: 0.85; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-plate, .opening-plate-img, .opening-dark, .opening-beam,
+  .opening-glow, .opening-title, .opening-rule, .opening-skip {
+    animation: none;
+  }
+}
+.reduce-motion .opening-plate,
+.reduce-motion .opening-plate-img,
+.reduce-motion .opening-dark,
+.reduce-motion .opening-beam,
+.reduce-motion .opening-glow,
+.reduce-motion .opening-title,
+.reduce-motion .opening-rule,
+.reduce-motion .opening-skip {
+  animation: none !important;
+}
+
+/* Menu principal: "Como jogar" recolhido, sem marcador padrão. */
+.menu-howto > summary { list-style: none; cursor: pointer; }
+.menu-howto > summary::-webkit-details-marker { display: none; }
+
+/* Alturas novas da v10.1 com o mesmo fallback vh/dvh. */
+.max-h-48s { max-height: 48vh; max-height: 48dvh; }
+.max-h-94s { max-height: 94vh; max-height: 94dvh; }
+.h-44s { height: 44vh; height: 44dvh; }
+.h-46s { height: 46vh; height: 46dvh; }
+.max-h-calc-100s { max-height: calc(100vh - 5.5rem); max-height: calc(100dvh - 5.5rem); }
+@media (min-width: 768px) { .md-h-54s { height: 54vh; height: 54dvh; } .md-h-56s { height: 56vh; height: 56dvh; } }

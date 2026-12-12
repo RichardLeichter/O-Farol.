@@ -26,7 +26,12 @@ const settingsSchema = z.object({
   confirmExit: z.boolean(),
   // v8.0 — campos novos com default: configurações salvas antes da v8
   // continuam válidas e ganham estes valores.
-  autoSpeed: z.enum(["lenta", "normal", "rapida"]).default("normal"),
+  // v10.1 — modo automático e pular/acelerar removidos por decisão do
+  // criador. autoSpeed fica como legado OPCIONAL (sem default) só para
+  // settings e backups antigos continuarem válidos e o checksum de
+  // bundles antigos conferir; o valor é ignorado e não é mais gravado
+  // por clientes novos.
+  autoSpeed: z.enum(["lenta", "normal", "rapida"]).optional(),
   reduceMotion: z.boolean().default(false),
   highContrast: z.boolean().default(false),
   readableFont: z.boolean().default(false),
@@ -66,6 +71,20 @@ const settingsSchema = z.object({
   lineHeight: z.enum(["compacta", "normal", "espacosa"]).default("normal"),
   immersiveWidth: z.enum(["estreita", "normal", "larga"]).default("normal"),
   readingTheme: z.enum(["noite", "sepia"]).default("noite"),
+  // v10.1 (TESTE INTERNO) — página de apresentação do jogo: aparece uma
+  // única vez, na primeira abertura depois desta versão (com Continuar
+  // direto para quem já tem progresso); depois, só pelo menu (JOGO >
+  // Apresentação). Default false: configurações antigas ganham o valor
+  // na leitura e veem a apresentação uma vez, sem bloquear o retorno.
+  presentationSeen: z.boolean().default(false),
+  // v10.1 (TESTE INTERNO) — animação de abertura ao abrir o jogo: o
+  // farol acende (~6,6s, com trilha procedural suave) e o título se
+  // revela; toque/clique/tecla pula na hora.
+  // Toque/clique/tecla pula a sequência inteira na hora; desligar aqui
+  // vai direto ao menu (a abertura continua revisível em JOGO >
+  // Apresentação > Ver a abertura). Default true: configurações
+  // antigas ganham o valor na leitura. Reduzir-animações também pula.
+  showIntro: z.boolean().default(true),
 });
 
 // ---------------------------------------------------------------------------
@@ -187,7 +206,6 @@ const defaultSettings: Settings = {
   effects: true,
   ambientSound: false,
   confirmExit: true,
-  autoSpeed: "normal",
   reduceMotion: false,
   highContrast: false,
   readableFont: false,
@@ -204,6 +222,8 @@ const defaultSettings: Settings = {
   lineHeight: "normal",
   immersiveWidth: "normal",
   readingTheme: "noite",
+  presentationSeen: false,
+  showIntro: true,
 };
 
 const reputationSchema = z.object({
@@ -1991,7 +2011,7 @@ export const Actions = {
         ],
         settingsDefaults: defaultSettings,
         settingsNotes: [
-          "textSpeed: 'lenta' | 'normal' | 'rapida' | 'instantanea'. fontSize: 'pequena' | 'media' | 'grande'. autoSpeed: 'lenta' | 'normal' | 'rapida'.",
+          "textSpeed: 'lenta' | 'normal' | 'rapida' | 'instantanea'. fontSize: 'pequena' | 'media' | 'grande'. autoSpeed é legado da v10.0 e anteriores (modo automático removido na v10.1): opcional, ignorado na leitura e ausente nas settings novas — settings e backups antigos com o campo continuam válidos.",
           "effects, ambientSound, confirmExit, reduceMotion, highContrast, readableFont, muted, immersiveScenes, envTracks, sleepRecovery: booleanos.",
           "envTracks (v9.2, teste interno): trilha sonora procedural por ambiente; default true — configurações anteriores à v9.2 ganham true na leitura tolerante.",
           "sleepRecovery (v9.3, teste interno): marca interna de recuperação do sono; default false. O cliente grava true ao escolher dormir e limpa ao acordar; se o app recarregar no meio, a abertura restaura a cena salva em vez do menu. Não é uma preferência do jogador.",
@@ -2001,6 +2021,8 @@ export const Actions = {
           "lineHeight (v9.8, teste interno): 'compacta' | 'normal' | 'espacosa', default 'normal' — altura de linha do texto da história (normal = o comportamento anterior: 1.625 no modo normal, 1.9 no Imersivo; compacta = 1.45; espacosa = 2.05), combinada com fontSize.",
           "immersiveWidth (v9.8, teste interno): 'estreita' (52ch) | 'normal' (68ch) | 'larga' (84ch), default 'normal' — largura do painel de leitura, das escolhas e da barra de controles no Modo Imersivo.",
           "readingTheme (v9.8, teste interno): 'noite' (atual) | 'sepia', default 'noite' — painel de leitura e botões de escolha em papel envelhecido com texto em tinta escura e acentos ajustados, no modo normal e no Imersivo; o restante da interface não muda.",
+          "presentationSeen (v10.1, teste interno): booleano, default false. A página de apresentação do jogo aparece uma única vez na primeira abertura (após a abertura curta do farol, pulável, uma vez por sessão); sair dela por JOGAR/CONTINUAR grava true e ela passa a ser acessível só pelo menu (JOGO > Apresentação). Quem já tem progresso vê CONTINUAR direto na apresentação; recuperação de sono (sleepRecovery) tem prioridade e adia a apresentação para a próxima abertura normal.",
+          "showIntro (v10.1, teste interno): booleano, default true. Ao abrir o jogo, o farol acende por ~6,6s com trilha procedural suave (mar, drone, sino; respeita ambientSound/muted/volumes e a política de autoplay), uma vez por sessão; toque/clique/tecla pula na hora. false vai direto ao menu/apresentação; a abertura continua revisível em JOGO > Apresentação > Ver a abertura. Reduzir-animações (sistema ou configuração) pula a abertura.",
           "volumeMaster, volumeAmbient, volumeEffects: inteiros de 0 a 100.",
           "Leitura tolerante: settings gravadas antes da v8 ganham os defaults dos campos novos que faltarem; se o JSON inteiro for inválido, voltam todos os defaults. saveSettings sempre grava o objeto completo e preserva o activeProfileId.",
         ],

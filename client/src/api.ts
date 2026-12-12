@@ -31,7 +31,12 @@ const settingsSchema = z.object({
   confirmExit: z.boolean(),
   // v8.0 — campos novos com default: configurações salvas antes da v8
   // continuam válidas e ganham estes valores.
-  autoSpeed: z.enum(["lenta", "normal", "rapida"]).default("normal"),
+  // v10.1 — modo automático e pular/acelerar removidos por decisão do
+  // criador. autoSpeed fica como legado OPCIONAL (sem default) só para
+  // settings e backups antigos continuarem válidos e o checksum de
+  // bundles antigos conferir; o valor é ignorado e não é mais gravado
+  // por clientes novos.
+  autoSpeed: z.enum(["lenta", "normal", "rapida"]).optional(),
   reduceMotion: z.boolean().default(false),
   highContrast: z.boolean().default(false),
   readableFont: z.boolean().default(false),
@@ -68,6 +73,12 @@ const settingsSchema = z.object({
   lineHeight: z.enum(["compacta", "normal", "espacosa"]).default("normal"),
   immersiveWidth: z.enum(["estreita", "normal", "larga"]).default("normal"),
   readingTheme: z.enum(["noite", "sepia"]).default("noite"),
+  // v10.1 — página de apresentação do jogo: aparece uma única vez, na
+  // primeira abertura depois desta versão; depois, só pelo menu.
+  presentationSeen: z.boolean().default(false),
+  // v10.1 — animação de abertura do farol (~6,6s, pulável). Default
+  // true: configurações antigas ganham o valor na leitura.
+  showIntro: z.boolean().default(true),
 });
 
 type Settings = z.infer<typeof settingsSchema>;
@@ -78,7 +89,6 @@ const defaultSettings: Settings = {
   effects: true,
   ambientSound: false,
   confirmExit: true,
-  autoSpeed: "normal",
   reduceMotion: false,
   highContrast: false,
   readableFont: false,
@@ -95,6 +105,8 @@ const defaultSettings: Settings = {
   lineHeight: "normal",
   immersiveWidth: "normal",
   readingTheme: "noite",
+  presentationSeen: false,
+  showIntro: true,
 };
 
 const difficultySchema = z.enum(["historia", "mare", "abismo"]);

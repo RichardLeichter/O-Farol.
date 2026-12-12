@@ -1,1486 +1,1505 @@
 {
-  "assets": [
-    {
-      "file": "cena-abismo-768.webp",
-      "path": "client/src/assets/cena-abismo-768.webp",
-      "bytes": 116924,
-      "sha256": "7dd12ae76f4b8fabb3dcb7bf7fa33a90acc1e8dee3358aa090c8b1f227451fb9",
-      "parts": [
-        "cena-abismo-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-abismo.webp",
-      "path": "client/src/assets/cena-abismo.webp",
-      "bytes": 317966,
-      "sha256": "0e22484affc6302b7a968c2951f9c8de31d2e2ba062e364e7b744085a8e62026",
-      "parts": [
-        "cena-abismo.webp.b64.part001",
-        "cena-abismo.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-amanhecer-768.webp",
-      "path": "client/src/assets/cena-amanhecer-768.webp",
-      "bytes": 93010,
-      "sha256": "1c36c0793d07792b4e174f0d749a0def539ee4a1a157294d08f19ff587a3ef7f",
-      "parts": [
-        "cena-amanhecer-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-amanhecer.webp",
-      "path": "client/src/assets/cena-amanhecer.webp",
-      "bytes": 244900,
-      "sha256": "8686073a95ff894f5914c7511209162d483d538f2917c84a88012d33cd5e726e",
-      "parts": [
-        "cena-amanhecer.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-arquivo-768.webp",
-      "path": "client/src/assets/cena-arquivo-768.webp",
-      "bytes": 111734,
-      "sha256": "71c89e4931b4e837c1a23caab11f8083a6b9353e6889c934f739465940f99af4",
-      "parts": [
-        "cena-arquivo-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-arquivo.webp",
-      "path": "client/src/assets/cena-arquivo.webp",
-      "bytes": 291514,
-      "sha256": "fbcea2b8cbc2194ec8c1dc22f1a69baeac34dc63a637a056d0e94e916fc3a240",
-      "parts": [
-        "cena-arquivo.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-barco-768.webp",
-      "path": "client/src/assets/cena-barco-768.webp",
-      "bytes": 49516,
-      "sha256": "9ee926b301e6a82fa88794506d196e0111455fc6124854eafc1475d543089222",
-      "parts": [
-        "cena-barco-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-barco.webp",
-      "path": "client/src/assets/cena-barco.webp",
-      "bytes": 154614,
-      "sha256": "2e9aa2fe91bdb0e6f4ebc2d071f65c2d17e9b1f66b1923c95862500d443037e1",
-      "parts": [
-        "cena-barco.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-cais-vidro-768.webp",
-      "path": "client/src/assets/cena-cais-vidro-768.webp",
-      "bytes": 72664,
-      "sha256": "25d00f1c02a54675876ec07a08964a06f296d90d65d75faee2d8f9f17901d0a8",
-      "parts": [
-        "cena-cais-vidro-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-cais-vidro.webp",
-      "path": "client/src/assets/cena-cais-vidro.webp",
-      "bytes": 189368,
-      "sha256": "76caf344250ba27fad96d718a6d03a631e04df9ef89525391a7a9c3080ee7a5b",
-      "parts": [
-        "cena-cais-vidro.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-capela-768.webp",
-      "path": "client/src/assets/cena-capela-768.webp",
-      "bytes": 108054,
-      "sha256": "fb9db9a0696c65bba433fad857c31e961c1f1d768718bab8c1307715ce5fc7c4",
-      "parts": [
-        "cena-capela-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-capela-noite-768.webp",
-      "path": "client/src/assets/cena-capela-noite-768.webp",
-      "bytes": 64708,
-      "sha256": "12a1440c4bc8f4d728a2ba00c276f5c96235c0e597c748dde4e758970ead4e19",
-      "parts": [
-        "cena-capela-noite-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-capela-noite.webp",
-      "path": "client/src/assets/cena-capela-noite.webp",
-      "bytes": 161850,
-      "sha256": "eb4f5e99a247f586d3d984ab5d3c72f55a12509dade08bf733eaa7cd8eafab15",
-      "parts": [
-        "cena-capela-noite.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-capela-submersa-768.webp",
-      "path": "client/src/assets/cena-capela-submersa-768.webp",
-      "bytes": 114052,
-      "sha256": "b2ae4d710d544c6590a0fe18e58053692b685caba2ab1f8e5a02c8b6e7f9f9cf",
-      "parts": [
-        "cena-capela-submersa-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-capela-submersa.webp",
-      "path": "client/src/assets/cena-capela-submersa.webp",
-      "bytes": 278762,
-      "sha256": "f263a28eaebe0f001fb22ee018f2f8361769f262688213574c02b7b279840bd8",
-      "parts": [
-        "cena-capela-submersa.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-capela.webp",
-      "path": "client/src/assets/cena-capela.webp",
-      "bytes": 284000,
-      "sha256": "4dc805100c62f5de5cce8a3574ec3f1a0cdd55fdb9eaa730149e3d57217ab56e",
-      "parts": [
-        "cena-capela.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-carta-tobias-768.webp",
-      "path": "client/src/assets/cena-carta-tobias-768.webp",
-      "bytes": 124236,
-      "sha256": "468790ffcf134335803a02faea12c73feb5acdf0da7cfa7f78b949a02ea15dbc",
-      "parts": [
-        "cena-carta-tobias-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-carta-tobias.webp",
-      "path": "client/src/assets/cena-carta-tobias.webp",
-      "bytes": 318664,
-      "sha256": "b1886d9395e02692b021ae257a8730b1251982dd754d909b30ce360048883f8b",
-      "parts": [
-        "cena-carta-tobias.webp.b64.part001",
-        "cena-carta-tobias.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-casa-768.webp",
-      "path": "client/src/assets/cena-casa-768.webp",
-      "bytes": 117904,
-      "sha256": "c1f757efdc12341dd0ff5c39b73f11167ea1fb8c20e9321c38425ca2a9980ad6",
-      "parts": [
-        "cena-casa-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-casa.webp",
-      "path": "client/src/assets/cena-casa.webp",
-      "bytes": 299820,
-      "sha256": "2ba8ddd87553278701b7ec1cac70dd776437eec5787cdfdefd8e2101888fb8d2",
-      "parts": [
-        "cena-casa.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-caverna-768.webp",
-      "path": "client/src/assets/cena-caverna-768.webp",
-      "bytes": 97328,
-      "sha256": "eac41af3430812371682dd7f5cb6d0c9bfc33c65aa7d3cae1619f09ff56e3c46",
-      "parts": [
-        "cena-caverna-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-caverna.webp",
-      "path": "client/src/assets/cena-caverna.webp",
-      "bytes": 238710,
-      "sha256": "31f609c0e6fd3e7d66ce3943339712b712f53a2b5f11dbd011911dca104df3b1",
-      "parts": [
-        "cena-caverna.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-cidade-768.webp",
-      "path": "client/src/assets/cena-cidade-768.webp",
-      "bytes": 120352,
-      "sha256": "f84412492e6255e2ff688d1e3efe19ecb76480b9ccec534470a16084e0996b46",
-      "parts": [
-        "cena-cidade-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-cidade.webp",
-      "path": "client/src/assets/cena-cidade.webp",
-      "bytes": 299382,
-      "sha256": "57d96c90ac4308ebfec9a2619f57bedd216317385569495c1ef188b726882807",
-      "parts": [
-        "cena-cidade.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-escada-farol-768.webp",
-      "path": "client/src/assets/cena-escada-farol-768.webp",
-      "bytes": 133832,
-      "sha256": "9fb645d4962ed8eef8977bcd4cc9dcd32ac0334a4f695eb9ffd8c83064028245",
-      "parts": [
-        "cena-escada-farol-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-escada-farol.webp",
-      "path": "client/src/assets/cena-escada-farol.webp",
-      "bytes": 358168,
-      "sha256": "da5389db3c1c1c7fa9a3de249d4614e7b1465239fcc6c914e133c50c23a0b2a0",
-      "parts": [
-        "cena-escada-farol.webp.b64.part001",
-        "cena-escada-farol.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-farol-768.webp",
-      "path": "client/src/assets/cena-farol-768.webp",
-      "bytes": 130416,
-      "sha256": "c0caa34947cdd4a844f5e18d1bd5ee162332fc89bcd484caecbb64c0fd77c669",
-      "parts": [
-        "cena-farol-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-farol-noite-768.webp",
-      "path": "client/src/assets/cena-farol-noite-768.webp",
-      "bytes": 82074,
-      "sha256": "1d25e4936573f9c3ab208c79d000c933d41c67b10ec30dfddbea6e16374069fe",
-      "parts": [
-        "cena-farol-noite-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-farol-noite.webp",
-      "path": "client/src/assets/cena-farol-noite.webp",
-      "bytes": 205300,
-      "sha256": "27e787ee3315701626d12aea885c74cf4fc61a5e85b1a2d902926dec759810c0",
-      "parts": [
-        "cena-farol-noite.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-farol.webp",
-      "path": "client/src/assets/cena-farol.webp",
-      "bytes": 336446,
-      "sha256": "defd8bb41ede0ee340274b34eb0048a29c1af7d3884f3505e54ee98d24cc028e",
-      "parts": [
-        "cena-farol.webp.b64.part001",
-        "cena-farol.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-final-amanhecer-comum-768.webp",
-      "path": "client/src/assets/cena-final-amanhecer-comum-768.webp",
-      "bytes": 90752,
-      "sha256": "a8bddf03d2dd2a5807d3aa935bdf4cbedd0f8e920934ecdbbc50091a74896359",
-      "parts": [
-        "cena-final-amanhecer-comum-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-amanhecer-comum.webp",
-      "path": "client/src/assets/cena-final-amanhecer-comum.webp",
-      "bytes": 234896,
-      "sha256": "1562413925704df4c14c1da0afbb7fe6e480ac5b8247a2c64d18929ba9f9dc20",
-      "parts": [
-        "cena-final-amanhecer-comum.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-loucura-vigilia-768.webp",
-      "path": "client/src/assets/cena-final-loucura-vigilia-768.webp",
-      "bytes": 109220,
-      "sha256": "6e3bf624142b3e3e18c02f748468e5dba95e6456b0295ea155f2c315402cae0b",
-      "parts": [
-        "cena-final-loucura-vigilia-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-loucura-vigilia.webp",
-      "path": "client/src/assets/cena-final-loucura-vigilia.webp",
-      "bytes": 265974,
-      "sha256": "fdb0e3ee879ea463415acda4f6f306c49f13d8b017a3d99ac6a5006c4ec7ddf1",
-      "parts": [
-        "cena-final-loucura-vigilia.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-nome-ao-mar-768.webp",
-      "path": "client/src/assets/cena-final-nome-ao-mar-768.webp",
-      "bytes": 97930,
-      "sha256": "cc9e2d9ce63fe2b74ee863e7a6e505b6cdf02da68c9e65adfbc4da6ad9dd2274",
-      "parts": [
-        "cena-final-nome-ao-mar-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-nome-ao-mar.webp",
-      "path": "client/src/assets/cena-final-nome-ao-mar.webp",
-      "bytes": 263566,
-      "sha256": "4ac70f0a6fed89ce01b4694b4e4de2fdc2b7654543895a2b956f79ddd9bcb819",
-      "parts": [
-        "cena-final-nome-ao-mar.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-novo-intervalo-768.webp",
-      "path": "client/src/assets/cena-final-novo-intervalo-768.webp",
-      "bytes": 86722,
-      "sha256": "80c68399fcdc0ba4d72c616052cfb26cf8ef72e8fd108c6a9487d2044692f307",
-      "parts": [
-        "cena-final-novo-intervalo-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-novo-intervalo.webp",
-      "path": "client/src/assets/cena-final-novo-intervalo.webp",
-      "bytes": 224500,
-      "sha256": "cf78033066c9917bd072f1d7495ac4357511f8fb84a77d77c9656bc9f750c377",
-      "parts": [
-        "cena-final-novo-intervalo.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-olho-768.webp",
-      "path": "client/src/assets/cena-final-olho-768.webp",
-      "bytes": 101318,
-      "sha256": "94fb81773aecd5d408a842a8067de47795c64db31748e18e37810ba54aa17f0d",
-      "parts": [
-        "cena-final-olho-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-final-olho.webp",
-      "path": "client/src/assets/cena-final-olho.webp",
-      "bytes": 260076,
-      "sha256": "c4a62366caf931d8a38be6664c143ffef0b3792d13d3a82f1b467fda5d5375ff",
-      "parts": [
-        "cena-final-olho.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-intervalo-768.webp",
-      "path": "client/src/assets/cena-intervalo-768.webp",
-      "bytes": 105214,
-      "sha256": "0c37dacd0410d244413689c9a0f935c5dd42cc7c639ace33b4c75d160322b71b",
-      "parts": [
-        "cena-intervalo-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-intervalo.webp",
-      "path": "client/src/assets/cena-intervalo.webp",
-      "bytes": 279796,
-      "sha256": "7ee26eb4c8cd6b6415a88ebd7320a8467072c8889465a8b3e130bfa336b104a3",
-      "parts": [
-        "cena-intervalo.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-lente-768.webp",
-      "path": "client/src/assets/cena-lente-768.webp",
-      "bytes": 122464,
-      "sha256": "6e658e7635ef09d69b7ed6efbe4545c408defa1e7a7a537117827974d515aca2",
-      "parts": [
-        "cena-lente-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-lente.webp",
-      "path": "client/src/assets/cena-lente.webp",
-      "bytes": 321132,
-      "sha256": "c0df85199d621815ec870a55883c392f870d4b86faec12f2ea03aef3f22621a0",
-      "parts": [
-        "cena-lente.webp.b64.part001",
-        "cena-lente.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-loucura-768.webp",
-      "path": "client/src/assets/cena-loucura-768.webp",
-      "bytes": 121872,
-      "sha256": "49000a9b247ed43649fc76a1769a6fefa322eb16136cfa4bca9d6cb810c7aec4",
-      "parts": [
-        "cena-loucura-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-loucura.webp",
-      "path": "client/src/assets/cena-loucura.webp",
-      "bytes": 316266,
-      "sha256": "8a8b75cf35d8096050c3fe42baf5cbdcabea4b0df507524be98e12b8a6735256",
-      "parts": [
-        "cena-loucura.webp.b64.part001",
-        "cena-loucura.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-mare-alta-768.webp",
-      "path": "client/src/assets/cena-mare-alta-768.webp",
-      "bytes": 125432,
-      "sha256": "47164526efd23ff2773695e2f1eb1cb946a01b3c384518fa991978da8d53047b",
-      "parts": [
-        "cena-mare-alta-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-mare-alta.webp",
-      "path": "client/src/assets/cena-mare-alta.webp",
-      "bytes": 326778,
-      "sha256": "f546c10c01e0d977b539f2ced75a39cd53e7c9fb34ce5523f633e1c335aeafbf",
-      "parts": [
-        "cena-mare-alta.webp.b64.part001",
-        "cena-mare-alta.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-mare-baixa-final-768.webp",
-      "path": "client/src/assets/cena-mare-baixa-final-768.webp",
-      "bytes": 67828,
-      "sha256": "761086d321ead7ee56277596bab4a0bc635410ef17d9c2bc33a845af7ee76bdd",
-      "parts": [
-        "cena-mare-baixa-final-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-mare-baixa-final.webp",
-      "path": "client/src/assets/cena-mare-baixa-final.webp",
-      "bytes": 202442,
-      "sha256": "d3613b5fac2a1a461cbb1d0ee988f2dbf0c3b6e12484eb36c50a1cff46216d67",
-      "parts": [
-        "cena-mare-baixa-final.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-mare-parada-768.webp",
-      "path": "client/src/assets/cena-mare-parada-768.webp",
-      "bytes": 109776,
-      "sha256": "86c52532fd122d769b2c50f37021b5e4971a37a552fc00434fd97c38ad5cc725",
-      "parts": [
-        "cena-mare-parada-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-mare-parada.webp",
-      "path": "client/src/assets/cena-mare-parada.webp",
-      "bytes": 275542,
-      "sha256": "bc10085b107dab9d79e310568d38a738224d1612f75c4506bfa0235e2c40f74d",
-      "parts": [
-        "cena-mare-parada.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-mecanismo-768.webp",
-      "path": "client/src/assets/cena-mecanismo-768.webp",
-      "bytes": 115566,
-      "sha256": "a3c75eb2c5499bed053bb13fbda46a8261fa5257b5e0dad0e8d4807ac2cc0aa7",
-      "parts": [
-        "cena-mecanismo-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-mecanismo.webp",
-      "path": "client/src/assets/cena-mecanismo.webp",
-      "bytes": 285556,
-      "sha256": "4eeeaed79a4e5eefd127fada76261f17842c37e132f1b73b459a6f2c4c681561",
-      "parts": [
-        "cena-mecanismo.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-nomes-768.webp",
-      "path": "client/src/assets/cena-nomes-768.webp",
-      "bytes": 109660,
-      "sha256": "68e2b6ad0e4412be408053b4ec5a4343b7ad504c8d18e6c225ec791408642698",
-      "parts": [
-        "cena-nomes-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-nomes.webp",
-      "path": "client/src/assets/cena-nomes.webp",
-      "bytes": 278374,
-      "sha256": "c4ed83c8d13c2ffb305e2863b038aec7803822cec20f35d7d4cbbcc9e8291134",
-      "parts": [
-        "cena-nomes.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-olho-final-768.webp",
-      "path": "client/src/assets/cena-olho-final-768.webp",
-      "bytes": 124200,
-      "sha256": "d657429e63fe8d23185f8d59120e97ca637e5ffea0c73441b477f28fc99fcbf9",
-      "parts": [
-        "cena-olho-final-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-olho-final.webp",
-      "path": "client/src/assets/cena-olho-final.webp",
-      "bytes": 328064,
-      "sha256": "c75bf057f3d64b1e149bf8be067e37ae3a54575482f254dbc78991cbfb5a2b3a",
-      "parts": [
-        "cena-olho-final.webp.b64.part001",
-        "cena-olho-final.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-pensao-768.webp",
-      "path": "client/src/assets/cena-pensao-768.webp",
-      "bytes": 122226,
-      "sha256": "7335182590e03fe89ab431ca2c350c6dfb022d6ec6a1ae36062b000f6cf396af",
-      "parts": [
-        "cena-pensao-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-pensao-interior-768.webp",
-      "path": "client/src/assets/cena-pensao-interior-768.webp",
-      "bytes": 110418,
-      "sha256": "61692a77d3ea8d1b298459e8a682194a9a04a06568719ad3798f463e276edee3",
-      "parts": [
-        "cena-pensao-interior-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-pensao-interior.webp",
-      "path": "client/src/assets/cena-pensao-interior.webp",
-      "bytes": 281990,
-      "sha256": "f710796c1e94a9ef99716d939ef19fac257c9df46d55fe32bc4cbb3149ca0e7a",
-      "parts": [
-        "cena-pensao-interior.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-pensao-noite-768.webp",
-      "path": "client/src/assets/cena-pensao-noite-768.webp",
-      "bytes": 69710,
-      "sha256": "e8134a37c41c076f5f0400994b0153a37c7d35046b12aaee4717d4325362ea13",
-      "parts": [
-        "cena-pensao-noite-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-pensao-noite.webp",
-      "path": "client/src/assets/cena-pensao-noite.webp",
-      "bytes": 171310,
-      "sha256": "391e08fc13946b72ce525c4ac2a58e5aa6af2f0c3c8b889c129bb7136be59cc2",
-      "parts": [
-        "cena-pensao-noite.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-pensao.webp",
-      "path": "client/src/assets/cena-pensao.webp",
-      "bytes": 311204,
-      "sha256": "3f7266bb4525a5188acffe0736ac2706cae37bc53549a9dc89fa3be2324bf843",
-      "parts": [
-        "cena-pensao.webp.b64.part001",
-        "cena-pensao.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-porto-768.webp",
-      "path": "client/src/assets/cena-porto-768.webp",
-      "bytes": 41098,
-      "sha256": "3dd555a965f718a8ae33c8e3da9cd6baa53396c59e04bcfb1b2ed17a0b72f1e6",
-      "parts": [
-        "cena-porto-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-porto-noite-768.webp",
-      "path": "client/src/assets/cena-porto-noite-768.webp",
-      "bytes": 27510,
-      "sha256": "da2e473d87d51d82bf99fd7328d37a7df458cbbad544f71efc60e937632efe47",
-      "parts": [
-        "cena-porto-noite-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-porto-noite.webp",
-      "path": "client/src/assets/cena-porto-noite.webp",
-      "bytes": 80540,
-      "sha256": "f656ed9fc67e1917bca19ab905845393e72874ac773746b7d0d0baf01f8aa3fe",
-      "parts": [
-        "cena-porto-noite.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-porto.webp",
-      "path": "client/src/assets/cena-porto.webp",
-      "bytes": 113340,
-      "sha256": "315393b1542af6b712396a733d2344259703fa4b3622d9805c2f0da75db8ce0c",
-      "parts": [
-        "cena-porto.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-praca-vidro-768.webp",
-      "path": "client/src/assets/cena-praca-vidro-768.webp",
-      "bytes": 102340,
-      "sha256": "6e81b19af3175b43719a92ea433b716765f579c629a3cfcaa16abf795a9b703d",
-      "parts": [
-        "cena-praca-vidro-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-praca-vidro.webp",
-      "path": "client/src/assets/cena-praca-vidro.webp",
-      "bytes": 263932,
-      "sha256": "3f37d5035e79a6e5df6fcb0859b742b395669ec2afa564a919f46bacc6ed17f7",
-      "parts": [
-        "cena-praca-vidro.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-praia-768.webp",
-      "path": "client/src/assets/cena-praia-768.webp",
-      "bytes": 104236,
-      "sha256": "16e58b932a954a87d89ac9004b28dd92699455ea53a022463a3ba6b871f12c0a",
-      "parts": [
-        "cena-praia-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-praia-exposta-768.webp",
-      "path": "client/src/assets/cena-praia-exposta-768.webp",
-      "bytes": 99866,
-      "sha256": "5c35095917e2d9975ab8c0498bc889d172ab3be5789494719a5cd617100c8844",
-      "parts": [
-        "cena-praia-exposta-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-praia-exposta.webp",
-      "path": "client/src/assets/cena-praia-exposta.webp",
-      "bytes": 263570,
-      "sha256": "3e1c447abab116569024b2f64ac75282e1ce464059f34f567dd765a804388eb1",
-      "parts": [
-        "cena-praia-exposta.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-praia-noite-768.webp",
-      "path": "client/src/assets/cena-praia-noite-768.webp",
-      "bytes": 67144,
-      "sha256": "3fb25ebe9c6e506af10e6bab4d5279035b7c7fd110729fc1e6b5f729190fac7a",
-      "parts": [
-        "cena-praia-noite-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-praia-noite.webp",
-      "path": "client/src/assets/cena-praia-noite.webp",
-      "bytes": 180154,
-      "sha256": "4d037890685c8d15e16ed67e9e93418eb126a58f166f373313875839516233f8",
-      "parts": [
-        "cena-praia-noite.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-praia.webp",
-      "path": "client/src/assets/cena-praia.webp",
-      "bytes": 271742,
-      "sha256": "4b771e957871a72b8e0a5a3d44cb2fade4bb1cb31b0c2cffc1c000e95453cd35",
-      "parts": [
-        "cena-praia.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-quarto-tobias-768.webp",
-      "path": "client/src/assets/cena-quarto-tobias-768.webp",
-      "bytes": 113070,
-      "sha256": "72a4eebb312d09c1912f84e53b8f60af4d5eecee6a37b57f23aca4cff425e598",
-      "parts": [
-        "cena-quarto-tobias-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-quarto-tobias.webp",
-      "path": "client/src/assets/cena-quarto-tobias.webp",
-      "bytes": 291042,
-      "sha256": "a1f10c01d2e719cb1defb7faa5a1081e07487961ca9222351fbff5759b97e1c1",
-      "parts": [
-        "cena-quarto-tobias.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-rua-ecos-768.webp",
-      "path": "client/src/assets/cena-rua-ecos-768.webp",
-      "bytes": 58830,
-      "sha256": "e744516b3f75e3be2af2b99948707242914657e24545c81ef8d2b81849013cfc",
-      "parts": [
-        "cena-rua-ecos-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-rua-ecos.webp",
-      "path": "client/src/assets/cena-rua-ecos.webp",
-      "bytes": 166412,
-      "sha256": "817bcfd560e2ad2868b6bbec61eedea72037a7448d41733582ab533e98ec177d",
-      "parts": [
-        "cena-rua-ecos.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-rua-final-768.webp",
-      "path": "client/src/assets/cena-rua-final-768.webp",
-      "bytes": 90902,
-      "sha256": "cb1693f456d9290dff23390dbf2fcc1d8cdb3d8a7a6ee3a82ac09d0cedbbeb68",
-      "parts": [
-        "cena-rua-final-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-rua-final.webp",
-      "path": "client/src/assets/cena-rua-final.webp",
-      "bytes": 242614,
-      "sha256": "ce5ab56197a24b941a12d683a7a8b987d4efbf2441efc018db6587bd612975af",
-      "parts": [
-        "cena-rua-final.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-rua-redes-768.webp",
-      "path": "client/src/assets/cena-rua-redes-768.webp",
-      "bytes": 116380,
-      "sha256": "09825a97c1f618005264730baa7bd84e60f1ca658deae155d6f662d222220115",
-      "parts": [
-        "cena-rua-redes-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-rua-redes-noite-768.webp",
-      "path": "client/src/assets/cena-rua-redes-noite-768.webp",
-      "bytes": 74658,
-      "sha256": "4010d9de350c755f017a865e1ff4b8079f1f0c44a6f14973d78ed53ddb67ae92",
-      "parts": [
-        "cena-rua-redes-noite-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-rua-redes-noite.webp",
-      "path": "client/src/assets/cena-rua-redes-noite.webp",
-      "bytes": 196616,
-      "sha256": "2b7f4c69db0f5c8ddbb82e551117764128d115887c0e7a02aca84cc11c10c87c",
-      "parts": [
-        "cena-rua-redes-noite.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-rua-redes.webp",
-      "path": "client/src/assets/cena-rua-redes.webp",
-      "bytes": 304126,
-      "sha256": "17420eb567a63d26edd817cbeca296146c0a42cae87aa878dfbe896b735bf028",
-      "parts": [
-        "cena-rua-redes.webp.b64.part001",
-        "cena-rua-redes.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-segredo-nome-768.webp",
-      "path": "client/src/assets/cena-segredo-nome-768.webp",
-      "bytes": 129908,
-      "sha256": "27d35bdc2ce21db981d3b4b8dd7f2a93640ab217ad7f0dd8e20836de2be73cc1",
-      "parts": [
-        "cena-segredo-nome-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-segredo-nome.webp",
-      "path": "client/src/assets/cena-segredo-nome.webp",
-      "bytes": 342222,
-      "sha256": "a376b1c5606f4c3028d5979fc9f5a1cf1d741058334aa8d2c4c332d6d381f92b",
-      "parts": [
-        "cena-segredo-nome.webp.b64.part001",
-        "cena-segredo-nome.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-segredo-piscou-768.webp",
-      "path": "client/src/assets/cena-segredo-piscou-768.webp",
-      "bytes": 150226,
-      "sha256": "7d039ab54eaafee4c047deaba45ae16e9631b165c851ebdbc762f4bfb91729ff",
-      "parts": [
-        "cena-segredo-piscou-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-segredo-piscou.webp",
-      "path": "client/src/assets/cena-segredo-piscou.webp",
-      "bytes": 333758,
-      "sha256": "f4cb3009a368b40dcd0bf8e95784ae7ff07b0dd86aaaa3fed0ca582f70c35bd8",
-      "parts": [
-        "cena-segredo-piscou.webp.b64.part001",
-        "cena-segredo-piscou.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "cena-sonho-768.webp",
-      "path": "client/src/assets/cena-sonho-768.webp",
-      "bytes": 58932,
-      "sha256": "87efa66dd3b5b5cbdbc331de83723f94a7c0a5382626c6aa3abb5786ffab8ced",
-      "parts": [
-        "cena-sonho-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-sonho.webp",
-      "path": "client/src/assets/cena-sonho.webp",
-      "bytes": 161652,
-      "sha256": "927772274786f53babc2f16a1d8be0eef8b596a9b7010d6f9a03a7cd8c62d42d",
-      "parts": [
-        "cena-sonho.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-trilha-farol-768.webp",
-      "path": "client/src/assets/cena-trilha-farol-768.webp",
-      "bytes": 110998,
-      "sha256": "28a9d916e6d0a77e69561b88cbc356ebce04ca9d622cf613f27b7e576869ce89",
-      "parts": [
-        "cena-trilha-farol-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-trilha-farol.webp",
-      "path": "client/src/assets/cena-trilha-farol.webp",
-      "bytes": 287198,
-      "sha256": "902d31c87269ba65af80cf1ce2f301d0bd560fc91ae00af14cab4dc6ff858b22",
-      "parts": [
-        "cena-trilha-farol.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-vidro-rachado-768.webp",
-      "path": "client/src/assets/cena-vidro-rachado-768.webp",
-      "bytes": 76046,
-      "sha256": "0a01dad81524588c203649e8b7bb4f8317e8769e21dc6b76114335d021e37c86",
-      "parts": [
-        "cena-vidro-rachado-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-vidro-rachado.webp",
-      "path": "client/src/assets/cena-vidro-rachado.webp",
-      "bytes": 205044,
-      "sha256": "a198b5a33b5df3ccc6ecf6ce0629f3a854e895fa7e1ce16f19aefc7b7cd345a8",
-      "parts": [
-        "cena-vidro-rachado.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-vila-noite-768.webp",
-      "path": "client/src/assets/cena-vila-noite-768.webp",
-      "bytes": 107738,
-      "sha256": "c52b42c9a46d3bbef63766f2c7c0cad3be33e10bd13c095ee2f54882c23d40f9",
-      "parts": [
-        "cena-vila-noite-768.webp.b64"
-      ]
-    },
-    {
-      "file": "cena-vila-noite.webp",
-      "path": "client/src/assets/cena-vila-noite.webp",
-      "bytes": 292898,
-      "sha256": "db18f71884402953ab14e53a2020d41e1e10243577be6cad1a632492c8525fee",
-      "parts": [
-        "cena-vila-noite.webp.b64"
-      ]
-    },
-    {
-      "file": "emblema-farol-192.webp",
-      "path": "client/src/assets/emblema-farol-192.webp",
-      "bytes": 11626,
-      "sha256": "dcc0993846076bc14b2705f83afdb94542245fee3aa6c3fb7eefc4a74f33b739",
-      "parts": [
-        "emblema-farol-192.webp.b64"
-      ]
-    },
-    {
-      "file": "emblema-farol.webp",
-      "path": "client/src/assets/emblema-farol.webp",
-      "bytes": 45116,
-      "sha256": "68ed6d555b945c7852cdd590890f4ea2cc4b811131b04080c8f2c49c9faa4697",
-      "parts": [
-        "emblema-farol.webp.b64"
-      ]
-    },
-    {
-      "file": "favicon-180.png",
-      "path": "client/public/favicon-180.png",
-      "bytes": 85086,
-      "sha256": "39d9ba731a2616d59cf658aec25a3b4514fab0bb480c10aacc687da35838c97b",
-      "parts": [
-        "favicon-180.png.b64"
-      ]
-    },
-    {
-      "file": "favicon-32.png",
-      "path": "client/public/favicon-32.png",
-      "bytes": 3124,
-      "sha256": "e413a9c2cc3ee87af4058641069232e8deeacddbc75c9ffaef9778ac7f480cac",
-      "parts": [
-        "favicon-32.png.b64"
-      ]
-    },
-    {
-      "file": "favicon.ico",
-      "path": "client/public/favicon.ico",
-      "bytes": 4014,
-      "sha256": "bcd2633d7d394a07b99586dd21a1eb6db0b3bd7baf208e51b2ea9acec13e6030",
-      "parts": [
-        "favicon.ico.b64"
-      ]
-    },
-    {
-      "file": "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
-      "path": "client/src/assets/media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
-      "bytes": 1064192,
-      "sha256": "f02501d7c665c247b40a3fcc3f13164440066479c298d304ff62852760725a1d",
-      "parts": [
-        "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp.b64.part001",
-        "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp.b64.part002",
-        "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp.b64.part003",
-        "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp.b64.part004"
-      ]
-    },
-    {
-      "file": "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp",
-      "path": "client/src/assets/media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp",
-      "bytes": 1127546,
-      "sha256": "39cb4878392c001842b59da6cf9e543572aec6a375a34473a6f5d85f448bb86b",
-      "parts": [
-        "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp.b64.part001",
-        "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp.b64.part002",
-        "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp.b64.part003",
-        "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp.b64.part004"
-      ]
-    },
-    {
-      "file": "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp",
-      "path": "client/src/assets/media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp",
-      "bytes": 1045764,
-      "sha256": "f903f45c0f9cd3e1e6974f6612d511ba5c8b9334628e30c0ad4a7fd1e74989e5",
-      "parts": [
-        "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp.b64.part001",
-        "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp.b64.part002",
-        "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp.b64.part003",
-        "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp.b64.part004"
-      ]
-    },
-    {
-      "file": "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp",
-      "path": "client/src/assets/media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp",
-      "bytes": 1247218,
-      "sha256": "8c1dd9b43b6f99b30b81d2f0e78d92b046b813fbc350bf3a0152cf6df5e53321",
-      "parts": [
-        "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part001",
-        "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part002",
-        "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part003",
-        "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part004",
-        "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part005"
-      ]
-    },
-    {
-      "file": "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp",
-      "path": "client/src/assets/media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp",
-      "bytes": 1132528,
-      "sha256": "bdac37b3fb3d66ae47717424a46e7cc1f4046f88fbfba10fc739b3c72a0bdd4c",
-      "parts": [
-        "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp.b64.part001",
-        "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp.b64.part002",
-        "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp.b64.part003",
-        "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp.b64.part004"
-      ]
-    },
-    {
-      "file": "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp",
-      "path": "client/src/assets/media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp",
-      "bytes": 1246906,
-      "sha256": "129f3d80955fb5696a083f9f55445e2b682b158bdef960e0b8c83b67869d9d07",
-      "parts": [
-        "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part001",
-        "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part002",
-        "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part003",
-        "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part004",
-        "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part005"
-      ]
-    },
-    {
-      "file": "menu-hero-768.webp",
-      "path": "client/src/assets/menu-hero-768.webp",
-      "bytes": 112754,
-      "sha256": "5ab65769a7b1647161800a095aa78cd7205d5e0a5c3f1d8c5fbdde5140d7a04d",
-      "parts": [
-        "menu-hero-768.webp.b64"
-      ]
-    },
-    {
-      "file": "menu-hero.webp",
-      "path": "client/src/assets/menu-hero.webp",
-      "bytes": 295818,
-      "sha256": "5d0a38c71b6390ca426d1cbf0d245535ff4d49c028a81b6db4d67cab63ff3bea",
-      "parts": [
-        "menu-hero.webp.b64"
-      ]
-    },
-    {
-      "file": "platina-vigilia-completa-540.webp",
-      "path": "client/src/assets/platina-vigilia-completa-540.webp",
-      "bytes": 130616,
-      "sha256": "1d34bc80286a1c3a6f84941b692f254918fba510ecaf9fbb373ac7372ab869ab",
-      "parts": [
-        "platina-vigilia-completa-540.webp.b64"
-      ]
-    },
-    {
-      "file": "platina-vigilia-completa.webp",
-      "path": "client/src/assets/platina-vigilia-completa.webp",
-      "bytes": 314402,
-      "sha256": "200c0af804577ca8fc488ea2e73b14fbf9a6402f2105067726daaf0a84119328",
-      "parts": [
-        "platina-vigilia-completa.webp.b64.part001",
-        "platina-vigilia-completa.webp.b64.part002"
-      ]
-    },
-    {
-      "file": "retrato-anselmo-estranha-320.webp",
-      "path": "client/src/assets/retrato-anselmo-estranha-320.webp",
-      "bytes": 27640,
-      "sha256": "f1b18a27975770ee02470bd00b54d851cd33e5c727ff7effc80e07d0dafbafd3",
-      "parts": [
-        "retrato-anselmo-estranha-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-anselmo-estranha.webp",
-      "path": "client/src/assets/retrato-anselmo-estranha.webp",
-      "bytes": 56962,
-      "sha256": "f5d89e255c5bfab51f01c8a38362d1f7b7b5eb3090228ce2897fef8068658ae8",
-      "parts": [
-        "retrato-anselmo-estranha.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-anselmo-exausta-320.webp",
-      "path": "client/src/assets/retrato-anselmo-exausta-320.webp",
-      "bytes": 27704,
-      "sha256": "9dba674aeb0a9df2864cb1a091691843cb43c2f66dffd10e53ad845d6201dede",
-      "parts": [
-        "retrato-anselmo-exausta-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-anselmo-exausta.webp",
-      "path": "client/src/assets/retrato-anselmo-exausta.webp",
-      "bytes": 63418,
-      "sha256": "44b9f0ec809b1ea1c2aa3261acf6847516db7fa3909c7bbc9ed44b018f6630ce",
-      "parts": [
-        "retrato-anselmo-exausta.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-anselmo-neutra-320.webp",
-      "path": "client/src/assets/retrato-anselmo-neutra-320.webp",
-      "bytes": 26222,
-      "sha256": "af8d69e5354979f4764d060563fedcd8716293a4764558192332a054d505904a",
-      "parts": [
-        "retrato-anselmo-neutra-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-anselmo-neutra.webp",
-      "path": "client/src/assets/retrato-anselmo-neutra.webp",
-      "bytes": 54704,
-      "sha256": "af63d30cb84584608d6fb939efe097ab682a5cd591e7e1f5646a1cd964cc1c75",
-      "parts": [
-        "retrato-anselmo-neutra.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-anselmo-tensa-320.webp",
-      "path": "client/src/assets/retrato-anselmo-tensa-320.webp",
-      "bytes": 26452,
-      "sha256": "3432be4e9352e289d50b3b7caf3d1c6bc2ecbd86b3b60ff7cba355535191b531",
-      "parts": [
-        "retrato-anselmo-tensa-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-anselmo-tensa.webp",
-      "path": "client/src/assets/retrato-anselmo-tensa.webp",
-      "bytes": 55166,
-      "sha256": "ea5a16d729c567211f725ab0c9242b28fb0a0ff8350f517d05365c09646f18d0",
-      "parts": [
-        "retrato-anselmo-tensa.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-ines-estranha-320.webp",
-      "path": "client/src/assets/retrato-ines-estranha-320.webp",
-      "bytes": 28224,
-      "sha256": "5ab1ab9ba683780e8d076b6565875150fef7c28845738a8adc82f60b5eb5c8a2",
-      "parts": [
-        "retrato-ines-estranha-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-ines-estranha.webp",
-      "path": "client/src/assets/retrato-ines-estranha.webp",
-      "bytes": 59996,
-      "sha256": "493e4ca1f8797f1d555ca99a78031e024182186dd26e678963af875b3704620a",
-      "parts": [
-        "retrato-ines-estranha.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-ines-exausta-320.webp",
-      "path": "client/src/assets/retrato-ines-exausta-320.webp",
-      "bytes": 27224,
-      "sha256": "d5cdf16bd43ec36dff9ba130a3f924683b735d0f81125da5ae884b3876bd18f2",
-      "parts": [
-        "retrato-ines-exausta-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-ines-exausta.webp",
-      "path": "client/src/assets/retrato-ines-exausta.webp",
-      "bytes": 64148,
-      "sha256": "44566bed95d40c65d987b08d1d8669c4360fc05291aa1f4093f205aa3e0b8ce0",
-      "parts": [
-        "retrato-ines-exausta.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-ines-neutra-320.webp",
-      "path": "client/src/assets/retrato-ines-neutra-320.webp",
-      "bytes": 26396,
-      "sha256": "6429a60d4b65d2b4dfdd46f36c58bdb86c6a0bbdd3845415601c7cbf04435436",
-      "parts": [
-        "retrato-ines-neutra-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-ines-neutra.webp",
-      "path": "client/src/assets/retrato-ines-neutra.webp",
-      "bytes": 56066,
-      "sha256": "92a002cda69631442db9fac3cb1421136557d2e6820e8ea661f9c50f0a1bbe47",
-      "parts": [
-        "retrato-ines-neutra.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-ines-tensa-320.webp",
-      "path": "client/src/assets/retrato-ines-tensa-320.webp",
-      "bytes": 27180,
-      "sha256": "1d70d737d2e2d0e8685e8754123c5d8d7c8b0d0b6bb775a06a315a961ce18122",
-      "parts": [
-        "retrato-ines-tensa-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-ines-tensa.webp",
-      "path": "client/src/assets/retrato-ines-tensa.webp",
-      "bytes": 56732,
-      "sha256": "f59221dfb975b9c19f477495f9e2d8fee6fe8e3233cde1f3d84bca46b489c967",
-      "parts": [
-        "retrato-ines-tensa.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-livia-estranha-320.webp",
-      "path": "client/src/assets/retrato-livia-estranha-320.webp",
-      "bytes": 26546,
-      "sha256": "259b62c67228871c3a18ff38dbcdbdb86e6256ec344076e0364eeb607f72c998",
-      "parts": [
-        "retrato-livia-estranha-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-livia-estranha.webp",
-      "path": "client/src/assets/retrato-livia-estranha.webp",
-      "bytes": 54314,
-      "sha256": "dbab8a84f619be57272031209badc44158d62ba1051f82899d7338730cfb59ae",
-      "parts": [
-        "retrato-livia-estranha.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-livia-exausta-320.webp",
-      "path": "client/src/assets/retrato-livia-exausta-320.webp",
-      "bytes": 29554,
-      "sha256": "d4f8303ab15fc18ae338e3902b96593a259fb571fe92c0d70bb03d4008a47b3f",
-      "parts": [
-        "retrato-livia-exausta-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-livia-exausta.webp",
-      "path": "client/src/assets/retrato-livia-exausta.webp",
-      "bytes": 65962,
-      "sha256": "96ac98afbb4b3b1c1a295eb60b80f353dd32495659ca7a8518f71ce0d01af182",
-      "parts": [
-        "retrato-livia-exausta.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-livia-neutra-320.webp",
-      "path": "client/src/assets/retrato-livia-neutra-320.webp",
-      "bytes": 25360,
-      "sha256": "22fc0b97b04968b7a14e94e2893ce1294239d5f3cd773fa78147c6f6958bdf3c",
-      "parts": [
-        "retrato-livia-neutra-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-livia-neutra.webp",
-      "path": "client/src/assets/retrato-livia-neutra.webp",
-      "bytes": 52146,
-      "sha256": "9e583901262a7f4207c87d2e5fa37c03e7cea89a3b89407c65bae10c9ea46d59",
-      "parts": [
-        "retrato-livia-neutra.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-livia-tensa-320.webp",
-      "path": "client/src/assets/retrato-livia-tensa-320.webp",
-      "bytes": 24550,
-      "sha256": "71c6f4d62699e403f1a9aada21bda2cf26e015f860761bf9f5eca7e4e6ed37d8",
-      "parts": [
-        "retrato-livia-tensa-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-livia-tensa.webp",
-      "path": "client/src/assets/retrato-livia-tensa.webp",
-      "bytes": 50850,
-      "sha256": "f478d3d300af91691da2b3a8c9ef2c74092ce83179dbd4a5d41a7b3b13f4bcea",
-      "parts": [
-        "retrato-livia-tensa.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-marta-estranha-320.webp",
-      "path": "client/src/assets/retrato-marta-estranha-320.webp",
-      "bytes": 34238,
-      "sha256": "4d170f46a75245fba1efa470dd908c1ab6e49b4d3a0ed032497703e4c9305442",
-      "parts": [
-        "retrato-marta-estranha-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-marta-estranha.webp",
-      "path": "client/src/assets/retrato-marta-estranha.webp",
-      "bytes": 72206,
-      "sha256": "8129d09462e9c6fa5afaf4b6e24c4c4ab91d9cf0ec73ad079d31575ab2da73d1",
-      "parts": [
-        "retrato-marta-estranha.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-marta-exausta-320.webp",
-      "path": "client/src/assets/retrato-marta-exausta-320.webp",
-      "bytes": 39118,
-      "sha256": "3255a36e952d74c61243942b9fa8ab2bf90199efc7a0c51276c0da08e060c746",
-      "parts": [
-        "retrato-marta-exausta-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-marta-exausta.webp",
-      "path": "client/src/assets/retrato-marta-exausta.webp",
-      "bytes": 90220,
-      "sha256": "014f288ae796256026b4ba35ee314c5354ead785fded8e817aa93fbab5b3271e",
-      "parts": [
-        "retrato-marta-exausta.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-marta-neutra-320.webp",
-      "path": "client/src/assets/retrato-marta-neutra-320.webp",
-      "bytes": 33712,
-      "sha256": "7e0228e1c55eb0c5d58077e3e0878d753aea69ee07a298b4689ec582f91aba0a",
-      "parts": [
-        "retrato-marta-neutra-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-marta-neutra.webp",
-      "path": "client/src/assets/retrato-marta-neutra.webp",
-      "bytes": 70954,
-      "sha256": "b9ff942c7531fc60c6cc9f7112838f8355d193226ff243dcaafe1ffff5b1f715",
-      "parts": [
-        "retrato-marta-neutra.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-marta-tensa-320.webp",
-      "path": "client/src/assets/retrato-marta-tensa-320.webp",
-      "bytes": 34220,
-      "sha256": "354f0eafba7018fc1ffdeff6d0df1be9116f99e0525f9374b02ea81258bb34d9",
-      "parts": [
-        "retrato-marta-tensa-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-marta-tensa.webp",
-      "path": "client/src/assets/retrato-marta-tensa.webp",
-      "bytes": 71868,
-      "sha256": "51e9889fe31b42ea42a56663072e95359b930603b9262824767341349880c019",
-      "parts": [
-        "retrato-marta-tensa.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-odete-estranha-320.webp",
-      "path": "client/src/assets/retrato-odete-estranha-320.webp",
-      "bytes": 36740,
-      "sha256": "af6b26a98a7ba9eb6c7402a498bb6e059f8e6207d649086e187260b845ae60f6",
-      "parts": [
-        "retrato-odete-estranha-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-odete-estranha.webp",
-      "path": "client/src/assets/retrato-odete-estranha.webp",
-      "bytes": 73156,
-      "sha256": "9a57cf92fb2ca6bc2f77d2600f0324700b594118bb36fa557b39f58a461ed8c6",
-      "parts": [
-        "retrato-odete-estranha.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-odete-exausta-320.webp",
-      "path": "client/src/assets/retrato-odete-exausta-320.webp",
-      "bytes": 35494,
-      "sha256": "080b1191d7a46ce714fb3bd881b6bbaa06f2ad871dd2c98398d6c67b0b64dfa5",
-      "parts": [
-        "retrato-odete-exausta-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-odete-exausta.webp",
-      "path": "client/src/assets/retrato-odete-exausta.webp",
-      "bytes": 81182,
-      "sha256": "53207a99e9a091cc53be62dd8ce0fd248090da6e51afb33e58cb881ca754bfe0",
-      "parts": [
-        "retrato-odete-exausta.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-odete-neutra-320.webp",
-      "path": "client/src/assets/retrato-odete-neutra-320.webp",
-      "bytes": 34334,
-      "sha256": "26c1d6ed76c0ad6de7e0164c015b5c12b2f1d9ae26cea01adca599135db36d31",
-      "parts": [
-        "retrato-odete-neutra-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-odete-neutra.webp",
-      "path": "client/src/assets/retrato-odete-neutra.webp",
-      "bytes": 68264,
-      "sha256": "268b33ecaf5a51cd14309e036ac5a5f1aca666273bbf78bb98b76dbeda0583c2",
-      "parts": [
-        "retrato-odete-neutra.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-odete-tensa-320.webp",
-      "path": "client/src/assets/retrato-odete-tensa-320.webp",
-      "bytes": 35810,
-      "sha256": "9b0fc8b09c9a579a0d3d5d01d0b609ea602546ec583280034b003d0b4f8a6436",
-      "parts": [
-        "retrato-odete-tensa-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-odete-tensa.webp",
-      "path": "client/src/assets/retrato-odete-tensa.webp",
-      "bytes": 70622,
-      "sha256": "354007a21d24c1b391add59ac1b27f9eca1c20a61f603cad69a465243b041fc8",
-      "parts": [
-        "retrato-odete-tensa.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-silas-estranha-320.webp",
-      "path": "client/src/assets/retrato-silas-estranha-320.webp",
-      "bytes": 36560,
-      "sha256": "b2b09fd29e88a9f14f9956f191c3856bf0ce2b94ee4e6329c3dacf390ce90dd1",
-      "parts": [
-        "retrato-silas-estranha-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-silas-estranha.webp",
-      "path": "client/src/assets/retrato-silas-estranha.webp",
-      "bytes": 76414,
-      "sha256": "0dfdba4b285951e73b601c0b65ba6ab8143354a8c26e0523ed142fc742b55d71",
-      "parts": [
-        "retrato-silas-estranha.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-silas-exausta-320.webp",
-      "path": "client/src/assets/retrato-silas-exausta-320.webp",
-      "bytes": 38390,
-      "sha256": "88b6c75b4a3c2577b1262232a6a392c28a53559edc9fb71c993b0d12ac9c9d1e",
-      "parts": [
-        "retrato-silas-exausta-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-silas-exausta.webp",
-      "path": "client/src/assets/retrato-silas-exausta.webp",
-      "bytes": 88428,
-      "sha256": "880ec4a0e60274bb934cbd3b4e449a822d9692e5d5c88f05fb3dbee08edf0742",
-      "parts": [
-        "retrato-silas-exausta.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-silas-neutra-320.webp",
-      "path": "client/src/assets/retrato-silas-neutra-320.webp",
-      "bytes": 37052,
-      "sha256": "0d6cab0d74a3e17b67c9042fe8af33e8a5745c26c756f729a7e32789dafccff4",
-      "parts": [
-        "retrato-silas-neutra-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-silas-neutra.webp",
-      "path": "client/src/assets/retrato-silas-neutra.webp",
-      "bytes": 76904,
-      "sha256": "307d69d299f2d7ef2deaa8261028eb118048ef3d516a42659630c8b1e738db15",
-      "parts": [
-        "retrato-silas-neutra.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-silas-tensa-320.webp",
-      "path": "client/src/assets/retrato-silas-tensa-320.webp",
-      "bytes": 35208,
-      "sha256": "9bde22370a4c7393a0e27ece8ec582f71e44eed5e60058d0d87ecee3a65b97c6",
-      "parts": [
-        "retrato-silas-tensa-320.webp.b64"
-      ]
-    },
-    {
-      "file": "retrato-silas-tensa.webp",
-      "path": "client/src/assets/retrato-silas-tensa.webp",
-      "bytes": 73364,
-      "sha256": "f23cd42717b9b56c07496ae01dc2254d01fd0b07157cd05a879336bd328ccded",
-      "parts": [
-        "retrato-silas-tensa.webp.b64"
-      ]
-    }
-  ]
+ "assets": [
+  {
+   "file": "cena-abismo-768.webp",
+   "path": "client/src/assets/cena-abismo-768.webp",
+   "bytes": 116924,
+   "sha256": "7dd12ae76f4b8fabb3dcb7bf7fa33a90acc1e8dee3358aa090c8b1f227451fb9",
+   "parts": [
+    "cena-abismo-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-abismo.webp",
+   "path": "client/src/assets/cena-abismo.webp",
+   "bytes": 317966,
+   "sha256": "0e22484affc6302b7a968c2951f9c8de31d2e2ba062e364e7b744085a8e62026",
+   "parts": [
+    "cena-abismo.webp.b64.part001",
+    "cena-abismo.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-amanhecer-768.webp",
+   "path": "client/src/assets/cena-amanhecer-768.webp",
+   "bytes": 93010,
+   "sha256": "1c36c0793d07792b4e174f0d749a0def539ee4a1a157294d08f19ff587a3ef7f",
+   "parts": [
+    "cena-amanhecer-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-amanhecer.webp",
+   "path": "client/src/assets/cena-amanhecer.webp",
+   "bytes": 244900,
+   "sha256": "8686073a95ff894f5914c7511209162d483d538f2917c84a88012d33cd5e726e",
+   "parts": [
+    "cena-amanhecer.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-arquivo-768.webp",
+   "path": "client/src/assets/cena-arquivo-768.webp",
+   "bytes": 111734,
+   "sha256": "71c89e4931b4e837c1a23caab11f8083a6b9353e6889c934f739465940f99af4",
+   "parts": [
+    "cena-arquivo-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-arquivo.webp",
+   "path": "client/src/assets/cena-arquivo.webp",
+   "bytes": 291514,
+   "sha256": "fbcea2b8cbc2194ec8c1dc22f1a69baeac34dc63a637a056d0e94e916fc3a240",
+   "parts": [
+    "cena-arquivo.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-barco-768.webp",
+   "path": "client/src/assets/cena-barco-768.webp",
+   "bytes": 49516,
+   "sha256": "9ee926b301e6a82fa88794506d196e0111455fc6124854eafc1475d543089222",
+   "parts": [
+    "cena-barco-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-barco.webp",
+   "path": "client/src/assets/cena-barco.webp",
+   "bytes": 154614,
+   "sha256": "2e9aa2fe91bdb0e6f4ebc2d071f65c2d17e9b1f66b1923c95862500d443037e1",
+   "parts": [
+    "cena-barco.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-cais-vidro-768.webp",
+   "path": "client/src/assets/cena-cais-vidro-768.webp",
+   "bytes": 72664,
+   "sha256": "25d00f1c02a54675876ec07a08964a06f296d90d65d75faee2d8f9f17901d0a8",
+   "parts": [
+    "cena-cais-vidro-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-cais-vidro.webp",
+   "path": "client/src/assets/cena-cais-vidro.webp",
+   "bytes": 189368,
+   "sha256": "76caf344250ba27fad96d718a6d03a631e04df9ef89525391a7a9c3080ee7a5b",
+   "parts": [
+    "cena-cais-vidro.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-capela-768.webp",
+   "path": "client/src/assets/cena-capela-768.webp",
+   "bytes": 108054,
+   "sha256": "fb9db9a0696c65bba433fad857c31e961c1f1d768718bab8c1307715ce5fc7c4",
+   "parts": [
+    "cena-capela-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-capela-noite-768.webp",
+   "path": "client/src/assets/cena-capela-noite-768.webp",
+   "bytes": 64708,
+   "sha256": "12a1440c4bc8f4d728a2ba00c276f5c96235c0e597c748dde4e758970ead4e19",
+   "parts": [
+    "cena-capela-noite-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-capela-noite.webp",
+   "path": "client/src/assets/cena-capela-noite.webp",
+   "bytes": 161850,
+   "sha256": "eb4f5e99a247f586d3d984ab5d3c72f55a12509dade08bf733eaa7cd8eafab15",
+   "parts": [
+    "cena-capela-noite.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-capela-submersa-768.webp",
+   "path": "client/src/assets/cena-capela-submersa-768.webp",
+   "bytes": 114052,
+   "sha256": "b2ae4d710d544c6590a0fe18e58053692b685caba2ab1f8e5a02c8b6e7f9f9cf",
+   "parts": [
+    "cena-capela-submersa-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-capela-submersa.webp",
+   "path": "client/src/assets/cena-capela-submersa.webp",
+   "bytes": 278762,
+   "sha256": "f263a28eaebe0f001fb22ee018f2f8361769f262688213574c02b7b279840bd8",
+   "parts": [
+    "cena-capela-submersa.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-capela.webp",
+   "path": "client/src/assets/cena-capela.webp",
+   "bytes": 284000,
+   "sha256": "4dc805100c62f5de5cce8a3574ec3f1a0cdd55fdb9eaa730149e3d57217ab56e",
+   "parts": [
+    "cena-capela.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-carta-tobias-768.webp",
+   "path": "client/src/assets/cena-carta-tobias-768.webp",
+   "bytes": 124236,
+   "sha256": "468790ffcf134335803a02faea12c73feb5acdf0da7cfa7f78b949a02ea15dbc",
+   "parts": [
+    "cena-carta-tobias-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-carta-tobias.webp",
+   "path": "client/src/assets/cena-carta-tobias.webp",
+   "bytes": 318664,
+   "sha256": "b1886d9395e02692b021ae257a8730b1251982dd754d909b30ce360048883f8b",
+   "parts": [
+    "cena-carta-tobias.webp.b64.part001",
+    "cena-carta-tobias.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-casa-768.webp",
+   "path": "client/src/assets/cena-casa-768.webp",
+   "bytes": 117904,
+   "sha256": "c1f757efdc12341dd0ff5c39b73f11167ea1fb8c20e9321c38425ca2a9980ad6",
+   "parts": [
+    "cena-casa-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-casa.webp",
+   "path": "client/src/assets/cena-casa.webp",
+   "bytes": 299820,
+   "sha256": "2ba8ddd87553278701b7ec1cac70dd776437eec5787cdfdefd8e2101888fb8d2",
+   "parts": [
+    "cena-casa.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-caverna-768.webp",
+   "path": "client/src/assets/cena-caverna-768.webp",
+   "bytes": 97328,
+   "sha256": "eac41af3430812371682dd7f5cb6d0c9bfc33c65aa7d3cae1619f09ff56e3c46",
+   "parts": [
+    "cena-caverna-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-caverna.webp",
+   "path": "client/src/assets/cena-caverna.webp",
+   "bytes": 238710,
+   "sha256": "31f609c0e6fd3e7d66ce3943339712b712f53a2b5f11dbd011911dca104df3b1",
+   "parts": [
+    "cena-caverna.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-cidade-768.webp",
+   "path": "client/src/assets/cena-cidade-768.webp",
+   "bytes": 120352,
+   "sha256": "f84412492e6255e2ff688d1e3efe19ecb76480b9ccec534470a16084e0996b46",
+   "parts": [
+    "cena-cidade-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-cidade.webp",
+   "path": "client/src/assets/cena-cidade.webp",
+   "bytes": 299382,
+   "sha256": "57d96c90ac4308ebfec9a2619f57bedd216317385569495c1ef188b726882807",
+   "parts": [
+    "cena-cidade.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-escada-farol-768.webp",
+   "path": "client/src/assets/cena-escada-farol-768.webp",
+   "bytes": 133832,
+   "sha256": "9fb645d4962ed8eef8977bcd4cc9dcd32ac0334a4f695eb9ffd8c83064028245",
+   "parts": [
+    "cena-escada-farol-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-escada-farol.webp",
+   "path": "client/src/assets/cena-escada-farol.webp",
+   "bytes": 358168,
+   "sha256": "da5389db3c1c1c7fa9a3de249d4614e7b1465239fcc6c914e133c50c23a0b2a0",
+   "parts": [
+    "cena-escada-farol.webp.b64.part001",
+    "cena-escada-farol.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-farol-768.webp",
+   "path": "client/src/assets/cena-farol-768.webp",
+   "bytes": 130416,
+   "sha256": "c0caa34947cdd4a844f5e18d1bd5ee162332fc89bcd484caecbb64c0fd77c669",
+   "parts": [
+    "cena-farol-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-farol-noite-768.webp",
+   "path": "client/src/assets/cena-farol-noite-768.webp",
+   "bytes": 82074,
+   "sha256": "1d25e4936573f9c3ab208c79d000c933d41c67b10ec30dfddbea6e16374069fe",
+   "parts": [
+    "cena-farol-noite-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-farol-noite.webp",
+   "path": "client/src/assets/cena-farol-noite.webp",
+   "bytes": 205300,
+   "sha256": "27e787ee3315701626d12aea885c74cf4fc61a5e85b1a2d902926dec759810c0",
+   "parts": [
+    "cena-farol-noite.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-farol.webp",
+   "path": "client/src/assets/cena-farol.webp",
+   "bytes": 336446,
+   "sha256": "defd8bb41ede0ee340274b34eb0048a29c1af7d3884f3505e54ee98d24cc028e",
+   "parts": [
+    "cena-farol.webp.b64.part001",
+    "cena-farol.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-final-amanhecer-comum-768.webp",
+   "path": "client/src/assets/cena-final-amanhecer-comum-768.webp",
+   "bytes": 90752,
+   "sha256": "a8bddf03d2dd2a5807d3aa935bdf4cbedd0f8e920934ecdbbc50091a74896359",
+   "parts": [
+    "cena-final-amanhecer-comum-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-amanhecer-comum.webp",
+   "path": "client/src/assets/cena-final-amanhecer-comum.webp",
+   "bytes": 234896,
+   "sha256": "1562413925704df4c14c1da0afbb7fe6e480ac5b8247a2c64d18929ba9f9dc20",
+   "parts": [
+    "cena-final-amanhecer-comum.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-loucura-vigilia-768.webp",
+   "path": "client/src/assets/cena-final-loucura-vigilia-768.webp",
+   "bytes": 109220,
+   "sha256": "6e3bf624142b3e3e18c02f748468e5dba95e6456b0295ea155f2c315402cae0b",
+   "parts": [
+    "cena-final-loucura-vigilia-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-loucura-vigilia.webp",
+   "path": "client/src/assets/cena-final-loucura-vigilia.webp",
+   "bytes": 265974,
+   "sha256": "fdb0e3ee879ea463415acda4f6f306c49f13d8b017a3d99ac6a5006c4ec7ddf1",
+   "parts": [
+    "cena-final-loucura-vigilia.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-nome-ao-mar-768.webp",
+   "path": "client/src/assets/cena-final-nome-ao-mar-768.webp",
+   "bytes": 97930,
+   "sha256": "cc9e2d9ce63fe2b74ee863e7a6e505b6cdf02da68c9e65adfbc4da6ad9dd2274",
+   "parts": [
+    "cena-final-nome-ao-mar-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-nome-ao-mar.webp",
+   "path": "client/src/assets/cena-final-nome-ao-mar.webp",
+   "bytes": 263566,
+   "sha256": "4ac70f0a6fed89ce01b4694b4e4de2fdc2b7654543895a2b956f79ddd9bcb819",
+   "parts": [
+    "cena-final-nome-ao-mar.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-novo-intervalo-768.webp",
+   "path": "client/src/assets/cena-final-novo-intervalo-768.webp",
+   "bytes": 86722,
+   "sha256": "80c68399fcdc0ba4d72c616052cfb26cf8ef72e8fd108c6a9487d2044692f307",
+   "parts": [
+    "cena-final-novo-intervalo-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-novo-intervalo.webp",
+   "path": "client/src/assets/cena-final-novo-intervalo.webp",
+   "bytes": 224500,
+   "sha256": "cf78033066c9917bd072f1d7495ac4357511f8fb84a77d77c9656bc9f750c377",
+   "parts": [
+    "cena-final-novo-intervalo.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-olho-768.webp",
+   "path": "client/src/assets/cena-final-olho-768.webp",
+   "bytes": 101318,
+   "sha256": "94fb81773aecd5d408a842a8067de47795c64db31748e18e37810ba54aa17f0d",
+   "parts": [
+    "cena-final-olho-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-final-olho.webp",
+   "path": "client/src/assets/cena-final-olho.webp",
+   "bytes": 260076,
+   "sha256": "c4a62366caf931d8a38be6664c143ffef0b3792d13d3a82f1b467fda5d5375ff",
+   "parts": [
+    "cena-final-olho.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-intervalo-768.webp",
+   "path": "client/src/assets/cena-intervalo-768.webp",
+   "bytes": 105214,
+   "sha256": "0c37dacd0410d244413689c9a0f935c5dd42cc7c639ace33b4c75d160322b71b",
+   "parts": [
+    "cena-intervalo-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-intervalo.webp",
+   "path": "client/src/assets/cena-intervalo.webp",
+   "bytes": 279796,
+   "sha256": "7ee26eb4c8cd6b6415a88ebd7320a8467072c8889465a8b3e130bfa336b104a3",
+   "parts": [
+    "cena-intervalo.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-lente-768.webp",
+   "path": "client/src/assets/cena-lente-768.webp",
+   "bytes": 122464,
+   "sha256": "6e658e7635ef09d69b7ed6efbe4545c408defa1e7a7a537117827974d515aca2",
+   "parts": [
+    "cena-lente-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-lente.webp",
+   "path": "client/src/assets/cena-lente.webp",
+   "bytes": 321132,
+   "sha256": "c0df85199d621815ec870a55883c392f870d4b86faec12f2ea03aef3f22621a0",
+   "parts": [
+    "cena-lente.webp.b64.part001",
+    "cena-lente.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-loucura-768.webp",
+   "path": "client/src/assets/cena-loucura-768.webp",
+   "bytes": 121872,
+   "sha256": "49000a9b247ed43649fc76a1769a6fefa322eb16136cfa4bca9d6cb810c7aec4",
+   "parts": [
+    "cena-loucura-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-loucura.webp",
+   "path": "client/src/assets/cena-loucura.webp",
+   "bytes": 316266,
+   "sha256": "8a8b75cf35d8096050c3fe42baf5cbdcabea4b0df507524be98e12b8a6735256",
+   "parts": [
+    "cena-loucura.webp.b64.part001",
+    "cena-loucura.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-mare-alta-768.webp",
+   "path": "client/src/assets/cena-mare-alta-768.webp",
+   "bytes": 125432,
+   "sha256": "47164526efd23ff2773695e2f1eb1cb946a01b3c384518fa991978da8d53047b",
+   "parts": [
+    "cena-mare-alta-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-mare-alta.webp",
+   "path": "client/src/assets/cena-mare-alta.webp",
+   "bytes": 326778,
+   "sha256": "f546c10c01e0d977b539f2ced75a39cd53e7c9fb34ce5523f633e1c335aeafbf",
+   "parts": [
+    "cena-mare-alta.webp.b64.part001",
+    "cena-mare-alta.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-mare-baixa-final-768.webp",
+   "path": "client/src/assets/cena-mare-baixa-final-768.webp",
+   "bytes": 67828,
+   "sha256": "761086d321ead7ee56277596bab4a0bc635410ef17d9c2bc33a845af7ee76bdd",
+   "parts": [
+    "cena-mare-baixa-final-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-mare-baixa-final.webp",
+   "path": "client/src/assets/cena-mare-baixa-final.webp",
+   "bytes": 202442,
+   "sha256": "d3613b5fac2a1a461cbb1d0ee988f2dbf0c3b6e12484eb36c50a1cff46216d67",
+   "parts": [
+    "cena-mare-baixa-final.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-mare-parada-768.webp",
+   "path": "client/src/assets/cena-mare-parada-768.webp",
+   "bytes": 109776,
+   "sha256": "86c52532fd122d769b2c50f37021b5e4971a37a552fc00434fd97c38ad5cc725",
+   "parts": [
+    "cena-mare-parada-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-mare-parada.webp",
+   "path": "client/src/assets/cena-mare-parada.webp",
+   "bytes": 275542,
+   "sha256": "bc10085b107dab9d79e310568d38a738224d1612f75c4506bfa0235e2c40f74d",
+   "parts": [
+    "cena-mare-parada.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-mecanismo-768.webp",
+   "path": "client/src/assets/cena-mecanismo-768.webp",
+   "bytes": 115566,
+   "sha256": "a3c75eb2c5499bed053bb13fbda46a8261fa5257b5e0dad0e8d4807ac2cc0aa7",
+   "parts": [
+    "cena-mecanismo-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-mecanismo.webp",
+   "path": "client/src/assets/cena-mecanismo.webp",
+   "bytes": 285556,
+   "sha256": "4eeeaed79a4e5eefd127fada76261f17842c37e132f1b73b459a6f2c4c681561",
+   "parts": [
+    "cena-mecanismo.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-nomes-768.webp",
+   "path": "client/src/assets/cena-nomes-768.webp",
+   "bytes": 109660,
+   "sha256": "68e2b6ad0e4412be408053b4ec5a4343b7ad504c8d18e6c225ec791408642698",
+   "parts": [
+    "cena-nomes-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-nomes.webp",
+   "path": "client/src/assets/cena-nomes.webp",
+   "bytes": 278374,
+   "sha256": "c4ed83c8d13c2ffb305e2863b038aec7803822cec20f35d7d4cbbcc9e8291134",
+   "parts": [
+    "cena-nomes.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-olho-final-768.webp",
+   "path": "client/src/assets/cena-olho-final-768.webp",
+   "bytes": 124200,
+   "sha256": "d657429e63fe8d23185f8d59120e97ca637e5ffea0c73441b477f28fc99fcbf9",
+   "parts": [
+    "cena-olho-final-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-olho-final.webp",
+   "path": "client/src/assets/cena-olho-final.webp",
+   "bytes": 328064,
+   "sha256": "c75bf057f3d64b1e149bf8be067e37ae3a54575482f254dbc78991cbfb5a2b3a",
+   "parts": [
+    "cena-olho-final.webp.b64.part001",
+    "cena-olho-final.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-pensao-768.webp",
+   "path": "client/src/assets/cena-pensao-768.webp",
+   "bytes": 122226,
+   "sha256": "7335182590e03fe89ab431ca2c350c6dfb022d6ec6a1ae36062b000f6cf396af",
+   "parts": [
+    "cena-pensao-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-pensao-interior-768.webp",
+   "path": "client/src/assets/cena-pensao-interior-768.webp",
+   "bytes": 110418,
+   "sha256": "61692a77d3ea8d1b298459e8a682194a9a04a06568719ad3798f463e276edee3",
+   "parts": [
+    "cena-pensao-interior-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-pensao-interior.webp",
+   "path": "client/src/assets/cena-pensao-interior.webp",
+   "bytes": 281990,
+   "sha256": "f710796c1e94a9ef99716d939ef19fac257c9df46d55fe32bc4cbb3149ca0e7a",
+   "parts": [
+    "cena-pensao-interior.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-pensao-noite-768.webp",
+   "path": "client/src/assets/cena-pensao-noite-768.webp",
+   "bytes": 69710,
+   "sha256": "e8134a37c41c076f5f0400994b0153a37c7d35046b12aaee4717d4325362ea13",
+   "parts": [
+    "cena-pensao-noite-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-pensao-noite.webp",
+   "path": "client/src/assets/cena-pensao-noite.webp",
+   "bytes": 171310,
+   "sha256": "391e08fc13946b72ce525c4ac2a58e5aa6af2f0c3c8b889c129bb7136be59cc2",
+   "parts": [
+    "cena-pensao-noite.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-pensao.webp",
+   "path": "client/src/assets/cena-pensao.webp",
+   "bytes": 311204,
+   "sha256": "3f7266bb4525a5188acffe0736ac2706cae37bc53549a9dc89fa3be2324bf843",
+   "parts": [
+    "cena-pensao.webp.b64.part001",
+    "cena-pensao.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-porto-768.webp",
+   "path": "client/src/assets/cena-porto-768.webp",
+   "bytes": 41098,
+   "sha256": "3dd555a965f718a8ae33c8e3da9cd6baa53396c59e04bcfb1b2ed17a0b72f1e6",
+   "parts": [
+    "cena-porto-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-porto-noite-768.webp",
+   "path": "client/src/assets/cena-porto-noite-768.webp",
+   "bytes": 27510,
+   "sha256": "da2e473d87d51d82bf99fd7328d37a7df458cbbad544f71efc60e937632efe47",
+   "parts": [
+    "cena-porto-noite-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-porto-noite.webp",
+   "path": "client/src/assets/cena-porto-noite.webp",
+   "bytes": 80540,
+   "sha256": "f656ed9fc67e1917bca19ab905845393e72874ac773746b7d0d0baf01f8aa3fe",
+   "parts": [
+    "cena-porto-noite.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-porto.webp",
+   "path": "client/src/assets/cena-porto.webp",
+   "bytes": 113340,
+   "sha256": "315393b1542af6b712396a733d2344259703fa4b3622d9805c2f0da75db8ce0c",
+   "parts": [
+    "cena-porto.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-praca-vidro-768.webp",
+   "path": "client/src/assets/cena-praca-vidro-768.webp",
+   "bytes": 102340,
+   "sha256": "6e81b19af3175b43719a92ea433b716765f579c629a3cfcaa16abf795a9b703d",
+   "parts": [
+    "cena-praca-vidro-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-praca-vidro.webp",
+   "path": "client/src/assets/cena-praca-vidro.webp",
+   "bytes": 263932,
+   "sha256": "3f37d5035e79a6e5df6fcb0859b742b395669ec2afa564a919f46bacc6ed17f7",
+   "parts": [
+    "cena-praca-vidro.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-praia-768.webp",
+   "path": "client/src/assets/cena-praia-768.webp",
+   "bytes": 104236,
+   "sha256": "16e58b932a954a87d89ac9004b28dd92699455ea53a022463a3ba6b871f12c0a",
+   "parts": [
+    "cena-praia-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-praia-exposta-768.webp",
+   "path": "client/src/assets/cena-praia-exposta-768.webp",
+   "bytes": 99866,
+   "sha256": "5c35095917e2d9975ab8c0498bc889d172ab3be5789494719a5cd617100c8844",
+   "parts": [
+    "cena-praia-exposta-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-praia-exposta.webp",
+   "path": "client/src/assets/cena-praia-exposta.webp",
+   "bytes": 263570,
+   "sha256": "3e1c447abab116569024b2f64ac75282e1ce464059f34f567dd765a804388eb1",
+   "parts": [
+    "cena-praia-exposta.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-praia-noite-768.webp",
+   "path": "client/src/assets/cena-praia-noite-768.webp",
+   "bytes": 67144,
+   "sha256": "3fb25ebe9c6e506af10e6bab4d5279035b7c7fd110729fc1e6b5f729190fac7a",
+   "parts": [
+    "cena-praia-noite-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-praia-noite.webp",
+   "path": "client/src/assets/cena-praia-noite.webp",
+   "bytes": 180154,
+   "sha256": "4d037890685c8d15e16ed67e9e93418eb126a58f166f373313875839516233f8",
+   "parts": [
+    "cena-praia-noite.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-praia.webp",
+   "path": "client/src/assets/cena-praia.webp",
+   "bytes": 271742,
+   "sha256": "4b771e957871a72b8e0a5a3d44cb2fade4bb1cb31b0c2cffc1c000e95453cd35",
+   "parts": [
+    "cena-praia.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-quarto-tobias-768.webp",
+   "path": "client/src/assets/cena-quarto-tobias-768.webp",
+   "bytes": 113070,
+   "sha256": "72a4eebb312d09c1912f84e53b8f60af4d5eecee6a37b57f23aca4cff425e598",
+   "parts": [
+    "cena-quarto-tobias-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-quarto-tobias.webp",
+   "path": "client/src/assets/cena-quarto-tobias.webp",
+   "bytes": 291042,
+   "sha256": "a1f10c01d2e719cb1defb7faa5a1081e07487961ca9222351fbff5759b97e1c1",
+   "parts": [
+    "cena-quarto-tobias.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-rua-ecos-768.webp",
+   "path": "client/src/assets/cena-rua-ecos-768.webp",
+   "bytes": 58830,
+   "sha256": "e744516b3f75e3be2af2b99948707242914657e24545c81ef8d2b81849013cfc",
+   "parts": [
+    "cena-rua-ecos-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-rua-ecos.webp",
+   "path": "client/src/assets/cena-rua-ecos.webp",
+   "bytes": 166412,
+   "sha256": "817bcfd560e2ad2868b6bbec61eedea72037a7448d41733582ab533e98ec177d",
+   "parts": [
+    "cena-rua-ecos.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-rua-final-768.webp",
+   "path": "client/src/assets/cena-rua-final-768.webp",
+   "bytes": 90902,
+   "sha256": "cb1693f456d9290dff23390dbf2fcc1d8cdb3d8a7a6ee3a82ac09d0cedbbeb68",
+   "parts": [
+    "cena-rua-final-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-rua-final.webp",
+   "path": "client/src/assets/cena-rua-final.webp",
+   "bytes": 242614,
+   "sha256": "ce5ab56197a24b941a12d683a7a8b987d4efbf2441efc018db6587bd612975af",
+   "parts": [
+    "cena-rua-final.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-rua-redes-768.webp",
+   "path": "client/src/assets/cena-rua-redes-768.webp",
+   "bytes": 116380,
+   "sha256": "09825a97c1f618005264730baa7bd84e60f1ca658deae155d6f662d222220115",
+   "parts": [
+    "cena-rua-redes-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-rua-redes-noite-768.webp",
+   "path": "client/src/assets/cena-rua-redes-noite-768.webp",
+   "bytes": 74658,
+   "sha256": "4010d9de350c755f017a865e1ff4b8079f1f0c44a6f14973d78ed53ddb67ae92",
+   "parts": [
+    "cena-rua-redes-noite-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-rua-redes-noite.webp",
+   "path": "client/src/assets/cena-rua-redes-noite.webp",
+   "bytes": 196616,
+   "sha256": "2b7f4c69db0f5c8ddbb82e551117764128d115887c0e7a02aca84cc11c10c87c",
+   "parts": [
+    "cena-rua-redes-noite.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-rua-redes.webp",
+   "path": "client/src/assets/cena-rua-redes.webp",
+   "bytes": 304126,
+   "sha256": "17420eb567a63d26edd817cbeca296146c0a42cae87aa878dfbe896b735bf028",
+   "parts": [
+    "cena-rua-redes.webp.b64.part001",
+    "cena-rua-redes.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-segredo-nome-768.webp",
+   "path": "client/src/assets/cena-segredo-nome-768.webp",
+   "bytes": 129908,
+   "sha256": "27d35bdc2ce21db981d3b4b8dd7f2a93640ab217ad7f0dd8e20836de2be73cc1",
+   "parts": [
+    "cena-segredo-nome-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-segredo-nome.webp",
+   "path": "client/src/assets/cena-segredo-nome.webp",
+   "bytes": 342222,
+   "sha256": "a376b1c5606f4c3028d5979fc9f5a1cf1d741058334aa8d2c4c332d6d381f92b",
+   "parts": [
+    "cena-segredo-nome.webp.b64.part001",
+    "cena-segredo-nome.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-segredo-piscou-768.webp",
+   "path": "client/src/assets/cena-segredo-piscou-768.webp",
+   "bytes": 150226,
+   "sha256": "7d039ab54eaafee4c047deaba45ae16e9631b165c851ebdbc762f4bfb91729ff",
+   "parts": [
+    "cena-segredo-piscou-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-segredo-piscou.webp",
+   "path": "client/src/assets/cena-segredo-piscou.webp",
+   "bytes": 333758,
+   "sha256": "f4cb3009a368b40dcd0bf8e95784ae7ff07b0dd86aaaa3fed0ca582f70c35bd8",
+   "parts": [
+    "cena-segredo-piscou.webp.b64.part001",
+    "cena-segredo-piscou.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "cena-sonho-768.webp",
+   "path": "client/src/assets/cena-sonho-768.webp",
+   "bytes": 58932,
+   "sha256": "87efa66dd3b5b5cbdbc331de83723f94a7c0a5382626c6aa3abb5786ffab8ced",
+   "parts": [
+    "cena-sonho-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-sonho.webp",
+   "path": "client/src/assets/cena-sonho.webp",
+   "bytes": 161652,
+   "sha256": "927772274786f53babc2f16a1d8be0eef8b596a9b7010d6f9a03a7cd8c62d42d",
+   "parts": [
+    "cena-sonho.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-trilha-farol-768.webp",
+   "path": "client/src/assets/cena-trilha-farol-768.webp",
+   "bytes": 110998,
+   "sha256": "28a9d916e6d0a77e69561b88cbc356ebce04ca9d622cf613f27b7e576869ce89",
+   "parts": [
+    "cena-trilha-farol-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-trilha-farol.webp",
+   "path": "client/src/assets/cena-trilha-farol.webp",
+   "bytes": 287198,
+   "sha256": "902d31c87269ba65af80cf1ce2f301d0bd560fc91ae00af14cab4dc6ff858b22",
+   "parts": [
+    "cena-trilha-farol.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-vidro-rachado-768.webp",
+   "path": "client/src/assets/cena-vidro-rachado-768.webp",
+   "bytes": 76046,
+   "sha256": "0a01dad81524588c203649e8b7bb4f8317e8769e21dc6b76114335d021e37c86",
+   "parts": [
+    "cena-vidro-rachado-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-vidro-rachado.webp",
+   "path": "client/src/assets/cena-vidro-rachado.webp",
+   "bytes": 205044,
+   "sha256": "a198b5a33b5df3ccc6ecf6ce0629f3a854e895fa7e1ce16f19aefc7b7cd345a8",
+   "parts": [
+    "cena-vidro-rachado.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-vila-noite-768.webp",
+   "path": "client/src/assets/cena-vila-noite-768.webp",
+   "bytes": 107738,
+   "sha256": "c52b42c9a46d3bbef63766f2c7c0cad3be33e10bd13c095ee2f54882c23d40f9",
+   "parts": [
+    "cena-vila-noite-768.webp.b64"
+   ]
+  },
+  {
+   "file": "cena-vila-noite.webp",
+   "path": "client/src/assets/cena-vila-noite.webp",
+   "bytes": 292898,
+   "sha256": "db18f71884402953ab14e53a2020d41e1e10243577be6cad1a632492c8525fee",
+   "parts": [
+    "cena-vila-noite.webp.b64"
+   ]
+  },
+  {
+   "file": "emblema-farol-192.webp",
+   "path": "client/src/assets/emblema-farol-192.webp",
+   "bytes": 11626,
+   "sha256": "dcc0993846076bc14b2705f83afdb94542245fee3aa6c3fb7eefc4a74f33b739",
+   "parts": [
+    "emblema-farol-192.webp.b64"
+   ]
+  },
+  {
+   "file": "emblema-farol.webp",
+   "path": "client/src/assets/emblema-farol.webp",
+   "bytes": 45116,
+   "sha256": "68ed6d555b945c7852cdd590890f4ea2cc4b811131b04080c8f2c49c9faa4697",
+   "parts": [
+    "emblema-farol.webp.b64"
+   ]
+  },
+  {
+   "file": "favicon-180.png",
+   "path": "client/public/favicon-180.png",
+   "bytes": 85086,
+   "sha256": "39d9ba731a2616d59cf658aec25a3b4514fab0bb480c10aacc687da35838c97b",
+   "parts": [
+    "favicon-180.png.b64"
+   ]
+  },
+  {
+   "file": "favicon-32.png",
+   "path": "client/public/favicon-32.png",
+   "bytes": 3124,
+   "sha256": "e413a9c2cc3ee87af4058641069232e8deeacddbc75c9ffaef9778ac7f480cac",
+   "parts": [
+    "favicon-32.png.b64"
+   ]
+  },
+  {
+   "file": "favicon.ico",
+   "path": "client/public/favicon.ico",
+   "bytes": 4014,
+   "sha256": "bcd2633d7d394a07b99586dd21a1eb6db0b3bd7baf208e51b2ea9acec13e6030",
+   "parts": [
+    "favicon.ico.b64"
+   ]
+  },
+  {
+   "file": "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
+   "path": "client/src/assets/media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp",
+   "bytes": 1064192,
+   "sha256": "f02501d7c665c247b40a3fcc3f13164440066479c298d304ff62852760725a1d",
+   "parts": [
+    "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp.b64.part001",
+    "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp.b64.part002",
+    "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp.b64.part003",
+    "media-generation-retrato-anselmo-0-9e47cde3-8acf-40d4-94f4-e70006f40e72.webp.b64.part004"
+   ]
+  },
+  {
+   "file": "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp",
+   "path": "client/src/assets/media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp",
+   "bytes": 1127546,
+   "sha256": "39cb4878392c001842b59da6cf9e543572aec6a375a34473a6f5d85f448bb86b",
+   "parts": [
+    "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp.b64.part001",
+    "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp.b64.part002",
+    "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp.b64.part003",
+    "media-generation-retrato-ines-0-74fcb62f-def9-4bdf-ae32-c0ee920f97b2.webp.b64.part004"
+   ]
+  },
+  {
+   "file": "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp",
+   "path": "client/src/assets/media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp",
+   "bytes": 1045764,
+   "sha256": "f903f45c0f9cd3e1e6974f6612d511ba5c8b9334628e30c0ad4a7fd1e74989e5",
+   "parts": [
+    "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp.b64.part001",
+    "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp.b64.part002",
+    "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp.b64.part003",
+    "media-generation-retrato-livia-0-5e1272a9-124f-443e-9199-e49da0ee0727.webp.b64.part004"
+   ]
+  },
+  {
+   "file": "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp",
+   "path": "client/src/assets/media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp",
+   "bytes": 1247218,
+   "sha256": "8c1dd9b43b6f99b30b81d2f0e78d92b046b813fbc350bf3a0152cf6df5e53321",
+   "parts": [
+    "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part001",
+    "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part002",
+    "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part003",
+    "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part004",
+    "media-generation-retrato-marta-0-1f61b964-6d92-4bb9-9234-5a8c5510906b.webp.b64.part005"
+   ]
+  },
+  {
+   "file": "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp",
+   "path": "client/src/assets/media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp",
+   "bytes": 1132528,
+   "sha256": "bdac37b3fb3d66ae47717424a46e7cc1f4046f88fbfba10fc739b3c72a0bdd4c",
+   "parts": [
+    "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp.b64.part001",
+    "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp.b64.part002",
+    "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp.b64.part003",
+    "media-generation-retrato-odete-0-9f185378-4283-44ed-95f6-7643a0875cfc.webp.b64.part004"
+   ]
+  },
+  {
+   "file": "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp",
+   "path": "client/src/assets/media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp",
+   "bytes": 1246906,
+   "sha256": "129f3d80955fb5696a083f9f55445e2b682b158bdef960e0b8c83b67869d9d07",
+   "parts": [
+    "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part001",
+    "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part002",
+    "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part003",
+    "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part004",
+    "media-generation-retrato-silas-0-7f0a679d-939e-4e81-90af-04b378309164.webp.b64.part005"
+   ]
+  },
+  {
+   "file": "menu-hero-768.webp",
+   "path": "client/src/assets/menu-hero-768.webp",
+   "bytes": 112754,
+   "sha256": "5ab65769a7b1647161800a095aa78cd7205d5e0a5c3f1d8c5fbdde5140d7a04d",
+   "parts": [
+    "menu-hero-768.webp.b64"
+   ]
+  },
+  {
+   "file": "menu-hero.webp",
+   "path": "client/src/assets/menu-hero.webp",
+   "bytes": 295818,
+   "sha256": "5d0a38c71b6390ca426d1cbf0d245535ff4d49c028a81b6db4d67cab63ff3bea",
+   "parts": [
+    "menu-hero.webp.b64"
+   ]
+  },
+  {
+   "file": "platina-vigilia-completa-540.webp",
+   "path": "client/src/assets/platina-vigilia-completa-540.webp",
+   "bytes": 130616,
+   "sha256": "1d34bc80286a1c3a6f84941b692f254918fba510ecaf9fbb373ac7372ab869ab",
+   "parts": [
+    "platina-vigilia-completa-540.webp.b64"
+   ]
+  },
+  {
+   "file": "platina-vigilia-completa.webp",
+   "path": "client/src/assets/platina-vigilia-completa.webp",
+   "bytes": 314402,
+   "sha256": "200c0af804577ca8fc488ea2e73b14fbf9a6402f2105067726daaf0a84119328",
+   "parts": [
+    "platina-vigilia-completa.webp.b64.part001",
+    "platina-vigilia-completa.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "retrato-anselmo-estranha-320.webp",
+   "path": "client/src/assets/retrato-anselmo-estranha-320.webp",
+   "bytes": 27640,
+   "sha256": "f1b18a27975770ee02470bd00b54d851cd33e5c727ff7effc80e07d0dafbafd3",
+   "parts": [
+    "retrato-anselmo-estranha-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-anselmo-estranha.webp",
+   "path": "client/src/assets/retrato-anselmo-estranha.webp",
+   "bytes": 56962,
+   "sha256": "f5d89e255c5bfab51f01c8a38362d1f7b7b5eb3090228ce2897fef8068658ae8",
+   "parts": [
+    "retrato-anselmo-estranha.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-anselmo-exausta-320.webp",
+   "path": "client/src/assets/retrato-anselmo-exausta-320.webp",
+   "bytes": 27704,
+   "sha256": "9dba674aeb0a9df2864cb1a091691843cb43c2f66dffd10e53ad845d6201dede",
+   "parts": [
+    "retrato-anselmo-exausta-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-anselmo-exausta.webp",
+   "path": "client/src/assets/retrato-anselmo-exausta.webp",
+   "bytes": 63418,
+   "sha256": "44b9f0ec809b1ea1c2aa3261acf6847516db7fa3909c7bbc9ed44b018f6630ce",
+   "parts": [
+    "retrato-anselmo-exausta.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-anselmo-neutra-320.webp",
+   "path": "client/src/assets/retrato-anselmo-neutra-320.webp",
+   "bytes": 26222,
+   "sha256": "af8d69e5354979f4764d060563fedcd8716293a4764558192332a054d505904a",
+   "parts": [
+    "retrato-anselmo-neutra-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-anselmo-neutra.webp",
+   "path": "client/src/assets/retrato-anselmo-neutra.webp",
+   "bytes": 54704,
+   "sha256": "af63d30cb84584608d6fb939efe097ab682a5cd591e7e1f5646a1cd964cc1c75",
+   "parts": [
+    "retrato-anselmo-neutra.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-anselmo-tensa-320.webp",
+   "path": "client/src/assets/retrato-anselmo-tensa-320.webp",
+   "bytes": 26452,
+   "sha256": "3432be4e9352e289d50b3b7caf3d1c6bc2ecbd86b3b60ff7cba355535191b531",
+   "parts": [
+    "retrato-anselmo-tensa-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-anselmo-tensa.webp",
+   "path": "client/src/assets/retrato-anselmo-tensa.webp",
+   "bytes": 55166,
+   "sha256": "ea5a16d729c567211f725ab0c9242b28fb0a0ff8350f517d05365c09646f18d0",
+   "parts": [
+    "retrato-anselmo-tensa.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-ines-estranha-320.webp",
+   "path": "client/src/assets/retrato-ines-estranha-320.webp",
+   "bytes": 28224,
+   "sha256": "5ab1ab9ba683780e8d076b6565875150fef7c28845738a8adc82f60b5eb5c8a2",
+   "parts": [
+    "retrato-ines-estranha-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-ines-estranha.webp",
+   "path": "client/src/assets/retrato-ines-estranha.webp",
+   "bytes": 59996,
+   "sha256": "493e4ca1f8797f1d555ca99a78031e024182186dd26e678963af875b3704620a",
+   "parts": [
+    "retrato-ines-estranha.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-ines-exausta-320.webp",
+   "path": "client/src/assets/retrato-ines-exausta-320.webp",
+   "bytes": 27224,
+   "sha256": "d5cdf16bd43ec36dff9ba130a3f924683b735d0f81125da5ae884b3876bd18f2",
+   "parts": [
+    "retrato-ines-exausta-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-ines-exausta.webp",
+   "path": "client/src/assets/retrato-ines-exausta.webp",
+   "bytes": 64148,
+   "sha256": "44566bed95d40c65d987b08d1d8669c4360fc05291aa1f4093f205aa3e0b8ce0",
+   "parts": [
+    "retrato-ines-exausta.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-ines-neutra-320.webp",
+   "path": "client/src/assets/retrato-ines-neutra-320.webp",
+   "bytes": 26396,
+   "sha256": "6429a60d4b65d2b4dfdd46f36c58bdb86c6a0bbdd3845415601c7cbf04435436",
+   "parts": [
+    "retrato-ines-neutra-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-ines-neutra.webp",
+   "path": "client/src/assets/retrato-ines-neutra.webp",
+   "bytes": 56066,
+   "sha256": "92a002cda69631442db9fac3cb1421136557d2e6820e8ea661f9c50f0a1bbe47",
+   "parts": [
+    "retrato-ines-neutra.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-ines-tensa-320.webp",
+   "path": "client/src/assets/retrato-ines-tensa-320.webp",
+   "bytes": 27180,
+   "sha256": "1d70d737d2e2d0e8685e8754123c5d8d7c8b0d0b6bb775a06a315a961ce18122",
+   "parts": [
+    "retrato-ines-tensa-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-ines-tensa.webp",
+   "path": "client/src/assets/retrato-ines-tensa.webp",
+   "bytes": 56732,
+   "sha256": "f59221dfb975b9c19f477495f9e2d8fee6fe8e3233cde1f3d84bca46b489c967",
+   "parts": [
+    "retrato-ines-tensa.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-livia-estranha-320.webp",
+   "path": "client/src/assets/retrato-livia-estranha-320.webp",
+   "bytes": 26546,
+   "sha256": "259b62c67228871c3a18ff38dbcdbdb86e6256ec344076e0364eeb607f72c998",
+   "parts": [
+    "retrato-livia-estranha-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-livia-estranha.webp",
+   "path": "client/src/assets/retrato-livia-estranha.webp",
+   "bytes": 54314,
+   "sha256": "dbab8a84f619be57272031209badc44158d62ba1051f82899d7338730cfb59ae",
+   "parts": [
+    "retrato-livia-estranha.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-livia-exausta-320.webp",
+   "path": "client/src/assets/retrato-livia-exausta-320.webp",
+   "bytes": 29554,
+   "sha256": "d4f8303ab15fc18ae338e3902b96593a259fb571fe92c0d70bb03d4008a47b3f",
+   "parts": [
+    "retrato-livia-exausta-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-livia-exausta.webp",
+   "path": "client/src/assets/retrato-livia-exausta.webp",
+   "bytes": 65962,
+   "sha256": "96ac98afbb4b3b1c1a295eb60b80f353dd32495659ca7a8518f71ce0d01af182",
+   "parts": [
+    "retrato-livia-exausta.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-livia-neutra-320.webp",
+   "path": "client/src/assets/retrato-livia-neutra-320.webp",
+   "bytes": 25360,
+   "sha256": "22fc0b97b04968b7a14e94e2893ce1294239d5f3cd773fa78147c6f6958bdf3c",
+   "parts": [
+    "retrato-livia-neutra-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-livia-neutra.webp",
+   "path": "client/src/assets/retrato-livia-neutra.webp",
+   "bytes": 52146,
+   "sha256": "9e583901262a7f4207c87d2e5fa37c03e7cea89a3b89407c65bae10c9ea46d59",
+   "parts": [
+    "retrato-livia-neutra.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-livia-tensa-320.webp",
+   "path": "client/src/assets/retrato-livia-tensa-320.webp",
+   "bytes": 24550,
+   "sha256": "71c6f4d62699e403f1a9aada21bda2cf26e015f860761bf9f5eca7e4e6ed37d8",
+   "parts": [
+    "retrato-livia-tensa-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-livia-tensa.webp",
+   "path": "client/src/assets/retrato-livia-tensa.webp",
+   "bytes": 50850,
+   "sha256": "f478d3d300af91691da2b3a8c9ef2c74092ce83179dbd4a5d41a7b3b13f4bcea",
+   "parts": [
+    "retrato-livia-tensa.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-marta-estranha-320.webp",
+   "path": "client/src/assets/retrato-marta-estranha-320.webp",
+   "bytes": 34238,
+   "sha256": "4d170f46a75245fba1efa470dd908c1ab6e49b4d3a0ed032497703e4c9305442",
+   "parts": [
+    "retrato-marta-estranha-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-marta-estranha.webp",
+   "path": "client/src/assets/retrato-marta-estranha.webp",
+   "bytes": 72206,
+   "sha256": "8129d09462e9c6fa5afaf4b6e24c4c4ab91d9cf0ec73ad079d31575ab2da73d1",
+   "parts": [
+    "retrato-marta-estranha.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-marta-exausta-320.webp",
+   "path": "client/src/assets/retrato-marta-exausta-320.webp",
+   "bytes": 39118,
+   "sha256": "3255a36e952d74c61243942b9fa8ab2bf90199efc7a0c51276c0da08e060c746",
+   "parts": [
+    "retrato-marta-exausta-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-marta-exausta.webp",
+   "path": "client/src/assets/retrato-marta-exausta.webp",
+   "bytes": 90220,
+   "sha256": "014f288ae796256026b4ba35ee314c5354ead785fded8e817aa93fbab5b3271e",
+   "parts": [
+    "retrato-marta-exausta.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-marta-neutra-320.webp",
+   "path": "client/src/assets/retrato-marta-neutra-320.webp",
+   "bytes": 33712,
+   "sha256": "7e0228e1c55eb0c5d58077e3e0878d753aea69ee07a298b4689ec582f91aba0a",
+   "parts": [
+    "retrato-marta-neutra-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-marta-neutra.webp",
+   "path": "client/src/assets/retrato-marta-neutra.webp",
+   "bytes": 70954,
+   "sha256": "b9ff942c7531fc60c6cc9f7112838f8355d193226ff243dcaafe1ffff5b1f715",
+   "parts": [
+    "retrato-marta-neutra.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-marta-tensa-320.webp",
+   "path": "client/src/assets/retrato-marta-tensa-320.webp",
+   "bytes": 34220,
+   "sha256": "354f0eafba7018fc1ffdeff6d0df1be9116f99e0525f9374b02ea81258bb34d9",
+   "parts": [
+    "retrato-marta-tensa-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-marta-tensa.webp",
+   "path": "client/src/assets/retrato-marta-tensa.webp",
+   "bytes": 71868,
+   "sha256": "51e9889fe31b42ea42a56663072e95359b930603b9262824767341349880c019",
+   "parts": [
+    "retrato-marta-tensa.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-odete-estranha-320.webp",
+   "path": "client/src/assets/retrato-odete-estranha-320.webp",
+   "bytes": 36740,
+   "sha256": "af6b26a98a7ba9eb6c7402a498bb6e059f8e6207d649086e187260b845ae60f6",
+   "parts": [
+    "retrato-odete-estranha-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-odete-estranha.webp",
+   "path": "client/src/assets/retrato-odete-estranha.webp",
+   "bytes": 73156,
+   "sha256": "9a57cf92fb2ca6bc2f77d2600f0324700b594118bb36fa557b39f58a461ed8c6",
+   "parts": [
+    "retrato-odete-estranha.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-odete-exausta-320.webp",
+   "path": "client/src/assets/retrato-odete-exausta-320.webp",
+   "bytes": 35494,
+   "sha256": "080b1191d7a46ce714fb3bd881b6bbaa06f2ad871dd2c98398d6c67b0b64dfa5",
+   "parts": [
+    "retrato-odete-exausta-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-odete-exausta.webp",
+   "path": "client/src/assets/retrato-odete-exausta.webp",
+   "bytes": 81182,
+   "sha256": "53207a99e9a091cc53be62dd8ce0fd248090da6e51afb33e58cb881ca754bfe0",
+   "parts": [
+    "retrato-odete-exausta.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-odete-neutra-320.webp",
+   "path": "client/src/assets/retrato-odete-neutra-320.webp",
+   "bytes": 34334,
+   "sha256": "26c1d6ed76c0ad6de7e0164c015b5c12b2f1d9ae26cea01adca599135db36d31",
+   "parts": [
+    "retrato-odete-neutra-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-odete-neutra.webp",
+   "path": "client/src/assets/retrato-odete-neutra.webp",
+   "bytes": 68264,
+   "sha256": "268b33ecaf5a51cd14309e036ac5a5f1aca666273bbf78bb98b76dbeda0583c2",
+   "parts": [
+    "retrato-odete-neutra.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-odete-tensa-320.webp",
+   "path": "client/src/assets/retrato-odete-tensa-320.webp",
+   "bytes": 35810,
+   "sha256": "9b0fc8b09c9a579a0d3d5d01d0b609ea602546ec583280034b003d0b4f8a6436",
+   "parts": [
+    "retrato-odete-tensa-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-odete-tensa.webp",
+   "path": "client/src/assets/retrato-odete-tensa.webp",
+   "bytes": 70622,
+   "sha256": "354007a21d24c1b391add59ac1b27f9eca1c20a61f603cad69a465243b041fc8",
+   "parts": [
+    "retrato-odete-tensa.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-silas-estranha-320.webp",
+   "path": "client/src/assets/retrato-silas-estranha-320.webp",
+   "bytes": 36560,
+   "sha256": "b2b09fd29e88a9f14f9956f191c3856bf0ce2b94ee4e6329c3dacf390ce90dd1",
+   "parts": [
+    "retrato-silas-estranha-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-silas-estranha.webp",
+   "path": "client/src/assets/retrato-silas-estranha.webp",
+   "bytes": 76414,
+   "sha256": "0dfdba4b285951e73b601c0b65ba6ab8143354a8c26e0523ed142fc742b55d71",
+   "parts": [
+    "retrato-silas-estranha.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-silas-exausta-320.webp",
+   "path": "client/src/assets/retrato-silas-exausta-320.webp",
+   "bytes": 38390,
+   "sha256": "88b6c75b4a3c2577b1262232a6a392c28a53559edc9fb71c993b0d12ac9c9d1e",
+   "parts": [
+    "retrato-silas-exausta-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-silas-exausta.webp",
+   "path": "client/src/assets/retrato-silas-exausta.webp",
+   "bytes": 88428,
+   "sha256": "880ec4a0e60274bb934cbd3b4e449a822d9692e5d5c88f05fb3dbee08edf0742",
+   "parts": [
+    "retrato-silas-exausta.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-silas-neutra-320.webp",
+   "path": "client/src/assets/retrato-silas-neutra-320.webp",
+   "bytes": 37052,
+   "sha256": "0d6cab0d74a3e17b67c9042fe8af33e8a5745c26c756f729a7e32789dafccff4",
+   "parts": [
+    "retrato-silas-neutra-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-silas-neutra.webp",
+   "path": "client/src/assets/retrato-silas-neutra.webp",
+   "bytes": 76904,
+   "sha256": "307d69d299f2d7ef2deaa8261028eb118048ef3d516a42659630c8b1e738db15",
+   "parts": [
+    "retrato-silas-neutra.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-silas-tensa-320.webp",
+   "path": "client/src/assets/retrato-silas-tensa-320.webp",
+   "bytes": 35208,
+   "sha256": "9bde22370a4c7393a0e27ece8ec582f71e44eed5e60058d0d87ecee3a65b97c6",
+   "parts": [
+    "retrato-silas-tensa-320.webp.b64"
+   ]
+  },
+  {
+   "file": "retrato-silas-tensa.webp",
+   "path": "client/src/assets/retrato-silas-tensa.webp",
+   "bytes": 73364,
+   "sha256": "f23cd42717b9b56c07496ae01dc2254d01fd0b07157cd05a879336bd328ccded",
+   "parts": [
+    "retrato-silas-tensa.webp.b64"
+   ]
+  },
+  {
+   "file": "mapa-porto-cinzento.webp",
+   "path": "client/src/assets/mapa-porto-cinzento.webp",
+   "bytes": 325548,
+   "sha256": "3771f5dc04acb4931047b51c1764f44e3744bccb45d4a0353648bead924211f1",
+   "parts": [
+    "mapa-porto-cinzento.webp.b64.part001",
+    "mapa-porto-cinzento.webp.b64.part002"
+   ]
+  },
+  {
+   "file": "mapa-porto-cinzento-768.webp",
+   "path": "client/src/assets/mapa-porto-cinzento-768.webp",
+   "bytes": 168810,
+   "sha256": "9ad52d2b9e4a09228eda6d44df663fc5f0639dab840c1da50da443f5ab07cf34",
+   "parts": [
+    "mapa-porto-cinzento-768.webp.b64"
+   ]
+  }
+ ]
 }

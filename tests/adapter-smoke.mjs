@@ -331,7 +331,15 @@ check(
     legacySettings.settings.envTracks === true &&
     legacySettings.settings.tapAdvance === true &&
     legacySettings.settings.newsSeenVersion === "" &&
-    legacySettings.settings.readingTheme === "noite",
+    legacySettings.settings.readingTheme === "noite" &&
+    legacySettings.settings.presentationSeen === false &&
+    legacySettings.settings.showIntro === true,
+);
+check(
+  "v10.1: defaults presentationSeen/showIntro e autoSpeed legado tolerado",
+  initial.settings.presentationSeen === false &&
+    initial.settings.showIntro === true &&
+    initial.settings.autoSpeed === undefined,
 );
 await api.deleteProfile({ profileId: pid90 });
 
