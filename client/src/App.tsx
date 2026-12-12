@@ -16,6 +16,7 @@ type ReactNode,
 } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+AlertTriangle,
 ArrowLeft,
 BedDouble,
 BookOpen,
@@ -27,7 +28,6 @@ Clock,
 Copy,
 Download,
 Eye,
-FastForward,
 FolderOpen,
 History,
 Home,
@@ -153,6 +153,10 @@ type TideHint,
 // celular e cartões; cada lugar tem a sua placa original, sem repetição.
 import menuHero from "./assets/menu-hero.webp";
 import menuHero768 from "./assets/menu-hero-768.webp";
+// v10.1: placa do Mapa de Porto Cinzento (arte aprovada pelo criador),
+// otimizada como as demais placas: 1280w + 768w, carregamento preguiçoso.
+import mapaPortoCinzento from "./assets/mapa-porto-cinzento.webp";
+import mapaPortoCinzento768 from "./assets/mapa-porto-cinzento-768.webp";
 import emblemaFarol from "./assets/emblema-farol.webp";
 import emblemaFarol192 from "./assets/emblema-farol-192.webp";
 import platinaVigiliaCompleta from "./assets/platina-vigilia-completa.webp";
@@ -316,7 +320,7 @@ setFailureNoticeText(
 const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
-const GAME_VERSION = "10.0.5";
+const GAME_VERSION = "10.1";
 
 const SCENES: Record<SceneKey, { src: string; srcSmall: string; alt: string }> = {
   hero: {
@@ -966,7 +970,6 @@ const DEFAULT_SETTINGS: Settings = {
   effects: true,
   ambientSound: false,
   confirmExit: true,
-  autoSpeed: "normal",
   reduceMotion: false,
   highContrast: false,
   readableFont: false,
@@ -983,6 +986,8 @@ const DEFAULT_SETTINGS: Settings = {
   lineHeight: "normal",
   immersiveWidth: "normal",
   readingTheme: "noite",
+  presentationSeen: false,
+  showIntro: true,
 };
 
 // --- Dificuldade (v8.0) ----------------------------------------------------
@@ -1270,6 +1275,7 @@ function expressionFor(
 }
 
 type Screen =
+  | "apresentacao"
   | "menu"
   | "chapters"
   | "album"
@@ -2271,6 +2277,839 @@ function travelDestinations(game: GameState): TravelDestination[] {
     });
   }
   return destinations.sort((a, b) => a.minutes - b.minutes);
+}
+
+// --- v10.1: Mapa de Porto Cinzento (frente visual da viagem rápida) -------
+// O mapa NÃO cria destinos novos: os lugares viajáveis são exatamente os de
+// travelDestinations() — hubs do capítulo atual já visitados nesta partida,
+// com o mesmo custo (caminho mais curto, mín. 5 min) e as mesmas travas de
+// horário/item/flag. Viajar pelo mapa dispara a mesma Choice da lista antiga
+// da viagem rápida, então relógio, cansaço, texto de revisita, flags, piso
+// de capítulo e desbloqueios se comportam igual — o sistema de capítulos
+// fica intacto e visita a lugares de capítulos anteriores continua sendo
+// decisão separada (aqui, o cartão explica por que a maré não leva).
+// Cartografia sem spoiler: região sem nenhum lugar do álbum visitado pelo
+// perfil fica sob uma névoa de papel de bordas desfeitas marcada com um
+// cadeado desenhado em nanquim (sem nome; tocar mostra só o mistério); ao
+// visitar, o desenho e o rótulo da arte aparecem. Os 23 lugares do álbum
+// são agrupados em 9 regiões desenhadas na placa do mapa.
+interface MapRegion {
+  id: string;
+  name: string;
+  /** Centro do hotspot, em % da placa (calibrado sobre a arte). */
+  x: number;
+  y: number;
+  /** Névoa de papel (elipse de bordas desfeitas) sobre desenho+rótulo
+   *  enquanto a região não foi visitada, em % da placa. */
+  cover: { left: number; top: number; width: number; height: number };
+  placeIds: string[];
+}
+
+const MAP_REGIONS: MapRegion[] = [
+  {
+    id: "farol",
+    name: "Farol de Pedra Negra",
+    x: 16,
+    y: 20,
+    cover: { left: 1, top: 6, width: 24, height: 48 },
+    placeIds: [
+      "farol",
+      "escada-farol",
+      "sala-lente",
+      "mecanismo-farol",
+      "caverna-farol",
+      "olho-final",
+      "quarto-de-tobias",
+    ],
+  },
+  {
+    id: "vila",
+    name: "Vila de Porto Cinzento",
+    x: 50,
+    y: 39,
+    cover: { left: 37, top: 27, width: 25, height: 20 },
+    placeIds: ["porto-cinzento", "vila-inundada"],
+  },
+  {
+    id: "rua-redes",
+    name: "Rua das Redes",
+    x: 42,
+    y: 53,
+    cover: { left: 36, top: 47, width: 16, height: 11 },
+    placeIds: ["rua-redes"],
+  },
+  {
+    id: "pensao",
+    name: "Pensão da Dona Odete",
+    x: 66,
+    y: 38,
+    cover: { left: 58, top: 34, width: 9, height: 19 },
+    placeIds: ["pensao"],
+  },
+  {
+    id: "arquivo",
+    name: "Arquivo da Vila",
+    x: 70,
+    y: 49,
+    cover: { left: 66, top: 44, width: 15, height: 13 },
+    placeIds: ["arquivo", "arquivo-nomes"],
+  },
+  {
+    id: "capela",
+    name: "Capela e o Sino",
+    x: 81,
+    y: 44,
+    cover: { left: 76, top: 36, width: 17, height: 18 },
+    placeIds: ["capela"],
+  },
+  {
+    id: "cais",
+    name: "O Cais",
+    x: 41,
+    y: 63,
+    cover: { left: 32, top: 55, width: 21, height: 16 },
+    placeIds: ["cais", "barco-silas"],
+  },
+  {
+    id: "praia",
+    name: "A Praia",
+    x: 63,
+    y: 59,
+    cover: { left: 54, top: 52, width: 20, height: 12 },
+    placeIds: ["praia", "praia-exposta", "mare-parada"],
+  },
+  {
+    id: "cidade",
+    name: "Cidade Submersa",
+    x: 53,
+    y: 84,
+    cover: { left: 36, top: 71, width: 42, height: 27 },
+    placeIds: ["cidade-submersa", "casa-tobias", "rua-dos-ecos", "abismo"],
+  },
+];
+
+/** Região do mapa de cada hub da viagem rápida (todos os capítulos). */
+const MAP_HUB_REGION: Record<string, string> = {
+  rua: "rua-redes",
+  pensao1: "pensao",
+  arquivo_mais: "arquivo",
+  farol_base: "farol",
+  c2_praia: "praia",
+  c2_ruas: "cidade",
+  c2_capela: "capela",
+  c2_sala: "cidade",
+  c3_hub: "arquivo",
+  c3_sala: "arquivo",
+  c3_farol: "farol",
+  c4_hub: "vila",
+  c4_caverna: "farol",
+  c4_farol: "farol",
+  c5_hub: "praia",
+  c5_cidade: "cidade",
+  c5_caverna: "farol",
+  c5_farol: "farol",
+  c6_hub: "praia",
+  c6_cidade_ecos: "cidade",
+  c6_caverna: "farol",
+  c7_manha: "praia",
+  c7_cidade: "cidade",
+};
+
+function mapRegionForPlace(placeId: string): MapRegion | null {
+  return MAP_REGIONS.find((region) => region.placeIds.includes(placeId)) ?? null;
+}
+
+/** Região onde o jogador está agora (hub atual ou lugar da cena atual). */
+function mapCurrentRegion(game: GameState): MapRegion | null {
+  const hubRegion = MAP_HUB_REGION[game.nodeId];
+  if (hubRegion) {
+    return MAP_REGIONS.find((region) => region.id === hubRegion) ?? null;
+  }
+  const place = placeForNode(game.nodeId);
+  return place ? mapRegionForPlace(place.id) : null;
+}
+
+/**
+ * Nota narrativa de lugar selado pela história. É só leitura do estado:
+ * não bloqueia nada além das travas que a viagem rápida já aplica.
+ */
+function mapSealedNote(regionId: string, game: GameState | null): string | null {
+  if (!game) return null;
+  if (
+    regionId === "cidade" &&
+    (game.flags.includes("ritual_rua_selada") ||
+      game.flags.includes("cap2_cidade-selada"))
+  ) {
+    return "Uma rua daqui foi fechada com sal e mapa, por suas mãos. O selo continua no desenho — riscado, como quem assina e não desassina.";
+  }
+  return null;
+}
+
+/** Cadeado desenhado em nanquim: traço irregular, hachura e uma ondinha
+ *  de cartógrafo embaixo — marca no papel, não ícone de interface. */
+function InkPadlock({ size = 34, tilt = 0 }: { size?: number; tilt?: number }) {
+  return (
+    <svg
+      width={size}
+      height={Math.round(size * 1.18)}
+      viewBox="0 0 48 57"
+      aria-hidden
+      style={{ transform: `rotate(${tilt}deg)`, filter: "drop-shadow(0 1px 1px rgba(42,32,19,0.45))" }}
+    >
+      {/* arco do cadeado, traço duplo como pena que repassa a linha */}
+      <path d="M14.5 25 V16.5 a9.5 9.5 0 0 1 19 0 V25" fill="none" stroke="#2a2013" strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M17.5 25 V17 a6.5 6.5 0 0 1 13 0 V25" fill="none" stroke="#2a2013" strokeWidth="1.1" opacity="0.55" strokeLinecap="round" />
+      {/* corpo levemente torto, preenchido de papel */}
+      <path d="M9.5 24.5 L38.5 23.5 L37 48.5 L11 49.5 Z" fill="rgba(238,227,198,0.94)" stroke="#2a2013" strokeWidth="2.6" strokeLinejoin="round" />
+      {/* hachura nos cantos */}
+      <path d="M12 45 l4 -3 M12.5 41.5 l4 -3 M33 45.5 l3.5 -3 M32.5 42 l3.5 -3" stroke="#2a2013" strokeWidth="1" opacity="0.5" strokeLinecap="round" />
+      {/* buraco da fechadura */}
+      <circle cx="24" cy="33.5" r="3.4" fill="#2a2013" />
+      <path d="M22.6 35.5 L25.4 35.5 L26.2 42 L21.8 42 Z" fill="#2a2013" />
+      {/* ondinha do cartógrafo sob o cadeado */}
+      <path d="M13 54 q3.5 -2.6 7 0 q3.5 2.6 7 0 q3.5 -2.6 7 0" fill="none" stroke="#2a2013" strokeWidth="1.6" strokeLinecap="round" opacity="0.8" />
+    </svg>
+  );
+}
+
+function MapOverlay({
+  game,
+  visited,
+  difficulty,
+  onTravel,
+  onClose,
+}: {
+  /** Partida atual do perfil ativo; null = mapa só para olhar (álbum/menu). */
+  game: GameState | null;
+  visited: Map<string, string | null>;
+  difficulty: Difficulty;
+  onTravel: (dest: TravelDestination) => void;
+  onClose: () => void;
+}) {
+  const destinations = useMemo(
+    () => (game ? travelDestinations(game) : []),
+    [game],
+  );
+  const currentRegion = game ? mapCurrentRegion(game) : null;
+  const chapter = game ? chapterOfNodeId(game.nodeId) : null;
+  const atHub =
+    game !== null &&
+    chapter !== null &&
+    (TRAVEL_HUBS[chapter] ?? []).includes(game.nodeId);
+
+  const destinationsOf = (regionId: string) =>
+    destinations.filter((dest) => MAP_HUB_REGION[dest.nodeId] === regionId);
+  const isRevealed = (region: MapRegion) =>
+    region.placeIds.some((placeId) => visited.has(placeId)) ||
+    currentRegion?.id === region.id ||
+    destinationsOf(region.id).length > 0;
+  const revealedRegions = MAP_REGIONS.filter(isRevealed);
+
+  const [selectedId, setSelectedId] = useState<string | null>(
+    () => currentRegion?.id ?? revealedRegions[0]?.id ?? null,
+  );
+  const selected =
+    MAP_REGIONS.find(
+      (region) => region.id === selectedId && isRevealed(region),
+    ) ?? null;
+  const lockedRegions = MAP_REGIONS.filter((region) => !isRevealed(region));
+  const selectedLocked =
+    MAP_REGIONS.find(
+      (region) => region.id === selectedId && !isRevealed(region),
+    ) ?? null;
+
+  // --- v10.1: mapa em tela cheia ---------------------------------------
+  // Ícone discreto no canto da placa expande o mapa para a tela toda.
+  // Fullscreen API sobre a raiz do mapa, best-effort (como o Imersivo);
+  // onde a API não existe/é recusada — ou já há outro fullscreen ativo
+  // (o do Imersivo) — vale o layout expandido ocupando toda a viewport,
+  // sem erro para o jogador. Expandir/recolher não remonta o estado:
+  // região selecionada, cartão e partida ficam como estavam; só a
+  // placa muda de tamanho (hotspots em % realinham sozinhos).
+  const [expanded, setExpanded] = useState(false);
+  const expandedRef = useRef(false);
+  expandedRef.current = expanded;
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const mapAreaRef = useRef<HTMLDivElement | null>(null);
+  const [mapAreaSize, setMapAreaSize] = useState<{
+    w: number;
+    h: number;
+  } | null>(null);
+  // Elemento que ESTE mapa colocou em fullscreen do navegador (se
+  // algum): sair dele por Esc/gesto recolhe para o mapa normal, sem
+  // fechar o mapa — e nunca derruba o fullscreen do Imersivo.
+  const ownFullscreenRef = useRef<HTMLElement | null>(null);
+
+  const exitOwnFullscreen = useCallback(() => {
+    try {
+      if (
+        ownFullscreenRef.current &&
+        document.fullscreenElement === ownFullscreenRef.current
+      ) {
+        const done = document.exitFullscreen();
+        if (done && typeof done.catch === "function") done.catch(() => {});
+      }
+    } catch {
+      // Nada a sair: o layout já recolheu.
+    }
+  }, []);
+
+  const enterExpanded = useCallback(() => {
+    setExpanded(true);
+    try {
+      const el = rootRef.current as
+        | (HTMLDivElement & {
+            webkitRequestFullscreen?: () => Promise<void> | void;
+          })
+        | null;
+      // Já em fullscreen (ex.: Imersivo): só o layout expande, sem
+      // roubar nem derrubar o fullscreen que já existe.
+      if (!el || document.fullscreenElement) return;
+      const request = el.requestFullscreen ?? el.webkitRequestFullscreen;
+      if (!request) return;
+      ownFullscreenRef.current = el;
+      const result = request.call(el);
+      if (result && typeof (result as Promise<void>).catch === "function") {
+        (result as Promise<void>).catch(() => {
+          // Recusado (iframe sem permissão etc.): o expandido
+          // full-viewport continua valendo.
+          ownFullscreenRef.current = null;
+        });
+      }
+    } catch {
+      ownFullscreenRef.current = null;
+    }
+  }, []);
+
+  const exitExpanded = useCallback(() => {
+    setExpanded(false);
+    exitOwnFullscreen();
+  }, [exitOwnFullscreen]);
+
+  const handleClose = useCallback(() => {
+    exitOwnFullscreen();
+    onClose();
+  }, [exitOwnFullscreen, onClose]);
+
+  const handleTravel = useCallback(
+    (dest: TravelDestination) => {
+      exitOwnFullscreen();
+      onTravel(dest);
+    },
+    [exitOwnFullscreen, onTravel],
+  );
+
+  // Sair do fullscreen do navegador (Esc, gesto do sistema) recolhe o
+  // mapa expandido para o normal — seleção e cartão preservados.
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement && ownFullscreenRef.current) {
+        ownFullscreenRef.current = null;
+        setExpanded(false);
+      }
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+
+  // Desmontar (fechar/viajar) nunca deixa o navegador preso no
+  // fullscreen do mapa.
+  useEffect(
+    () => () => {
+      try {
+        if (
+          ownFullscreenRef.current &&
+          document.fullscreenElement === ownFullscreenRef.current
+        ) {
+          const done = document.exitFullscreen();
+          if (done && typeof done.catch === "function") done.catch(() => {});
+        }
+      } catch {
+        // Idem: nada a sair.
+      }
+    },
+    [],
+  );
+
+  // Mede a área do mapa expandido para a placa (1280×853 da arte) caber
+  // inteira sem cortar em nenhuma orientação: a maior que couber.
+  useEffect(() => {
+    if (!expanded) return;
+    const area = mapAreaRef.current;
+    if (!area || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect) setMapAreaSize({ w: rect.width, h: rect.height });
+    });
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [expanded]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (expandedRef.current) {
+        // Esc recolhe para o mapa normal em vez de fechar — inclusive
+        // em fullscreen do navegador, saindo dele aqui (se o navegador
+        // também tratar a tecla, o fullscreenchange só confirma).
+        exitExpanded();
+        return;
+      }
+      handleClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [exitExpanded, handleClose]);
+
+  const night = game ? isNightClock(game.clockMinutes) : false;
+  const highTide = game ? tideLabel(game.clockMinutes) === "maré alta" : false;
+  const selectedPlaces = selected
+    ? selected.placeIds
+        .map((placeId) => PLACES.find((place) => place.id === placeId))
+        .filter(
+          (place): place is (typeof PLACES)[number] =>
+            !!place && visited.has(place.id),
+        )
+    : [];
+  const selectedDestinations = selected ? destinationsOf(selected.id) : [];
+  const selectedSealed = selected ? mapSealedNote(selected.id, game) : null;
+  const regionHasChapterHub =
+    selected !== null &&
+    chapter !== null &&
+    (TRAVEL_HUBS[chapter] ?? []).some(
+      (hubId) => MAP_HUB_REGION[hubId] === selected.id,
+    );
+
+  const travelExplanation = (): string | null => {
+    if (!selected || selectedDestinations.length > 0) return null;
+    if (!game) {
+      return "O mapa guarda os lugares que você já conhece. Para viajar por ele, entre numa partida e abra o mapa de um lugar principal do capítulo.";
+    }
+    if (currentRegion?.id === selected.id) {
+      return "Você já está aqui. Toque noutro lugar desenhado para ver o caminho.";
+    }
+    if (!atHub) {
+      return "A viagem pelo mapa parte dos lugares principais do capítulo. Chegue a um deles pelo caminho da história e o mapa leva você aos outros que já conhece neste capítulo.";
+    }
+    if (regionHasChapterHub) {
+      return "Você ainda não passou por lá nesta partida — o mapa só leva aonde os seus pés já estiveram neste capítulo. Vá uma vez pelo caminho da história e o lugar entra na rota.";
+    }
+    return "A maré deste capítulo não leva até lá. O lugar continua no seu mapa, como memória do caminho — mas voltar a ele é história de outro capítulo, e escolha feita não tem volta.";
+  };
+  const explanation = travelExplanation();
+
+  // Largura da placa expandida: a maior que cabe na área (proporção
+  // 1280×853 da arte), para hotspots/cadeados/selos em % seguirem
+  // alinhados sobre o desenho em qualquer tamanho de tela.
+  const plateWidth =
+    expanded && mapAreaSize
+      ? Math.max(0, Math.min(mapAreaSize.w, mapAreaSize.h * (1280 / 853)))
+      : null;
+
+  const headerEl = (
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-display flex items-center gap-2 text-[13px] font-black tracking-[0.1em] text-[#f0e6d2] min-[420px]:text-[15px] sm:text-xl sm:tracking-[0.18em]">
+              <MapIcon className="h-5 w-5 shrink-0 text-[#c8aa6e]" aria-hidden />
+              MAPA DE PORTO CINZENTO
+            </h2>
+            <p className="font-story mt-1 text-[15px] italic leading-snug text-[#a09b8c]">
+              {game
+                ? `Dia ${game.day} • ${formatClock(game.clockMinutes)} • ${periodLabel(game.clockMinutes)} • ${tideLabel(game.clockMinutes)}`
+                : `${visited.size} de ${PLACES.length} lugares desenhados no seu mapa.`}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Fechar o mapa"
+            onClick={handleClose}
+            className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#463714] text-[#c8aa6e] hover:border-[#c8aa6e]"
+          >
+            <X className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
+  );
+
+  const plateEl = (
+        <div
+          className="relative overflow-hidden border border-[#463714]"
+          style={
+            plateWidth ? { width: `${plateWidth}px` } : { width: "100%" }
+          }
+        >
+          <InkImg
+            src={mapaPortoCinzento}
+            small={mapaPortoCinzento768}
+            sizes="(max-width: 768px) 100vw, 1280px"
+            alt={`Mapa desenhado em nanquim preto sobre papel envelhecido de Porto Cinzento, com rosa dos ventos e escala de cem passos. Lugares já desenhados: ${revealedRegions.length > 0 ? revealedRegions.map((region) => region.name).join(", ") : "nenhum ainda"}. Lugares ainda não visitados aparecem sob névoa de papel marcada com um cadeado desenhado em nanquim, sem nome.`}
+            className="block h-auto w-full select-none"
+          />
+          {/* Névoa de papel sobre região ainda não descoberta: bordas
+              desfeitas, sem nome — o cadeado em nanquim vem por cima. */}
+          {lockedRegions.map((region) => (
+            <span
+              key={`cover-${region.id}`}
+              aria-hidden
+              className="map-lock-veil pointer-events-none absolute"
+              style={{
+                left: `${region.cover.left - 4}%`,
+                top: `${region.cover.top - 4}%`,
+                width: `${region.cover.width + 8}%`,
+                height: `${region.cover.height + 8}%`,
+                opacity: 0.98,
+              }}
+            />
+          ))}
+          {/* Véu de maré alta sobre praia e cidade submersa. */}
+          {highTide && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%]"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(6,70,84,0.42), rgba(6,70,84,0.14) 55%, transparent)",
+              }}
+            />
+          )}
+          {/* Noite: o mapa escurece junto com a vila. */}
+          {night && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[#0a1a33]/45"
+            />
+          )}
+          {lockedRegions.map((region, index) => {
+            const isSelected = selectedLocked?.id === region.id;
+            return (
+              <button
+                key={`lock-${region.id}`}
+                type="button"
+                aria-label="Lugar ainda não descoberto. A maré ainda não te levou até aqui"
+                aria-pressed={isSelected}
+                onClick={() => setSelectedId(region.id)}
+                className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                style={{ left: `${region.x}%`, top: `${region.y}%`, zIndex: isSelected ? 3 : 1 }}
+              >
+                <span
+                  aria-hidden
+                  className={`flex items-center justify-center rounded-full ${
+                    isSelected
+                      ? "h-11 w-11 border-2 border-dashed border-[#5d4310] bg-[#f4ead0]/55"
+                      : "h-11 w-11 border border-transparent"
+                  }`}
+                >
+                  <InkPadlock size={30} tilt={[-4, 3, -2, 4, -3, 2, -4, 3, -2][index % 9] ?? 0} />
+                </span>
+              </button>
+            );
+          })}
+          {revealedRegions.map((region) => {
+            const isCurrent = currentRegion?.id === region.id;
+            const isSelected = selected?.id === region.id;
+            const travelable = destinationsOf(region.id).some(
+              (dest) => !dest.lock,
+            );
+            return (
+              <button
+                key={region.id}
+                type="button"
+                aria-label={
+                  isCurrent
+                    ? `${region.name} — você está aqui. Ver cartão do lugar`
+                    : `Ver ${region.name} no mapa`
+                }
+                aria-pressed={isSelected}
+                onClick={() => setSelectedId(region.id)}
+                className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
+                style={{
+                  left: `${region.x}%`,
+                  top: `${region.y}%`,
+                  zIndex: isSelected ? 3 : isCurrent ? 2 : 1,
+                }}
+              >
+                <span
+                  aria-hidden
+                  className={`relative flex items-center justify-center rounded-full ${
+                    isCurrent
+                      ? "map-current-pulse h-8 w-8 border-2 border-[#0ac8b9] bg-[#005a82] shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
+                      : isSelected
+                        ? "h-8 w-8 border-2 border-[#5d4310] bg-[#f4ead0]/85 shadow-[0_0_0_3px_rgba(244,234,208,0.45),0_2px_8px_rgba(42,32,19,0.5)]"
+                        : travelable
+                          ? "h-6 w-6 border-2 border-[#0b5a52] bg-[#f4ead0]/70 shadow-[0_1px_5px_rgba(42,32,19,0.45)]"
+                          : "h-6 w-6 border-[1.5px] border-[#5d4310]/80 bg-[#f4ead0]/55 shadow-[0_1px_5px_rgba(42,32,19,0.4)]"
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rotate-45 ${
+                      isCurrent ? "bg-[#f0e6d2]" : travelable ? "bg-[#0b5a52]" : "bg-[#5d4310]"
+                    }`}
+                  />
+                  {isCurrent && (
+                    <span className="font-display absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap border border-[#0ac8b9] bg-[#050d1a]/92 px-1.5 py-0.5 text-[8px] font-black tracking-[0.14em] text-[#0ac8b9]">
+                      VOCÊ ESTÁ AQUI
+                    </span>
+                  )}
+                </span>
+              </button>
+            );
+          })}
+          {/* Tela cheia: ícone pequeno no canto da placa, alvo de 44px. */}
+          <button
+            type="button"
+            aria-label={
+              expanded
+                ? "Sair da tela cheia do mapa"
+                : "Ver o mapa em tela cheia"
+            }
+            aria-pressed={expanded}
+            title={expanded ? "Sair da tela cheia" : "Mapa em tela cheia"}
+            onClick={expanded ? exitExpanded : enterExpanded}
+            className="map-fullscreen-btn absolute right-2 top-2 z-[5] flex h-11 w-11 items-center justify-center"
+          >
+            {expanded ? (
+              <Minimize2 className="h-[18px] w-[18px]" aria-hidden />
+            ) : (
+              <Maximize2 className="h-[18px] w-[18px]" aria-hidden />
+            )}
+          </button>
+        </div>
+  );
+
+  const panelEl = (
+    <>
+        <p className="font-story mt-2.5 text-center text-[13px] italic text-[#a09b8c]">
+          Toque num selo para ver a região
+          {currentRegion ? " • o selo azul é onde você está" : ""}
+          {lockedRegions.length > 0
+            ? " • cadeado em nanquim é lugar ainda não descoberto"
+            : ""}
+          {expanded
+            ? ""
+            : " • o ícone no canto da placa abre o mapa em tela cheia"}
+          .
+        </p>
+        {revealedRegions.length > 0 ? (
+          <div
+            className="mt-1 flex flex-wrap items-center justify-center gap-x-1 gap-y-0"
+            role="group"
+            aria-label="Lugares desenhados no mapa"
+          >
+            {revealedRegions.map((region) => (
+              <button
+                key={`chip-${region.id}`}
+                type="button"
+                aria-pressed={selected?.id === region.id}
+                aria-label={`Ver ${region.name} no mapa`}
+                onClick={() => setSelectedId(region.id)}
+                className={`font-display min-h-11 px-2.5 py-2 text-[11px] font-bold tracking-[0.1em] underline-offset-4 ${
+                  selected?.id === region.id
+                    ? "text-[#0ac8b9] underline decoration-2"
+                    : "text-[#c8aa6e] hover:text-[#f0e6d2] hover:underline"
+                }`}
+              >
+                {(
+                  {
+                    farol: "FAROL",
+                    vila: "VILA",
+                    "rua-redes": "RUA DAS REDES",
+                    pensao: "PENSÃO",
+                    arquivo: "ARQUIVO",
+                    capela: "CAPELA",
+                    cais: "CAIS",
+                    praia: "PRAIA",
+                    cidade: "CIDADE SUBMERSA",
+                  } as Record<string, string>
+                )[region.id] ?? region.name.toUpperCase()}
+                {currentRegion?.id === region.id ? " • AQUI" : ""}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="font-story mt-2 text-center text-[16px] italic leading-relaxed text-[#a09b8c]">
+            Nenhum lugar desenhado ainda — só os cadeados do cartógrafo.
+            Conforme você visita Porto Cinzento, cada lugar entra no mapa
+            nomeado, e o cadeado dele se abre.
+          </p>
+        )}
+
+        {selectedLocked && (
+          <article className="fade-up mx-auto mt-2 flex max-w-md flex-col items-center border border-[#463714] bg-[#0e1a2e] px-5 py-4 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f4ead0]">
+              <InkPadlock size={30} tilt={-3} />
+            </span>
+            <p className="font-story mt-2.5 text-[17px] italic leading-relaxed text-[#d8cfb8]">
+              A maré ainda não te levou até aqui.
+            </p>
+            <p className="font-story mt-1 text-[14px] leading-snug text-[#a09b8c]">
+              Continue a história — quando seus pés chegarem lá, o
+              cartógrafo desenha o lugar, escreve o nome e abre o cadeado.
+            </p>
+          </article>
+        )}
+
+        {selected && (
+          <article className="fade-up mt-2 border border-[#463714] bg-[#0e1a2e] p-4 sm:p-5">
+            <p className="text-[10px] font-semibold tracking-[0.3em] text-[#0ac8b9]">
+              {currentRegion?.id === selected.id
+                ? "VOCÊ ESTÁ AQUI"
+                : selectedDestinations.length > 0
+                  ? "DESTINO DESTE CAPÍTULO"
+                  : "LUGAR JÁ VISITADO"}
+              {night ? " • NOITE" : ""}
+              {highTide ? " • MARÉ ALTA" : ""}
+            </p>
+            <h3 className="font-display mt-1.5 text-2xl font-black leading-tight">
+              {selected.name}
+            </h3>
+            {selectedPlaces.length > 0 ? (
+              <div className="mt-2">
+                <p className="font-story text-[17px] leading-relaxed text-[#d8cfb8]">
+                  {selectedPlaces[0]?.description}
+                </p>
+                {selectedPlaces.length > 1 && (
+                  <p className="font-story mt-1.5 text-[14px] italic text-[#a09b8c]">
+                    Você conhece {selectedPlaces.length} lugares nesta
+                    região — as descrições completas estão no Álbum.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="font-story mt-2 text-[17px] leading-relaxed text-[#d8cfb8]">
+                Você conhece o caminho até aqui — os pés lembram antes do
+                papel. O desenho completo entra no álbum quando a história
+                pousar neste lugar.
+              </p>
+            )}
+            {selectedSealed && (
+              <p className="font-story mt-3 border border-[#463714] bg-[#091428] px-3.5 py-2.5 text-[15px] italic leading-relaxed text-[#d8cfb8]">
+                <span className="font-display mr-2 text-[10px] font-bold not-italic tracking-[0.22em] text-[#c8aa6e]">
+                  SELADO
+                </span>
+                {selectedSealed}
+              </p>
+            )}
+            {selectedDestinations.length > 0 && game && (
+              <div className="mt-4 grid gap-2">
+                {selectedDestinations.map((dest) => {
+                  const effective = effectiveChoiceMinutes(
+                    {
+                      label: `Viajar para ${dest.location}`,
+                      minutes: dest.minutes,
+                      next: dest.nodeId,
+                    },
+                    game,
+                    difficulty,
+                  );
+                  return (
+                    <button
+                      key={dest.nodeId}
+                      type="button"
+                      disabled={!!dest.lock}
+                      aria-label={
+                        dest.lock
+                          ? `Ir para ${dest.location} (${dest.lock})`
+                          : `Ir para ${dest.location}`
+                      }
+                      onClick={() => handleTravel(dest)}
+                      className="btn-play font-display flex min-h-[52px] flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-3 text-sm font-black tracking-[0.16em]"
+                    >
+                      {dest.lock ? (
+                        <Lock className="h-4 w-4 shrink-0" aria-hidden />
+                      ) : (
+                        <MapIcon className="h-4 w-4 shrink-0" aria-hidden />
+                      )}
+                      <span>
+                        IR PARA LÁ
+                        {selectedDestinations.length > 1
+                          ? ` — ${dest.location.toUpperCase()}`
+                          : ""}
+                      </span>
+                      <span className="border border-[#f0e6d2]/50 bg-[#050d1a]/45 px-1.5 py-0.5 text-[10px] font-bold tabular-nums tracking-wide">
+                        +{formatDuration(effective.minutes)} →{" "}
+                        {formatClock(
+                          (game.clockMinutes + effective.minutes) % 1440,
+                        )}
+                        {effective.note ? ` (${effective.note})` : ""}
+                      </span>
+                      {dest.lock && (
+                        <span className="font-story w-full text-center text-[14px] font-normal italic normal-case tracking-normal">
+                          {dest.lock}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+                <p className="font-story text-[14px] italic leading-snug text-[#a09b8c]">
+                  O relógio anda o mesmo que andando — a maré não dá carona.
+                </p>
+              </div>
+            )}
+            {explanation && (
+              <p className="font-story mt-4 border border-[#463714] bg-[#091428] px-3.5 py-2.5 text-[15px] italic leading-relaxed text-[#d8cfb8]">
+                {explanation}
+              </p>
+            )}
+          </article>
+        )}
+
+        <button
+          type="button"
+          onClick={handleClose}
+          className="btn-gold font-display mt-4 flex min-h-11 w-full items-center justify-center px-5 py-3 text-sm font-bold tracking-[0.2em]"
+        >
+          VOLTAR
+        </button>
+    </>
+  );
+
+  // Expandido: mapa ocupando a tela toda (placa no maior tamanho que
+  // couber, sem cortar o desenho) e o painel — cabeçalho, chips,
+  // cartão e voltar — abaixo no retrato, ao lado na paisagem larga.
+  if (expanded) {
+    return (
+      <div
+        ref={rootRef}
+        className="fixed inset-0 z-[60] bg-[#050d1a]"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mapa de Porto Cinzento em tela cheia"
+      >
+        <div className="fade-up flex screen-h w-full flex-col min-[720px]:landscape:flex-row">
+          <div
+            ref={mapAreaRef}
+            className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden min-[720px]:landscape:p-3"
+          >
+            {plateEl}
+          </div>
+          <div className="max-h-48s shrink-0 overflow-y-auto border-t border-[#463714] bg-[#0a1428] p-3 pb-safe sm:p-5 min-[720px]:landscape:max-h-none min-[720px]:landscape:w-[360px] min-[720px]:landscape:border-l min-[720px]:landscape:border-t-0">
+            {headerEl}
+            {panelEl}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={rootRef}
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/80 p-2 pb-safe sm:items-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mapa de Porto Cinzento"
+      onClick={handleClose}
+    >
+      <div
+        className="gold-frame fade-up max-h-94s w-full max-w-4xl overflow-y-auto bg-[#0a1428] p-3 sm:p-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {headerEl}
+        {plateEl}
+        {panelEl}
+      </div>
+    </div>
+  );
 }
 
 // --- v9.4: registro de decisões ("O que a vila anotou") -------------------
@@ -3794,10 +4633,10 @@ function scheduleEvery(minMs: number, maxMs: number, fn: () => void): VoiceStop 
 function bellHit(
   v: VoiceCtx,
   dest: AudioNode,
-  opts: { freq: number; gain: number; decay: number; muffle?: number },
+  opts: { freq: number; gain: number; decay: number; muffle?: number; at?: number },
 ): void {
   const { ctx } = v;
-  const t = ctx.currentTime;
+  const t = opts.at ?? ctx.currentTime;
   let head: AudioNode = dest;
   if (opts.muffle) {
     const filter = ctx.createBiquadFilter();
@@ -4667,6 +5506,21 @@ export function App() {
 
   const [screen, setScreen] = useState<Screen>("menu");
   const [overlay, setOverlay] = useState<Overlay>(null);
+  // v10.1: abertura do farol, uma vez por sessão (montagem do App),
+  // pulável com toque/tecla e ignorada com reduzir-animações do
+  // sistema. replayOpening reexibe a abertura a pedido do jogador
+  // (Apresentação > Ver a abertura), por cima da tela atual, sem tocar
+  // em saves nem na apresentação já vista.
+  const [openingDone, setOpeningDone] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [replayOpening, setReplayOpening] = useState(false);
+  // v10.1: mapa como camada sobre a tela atual (cena/álbum), nunca troca
+  // de tela — fechar volta exatamente para onde estava, sem remontar a
+  // cena nem resetar o modo imersivo.
+  const [mapOpen, setMapOpen] = useState(false);
   const [game, setGame] = useState<GameState | null>(null);
   const [gameProfileId, setGameProfileId] = useState<number | null>(null);
   const [localActiveProfileId, setLocalActiveProfileId] = useState<number | null>(null);
@@ -4770,16 +5624,6 @@ export function App() {
     difficultyOverride && difficultyOverride.profileId === activeProfile?.id
       ? difficultyOverride.difficulty
       : (activeProfile?.difficulty ?? "mare");
-  const readNodes = useMemo(
-    () =>
-      new Set([
-        ...(activeProfile?.readNodes ?? []),
-        ...localReadNodes,
-        // Saves antigos: tudo que está no histórico já foi lido um dia.
-        ...(activeProfile?.saves ?? []).flatMap((save) => save.history),
-      ]),
-    [activeProfile, localReadNodes],
-  );
   const visitedNodes = useMemo(() => {
     const ordered: string[] = [];
     const add = (nodeId: string) => {
@@ -6919,6 +7763,40 @@ export function App() {
     }
   };
 
+  // v10.1: página de apresentação como porta de entrada — aparece UMA
+  // vez, na primeira abertura depois desta versão (logo após a abertura
+  // do farol), para não irritar quem volta: depois disso, só pelo menu
+  // (JOGO > Apresentação). Quem já tem progresso vê CONTINUAR direto
+  // nela. A recuperação de sono tem prioridade: se o app recarregou no
+  // meio de um sono, volta direto à cena e a apresentação espera a
+  // próxima abertura normal (presentationSeen continua false).
+  const presentationCheckedRef = useRef(false);
+  useEffect(() => {
+    if (!openingDone || !stateQuery.data || presentationCheckedRef.current)
+      return;
+    presentationCheckedRef.current = true;
+    if (
+      !settings.presentationSeen &&
+      !settings.sleepRecovery &&
+      screen === "menu"
+    ) {
+      setScreen("apresentacao");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openingDone, stateQuery.data]);
+
+  // Sair da apresentação (JOGAR ou CONTINUAR) marca como vista, com
+  // gravação imediata como as Novidades — ela não volta sozinha.
+  const leavePresentation = (next: () => void) => {
+    if (!settings.presentationSeen) {
+      const updated = { ...settings, presentationSeen: true };
+      setLocalSettings(updated);
+      if (settingsTimer.current) window.clearTimeout(settingsTimer.current);
+      settingsMutation.mutate(updated);
+    }
+    next();
+  };
+
   const openNewGame = (chapter: ChapterNumber = 1) => {
     if (!activeProfile) {
       showToast("Crie seu perfil de jogador para começar — leva dez segundos.");
@@ -7141,9 +8019,13 @@ export function App() {
         settings.readableFont ? "readable-font" : ""
       }`}
     >
-      {effectiveScreen !== "game" && topBar}
+      {effectiveScreen !== "game" &&
+        effectiveScreen !== "apresentacao" &&
+        topBar}
 
-      {stateQuery.isError && effectiveScreen !== "game" && (
+      {stateQuery.isError &&
+        effectiveScreen !== "game" &&
+        effectiveScreen !== "apresentacao" && (
         <div
           role="alert"
           className="mx-auto mt-4 flex max-w-3xl flex-wrap items-center gap-3 border border-[#7a2a1e] bg-[#1a0d14] px-4 py-3"
@@ -7160,6 +8042,17 @@ export function App() {
             TENTAR DE NOVO
           </button>
         </div>
+      )}
+
+      {effectiveScreen === "apresentacao" && (
+        <PresentationScreen
+          profileName={activeProfile?.displayName ?? null}
+          continuePlan={continuePlan}
+          loading={stateQuery.isPending}
+          onPlay={() => leavePresentation(() => setScreen("menu"))}
+          onContinue={() => leavePresentation(requestContinue)}
+          onReplayOpening={() => setReplayOpening(true)}
+        />
       )}
 
       {effectiveScreen === "menu" && (
@@ -7214,6 +8107,7 @@ export function App() {
           onPlatinum={() => setScreen("platina")}
           onCredits={() => setScreen("credits")}
           onProfiles={() => setScreen("profiles")}
+          onPresentation={() => setScreen("apresentacao")}
         />
       )}
 
@@ -7241,6 +8135,7 @@ export function App() {
           visited={visitedPlaces}
           profileName={activeProfile?.displayName ?? null}
           clockMinutes={game?.clockMinutes ?? autosave?.clockMinutes ?? 12 * 60}
+          onMap={() => setMapOpen(true)}
         />
       )}
 
@@ -7380,14 +8275,11 @@ export function App() {
           onMenu={goMenu}
         >
         <GameScreen
-          paused={overlay !== null}
+          paused={overlay !== null || mapOpen}
           game={game}
           settings={settings}
           difficulty={difficulty}
-          readNodes={readNodes}
           onReadNode={(nodeId) => recordUnlocks([], [], [], [], [nodeId], [nodeId])}
-          muted={!settings.ambientSound || settings.muted}
-          onToggleMute={toggleMute}
           onToggleImmersive={(next) =>
             updateSettings({ ...settings, immersiveScenes: next })
           }
@@ -7411,8 +8303,6 @@ export function App() {
             );
           }}
           onPause={() => setOverlay("pause")}
-          onInventory={() => setOverlay("inventory")}
-          onBacklog={() => setOverlay("backlog")}
           onRestart={() => openNewGame(currentChapterFromState(game))}
           onLoad={() => setOverlay("load")}
           onContinueChapter={(chapter, opts) =>
@@ -7420,6 +8310,7 @@ export function App() {
           }
           onMenu={goMenu}
           onCodex={openCodex}
+          onMap={() => setMapOpen(true)}
           onAlbum={() => setScreen("album")}
           onFinais={() => setScreen("finais")}
           onNewGamePlus={() => setOverlay("confirm-ngplus")}
@@ -7442,7 +8333,29 @@ export function App() {
         </main>
       )}
 
-      {effectiveScreen !== "game" && <GameFooter />}
+      {effectiveScreen !== "game" &&
+        effectiveScreen !== "apresentacao" && <GameFooter />}
+
+      {mapOpen && (
+        <MapOverlay
+          game={game && gameProfileId === activeProfile?.id ? game : null}
+          visited={visitedPlaces}
+          difficulty={difficulty}
+          onClose={() => setMapOpen(false)}
+          onTravel={(dest) => {
+            // Mesma Choice da viagem rápida antiga: mesmo custo, mesmas
+            // travas já conferidas, mesmo texto de revisita na chegada.
+            setMapOpen(false);
+            setScreen("game");
+            chooseChoice({
+              label: `Viajar para ${dest.location}`,
+              minutes: dest.minutes,
+              hint: "Viagem rápida entre lugares já visitados.",
+              next: dest.nodeId,
+            });
+          }}
+        />
+      )}
 
       {welcomeProfile && (
         <WelcomeSplash
@@ -7534,16 +8447,63 @@ export function App() {
             </span>
             {currentObjective(game)}
           </p>
+          {/* v10.1 interface limpa: os controles que viviam na tela de
+              jogo (som, diário, histórico, mapa, imersivo) moram aqui,
+              agrupados. Na cena ficam só a barra de estado e a Pausa. */}
           <div className="mt-5 grid gap-2.5">
             <MenuButton icon={Play} label="Continuar jogando" onClick={() => setOverlay(null)} />
-            <MenuButton icon={Save} label="Salvar jogo" onClick={() => setOverlay("save")} />
-            <MenuButton icon={FolderOpen} label="Carregar jogo" onClick={() => setOverlay("load")} />
-            <MenuButton icon={History} label="Histórico da história" onClick={() => setOverlay("backlog")} />
-            <MenuButton icon={ScrollText} label="Diário, inventário e pistas" onClick={() => setOverlay("inventory")} />
+            <div className="grid grid-cols-2 gap-2.5">
+              <MenuButton icon={Save} label="Salvar jogo" onClick={() => setOverlay("save")} />
+              <MenuButton icon={FolderOpen} label="Carregar jogo" onClick={() => setOverlay("load")} />
+            </div>
+          </div>
+          <h3 className="font-display mt-6 text-[11px] font-black tracking-[0.25em] text-[#c8aa6e]">
+            CONSULTAR
+          </h3>
+          <div className="mt-2.5 grid gap-2.5">
+            <MenuButton icon={ScrollText} label="Diário, inventário e pistas" sub={`${game.clues.length} pistas • ${game.items.length} itens • rituais`} onClick={() => setOverlay("inventory")} />
+            <MenuButton icon={MapIcon} label="Mapa de Porto Cinzento" sub="Toque num lugar desenhado para ver o cartão e viajar" onClick={() => { setOverlay(null); setMapOpen(true); }} />
+            <div className="grid grid-cols-2 gap-2.5">
+              <MenuButton icon={History} label="Histórico" sub="Diálogos desta partida" onClick={() => setOverlay("backlog")} />
+              <MenuButton icon={Route} label="Crônica da Maré" sub="O caminho percorrido" onClick={() => { setOverlay(null); setScreen("rotas"); }} />
+            </div>
             <MenuButton icon={Trophy} label="Galeria de finais" onClick={() => { setOverlay(null); setScreen("finais"); }} />
-            <MenuButton icon={Route} label="Crônica da Maré" onClick={() => { setOverlay(null); setScreen("rotas"); }} />
-            <MenuButton icon={SettingsIcon} label="Configurações" onClick={() => goSettings("game")} />
-            <MenuButton icon={Bug} label="Reportar problema" sub="Monta o relatório com o contexto técnico, pronto para colar" onClick={() => setOverlay("report")} />
+          </div>
+          <h3 className="font-display mt-6 text-[11px] font-black tracking-[0.25em] text-[#c8aa6e]">
+            AJUSTES
+          </h3>
+          <div className="mt-2.5 grid gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <MenuButton
+                icon={!settings.ambientSound || settings.muted ? VolumeX : Volume2}
+                label={!settings.ambientSound || settings.muted ? "Som: desligado" : "Silenciar o som"}
+                sub={!settings.ambientSound || settings.muted ? "Toque para ligar" : "Toque para mutar"}
+                ariaLabel={!settings.ambientSound || settings.muted ? "Ligar o som do jogo" : "Silenciar o som do jogo"}
+                onClick={toggleMute}
+              />
+              <MenuButton
+                icon={settings.immersiveScenes ? Minimize2 : Maximize2}
+                label={settings.immersiveScenes ? "Sair do imersivo" : "Modo imersivo"}
+                sub={settings.immersiveScenes ? "Voltar à leitura normal" : "História em tela cheia"}
+                ariaLabel={settings.immersiveScenes ? "Sair do modo imersivo" : "Entrar no modo imersivo (tela cheia)"}
+                onClick={() => {
+                  updateSettings({
+                    ...settings,
+                    immersiveScenes: !settings.immersiveScenes,
+                  });
+                  setOverlay(null);
+                }}
+              />
+            </div>
+            {/* v10.1 correção: no celular esta linha empilha — em meia
+                largura, "CONFIGURAÇÕES" (palavra única, fonte display
+                com tracking) não cabia ao lado do ícone e o texto
+                vazava para fora da caixa do botão. Lado a lado só a
+                partir de 480px, onde há folga de verdade. */}
+            <div className="grid gap-2.5 min-[480px]:grid-cols-2">
+              <MenuButton icon={SettingsIcon} label="Configurações" sub="Texto, som, leitura e saves" onClick={() => goSettings("game")} />
+              <MenuButton icon={Bug} label="Reportar problema" sub="Relatório pronto para colar" onClick={() => setOverlay("report")} />
+            </div>
             <MenuButton
               icon={Home}
               label="Voltar ao menu principal"
@@ -7993,6 +8953,29 @@ export function App() {
           {toast}
         </div>
       )}
+
+      {(!openingDone || replayOpening) && (
+        <OpeningSequence
+          key={replayOpening ? "replay" : "session"}
+          reduceMotion={settings.reduceMotion}
+          // Desligar a animação nas Configurações vai direto ao menu;
+          // o replay pedido na Apresentação sempre mostra a abertura.
+          enabled={replayOpening || settings.showIntro}
+          sound={{
+            // A trilha só dispara depois que as configurações reais
+            // chegam: nunca toca por cima de um mudo salvo.
+            known: Boolean(stateQuery.data) || localSettings !== null,
+            enabled: settings.ambientSound,
+            muted: settings.muted,
+            volumeMaster: settings.volumeMaster,
+            volumeAmbient: settings.volumeAmbient,
+          }}
+          onDone={() => {
+            setOpeningDone(true);
+            setReplayOpening(false);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -8012,6 +8995,511 @@ function GameFooter() {
         </p>
       </div>
     </footer>
+  );
+}
+
+// --- v10.1: abertura do farol ----------------------------------------------
+// Ao abrir o jogo, o Farol de Pedra Negra acende: a placa noturna sai da
+// escuridão com zoom lento, o feixe varre o mar com easing longo, o
+// título se revela e uma trilha procedural suave (mar distante, drone
+// grave, sino espaçado) acompanha com fade in/out — ~6,6s, ritmo de
+// vídeo de abertura. Toque/clique/qualquer tecla pula na hora (fade
+// curto, sem tranco); o selo "PULAR" no canto superior direito deixa
+// isso óbvio. Uma vez por sessão; reduzir-animações (sistema ou
+// configuração) pula tudo, e a preferência "Animação de abertura" nas
+// Configurações desliga a abertura para quem volta. Revisível em
+// Apresentação > Ver a abertura. A placa é exibida inteira (sem corte)
+// para o feixe ficar alinhado à lâmpada em qualquer tela.
+//
+// Bug corrigido (print do POCO, círculo verde): o feixe antigo usava
+// clip-path poligonal sobre um retângulo — o recorte vinha DEPOIS do
+// blur, então as arestas retas da caixa apareciam contra o céu escuro.
+// Agora o feixe não tem recorte nenhum: é um degradê radial/linear
+// maior que a área visível, com máscara de feather generoso em todas
+// as direções (alfa zero bem antes de qualquer borda da caixa ou da
+// placa) e blend de luz (screen) — nenhuma linha reta em nenhum
+// quadro da varredura, nem no pico de brilho.
+const OPENING_LAMP_MS = 6600;
+
+interface OpeningSound {
+  /** Configurações reais já carregadas (não tocar por cima de mudo salvo). */
+  known: boolean;
+  enabled: boolean;
+  muted: boolean;
+  volumeMaster: number;
+  volumeAmbient: number;
+}
+
+/**
+ * Trilha suave da abertura, 100% procedural (sem arquivo): mar distante
+ * (ruído grave que respira), drone grave e dois sinos espaçados, volume
+ * baixo, fade in/out casado com a animação. Respeita som ligado, mudo e
+ * volumes geral/ambiente das Configurações. Autoplay: tenta retomar na
+ * montagem e de novo no primeiro toque/tecla; se o navegador bloquear
+ * sem interação (comum no celular), a abertura segue em silêncio sem
+ * quebrar — no replay (Ver a abertura) o toque no botão já é a
+ * interação e a trilha toca. Devolve o estado (para diagnóstico) e um
+ * stop com fade curto para o pulo.
+ */
+function useOpeningSoundtrack(
+  play: boolean,
+  sound: OpeningSound,
+): { audioState: string; stopSound: () => void } {
+  const [audioState, setAudioState] = useState("aguardando");
+  const ctxRef = useRef<AudioContext | null>(null);
+  const masterRef = useRef<GainNode | null>(null);
+  const startedRef = useRef(false);
+  const stoppedRef = useRef(false);
+  const startedAtRef = useRef(0);
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+
+  const targetGain = useCallback(() => {
+    const o = soundRef.current;
+    if (!o.enabled || o.muted) return 0;
+    return 0.22 * (o.volumeMaster / 100) * (o.volumeAmbient / 100);
+  }, []);
+
+  const stopSound = useCallback(() => {
+    if (stoppedRef.current) return;
+    stoppedRef.current = true;
+    const ctx = ctxRef.current;
+    const master = masterRef.current;
+    if (!ctx || !master) return;
+    try {
+      const t = ctx.currentTime;
+      master.gain.cancelScheduledValues(t);
+      master.gain.setTargetAtTime(0.0001, t, 0.09);
+      window.setTimeout(() => {
+        void ctx.close().catch(() => undefined);
+      }, 450);
+    } catch {
+      // áudio já encerrado
+    }
+  }, []);
+
+  // Mudo/volume mudando no meio da abertura (raro): acompanha sem
+  // brigar com o fade-out final programado.
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    const master = masterRef.current;
+    if (!ctx || !master || stoppedRef.current) return;
+    if (Date.now() - startedAtRef.current > OPENING_LAMP_MS - 1200) return;
+    try {
+      master.gain.setTargetAtTime(
+        Math.max(targetGain(), 0.0001),
+        ctx.currentTime,
+        0.15,
+      );
+    } catch {
+      // sem áudio, sem problema
+    }
+  }, [sound.enabled, sound.muted, sound.volumeMaster, sound.volumeAmbient, targetGain]);
+
+  useEffect(() => {
+    if (!play || !sound.known || startedRef.current) return;
+    if (!sound.enabled || sound.muted) {
+      setAudioState("silenciado");
+      return;
+    }
+    startedRef.current = true;
+    startedAtRef.current = Date.now();
+    let ctx: AudioContext;
+    try {
+      ctx = new AudioContext();
+    } catch {
+      setAudioState("indisponivel");
+      return;
+    }
+    ctxRef.current = ctx;
+    try {
+      const master = ctx.createGain();
+      masterRef.current = master;
+      master.connect(ctx.destination);
+      const t0 = ctx.currentTime;
+      const peak = Math.max(targetGain(), 0.0001);
+      // Fade in longo, respiro, fade out casado com o fim da animação.
+      master.gain.setValueAtTime(0.0001, t0);
+      master.gain.exponentialRampToValueAtTime(peak, t0 + 1.9);
+      master.gain.setValueAtTime(peak, t0 + 5.4);
+      master.gain.exponentialRampToValueAtTime(0.0001, t0 + 6.55);
+
+      const noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+      // Mar distante: ruído grave filtrado, respirando devagar.
+      const seaSrc = ctx.createBufferSource();
+      seaSrc.buffer = noiseBuffer;
+      seaSrc.loop = true;
+      const seaFilter = ctx.createBiquadFilter();
+      seaFilter.type = "lowpass";
+      seaFilter.frequency.value = 420;
+      const seaGain = ctx.createGain();
+      seaGain.gain.value = 0.5;
+      const seaLfo = ctx.createOscillator();
+      seaLfo.frequency.value = 0.07;
+      const seaLfoGain = ctx.createGain();
+      seaLfoGain.gain.value = 0.22;
+      seaLfo.connect(seaLfoGain).connect(seaGain.gain);
+      seaSrc.connect(seaFilter).connect(seaGain).connect(master);
+      seaSrc.start(t0);
+      seaSrc.stop(t0 + 6.8);
+      seaLfo.start(t0);
+      seaLfo.stop(t0 + 6.8);
+
+      // Drone grave e suave sob o mar.
+      for (const [freq, gain] of [
+        [55, 0.1],
+        [82.41, 0.05],
+      ] as const) {
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        const g = ctx.createGain();
+        g.gain.value = gain;
+        osc.connect(g).connect(master);
+        osc.start(t0);
+        osc.stop(t0 + 6.8);
+      }
+
+      // Sinos espaçados: um quando o farol acende, outro no título.
+      const vctx: VoiceCtx = { ctx, noiseBuffer };
+      bellHit(vctx, master, { freq: 196, gain: 0.5, decay: 7, at: t0 + 1.15 });
+      bellHit(vctx, master, { freq: 261.63, gain: 0.32, decay: 6, at: t0 + 4.3 });
+    } catch {
+      setAudioState("indisponivel");
+      return;
+    }
+
+    const tryResume = () => {
+      if (stoppedRef.current) return;
+      void ctx
+        .resume()
+        .then(() => {
+          if (!stoppedRef.current) {
+            setAudioState(ctx.state === "running" ? "tocando" : "bloqueado-autoplay");
+          }
+        })
+        .catch(() => {
+          if (!stoppedRef.current) setAudioState("bloqueado-autoplay");
+        });
+    };
+    tryResume();
+    // Se o autoplay foi bloqueado, o primeiro toque/tecla tenta de novo
+    // (o mesmo gesto também pula a abertura — a trilha sai no fade).
+    const onGesture = () => tryResume();
+    window.addEventListener("pointerdown", onGesture);
+    window.addEventListener("keydown", onGesture);
+    return () => {
+      window.removeEventListener("pointerdown", onGesture);
+      window.removeEventListener("keydown", onGesture);
+    };
+    // Roda uma vez, quando as configurações chegam; mudanças de volume
+    // no meio são tratadas no efeito acima.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [play, sound.known]);
+
+  // Desmontar (fim natural ou pulo) encerra a trilha com fade curto.
+  useEffect(() => stopSound, [stopSound]);
+
+  return { audioState, stopSound };
+}
+
+function OpeningSequence({
+  reduceMotion,
+  enabled,
+  sound,
+  onDone,
+}: {
+  reduceMotion: boolean;
+  enabled: boolean;
+  sound: OpeningSound;
+  onDone: () => void;
+}) {
+  const [leaving, setLeaving] = useState(false);
+  const doneRef = useRef(false);
+  const timersRef = useRef<number[]>([]);
+  const { audioState, stopSound } = useOpeningSoundtrack(
+    enabled && !reduceMotion,
+    sound,
+  );
+  const stopSoundRef = useRef(stopSound);
+  stopSoundRef.current = stopSound;
+
+  const finish = useCallback(
+    (fadeMs: number) => {
+      if (doneRef.current) return;
+      doneRef.current = true;
+      for (const timer of timersRef.current) window.clearTimeout(timer);
+      timersRef.current = [];
+      stopSoundRef.current();
+      if (fadeMs <= 0) {
+        onDone();
+        return;
+      }
+      setLeaving(true);
+      timersRef.current.push(window.setTimeout(onDone, fadeMs));
+    },
+    [onDone],
+  );
+
+  useEffect(() => {
+    if (reduceMotion || !enabled) {
+      finish(0);
+      return;
+    }
+    timersRef.current.push(
+      window.setTimeout(() => finish(520), OPENING_LAMP_MS),
+    );
+    const onKey = () => finish(200);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      for (const timer of timersRef.current) window.clearTimeout(timer);
+      timersRef.current = [];
+      window.removeEventListener("keydown", onKey);
+    };
+    // A abertura roda uma vez por montagem; props de meio de caminho
+    // (settings carregando) só importam para reduceMotion/enabled,
+    // tratados no efeito abaixo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Se as configurações chegarem depois da montagem dizendo "sem
+  // animação", sai na hora em vez de prender o jogador na abertura.
+  useEffect(() => {
+    if (reduceMotion || !enabled) finish(0);
+  }, [reduceMotion, enabled, finish]);
+
+  if (reduceMotion || !enabled) return null;
+
+  return (
+    <button
+      type="button"
+      onClick={() => finish(200)}
+      aria-label="Abertura do jogo: o farol acende sobre Porto Cinzento. Toque para pular."
+      data-opening-duration-ms={OPENING_LAMP_MS}
+      data-opening-audio={audioState}
+      className={`fixed inset-0 z-[90] block cursor-pointer overflow-hidden bg-[#02060f] text-center transition-opacity duration-500 ${
+        leaving ? "opacity-0" : "opacity-100"
+      }`}
+    >
+      {/* Farol acendendo: placa inteira, feixe alinhado à lâmpada. */}
+      <span
+        aria-hidden
+        className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-3 py-6"
+      >
+        <span
+          className="opening-plate relative block aspect-[1280/853] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+          style={{ width: "min(97vw, 940px, 112vh)" }}
+        >
+          <InkImg
+            eager
+            src={cenaFarolNoite}
+            small={cenaFarolNoite768}
+            alt=""
+            ariaHidden
+            sizes="(max-width: 640px) 97vw, 940px"
+            className="opening-plate-img h-full w-full object-cover"
+          />
+          {/* Feixe varrendo a partir da lâmpada (15,2% × 11,5% da placa):
+              degradê mascarado com feather, sem caixa nem recorte. */}
+          <span aria-hidden className="opening-beam" />
+          <span aria-hidden className="opening-glow" />
+          {/* Vinheta de cinema + escuridão inicial que se dissipa */}
+          <span
+            aria-hidden
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(2,6,15,0.55)_100%)]"
+          />
+          <span aria-hidden className="opening-dark" />
+        </span>
+        <span className="opening-title block">
+          <span className="font-display block text-[clamp(1.55rem,6.8vw,2.7rem)] font-black leading-tight tracking-[0.16em] text-[#f0e6d2]">
+            A MARÉ QUE SUSSURRA
+          </span>
+          <span
+            aria-hidden
+            className="opening-rule mx-auto mt-3 block h-px w-44 bg-gradient-to-r from-transparent via-[#c8aa6e] to-transparent"
+          />
+          <span className="mt-3 block text-[11px] font-bold tracking-[0.32em] text-[#a09b8c]">
+            CRIADO POR <span className="text-[#c8aa6e]">{CREATOR}</span>
+          </span>
+        </span>
+      </span>
+
+      {/* Pular: discreto, sempre no mesmo canto, desde o primeiro
+          instante — tocar em qualquer lugar também pula. */}
+      <span
+        aria-hidden
+        className="opening-skip font-display absolute right-3 top-[max(0.85rem,env(safe-area-inset-top))] block border border-[#c8aa6e]/50 bg-[#02060f]/55 px-3.5 py-2 text-[11px] font-black tracking-[0.28em] text-[#e8dcc0] backdrop-blur-[2px]"
+      >
+        PULAR ›
+      </span>
+    </button>
+  );
+}
+
+// --- v10.1: página de apresentação do jogo ---------------------------------
+// Porta de entrada em nanquim (conceito da landing futura): arte em
+// destaque, sinopse sem spoiler, destaques e JOGAR para o menu. Quem já
+// tem progresso vê CONTINUAR direto também. Aparece uma vez na primeira
+// abertura; depois, só pelo menu (JOGO > Apresentação).
+function PresentationScreen({
+  profileName,
+  continuePlan,
+  loading,
+  onPlay,
+  onContinue,
+  onReplayOpening,
+}: {
+  profileName: string | null;
+  continuePlan: ContinuePlan | null;
+  loading: boolean;
+  onPlay: () => void;
+  onContinue: () => void;
+  onReplayOpening: () => void;
+}) {
+  const highlights: { value: string; label: string }[] = [
+    { value: "7 capítulos", label: "mais o interlúdio “A Carta de Tobias”" },
+    {
+      value: `${TOTAL_ENDINGS} finais`,
+      label: "desfechos, finais definitivos e segredos",
+    },
+    {
+      value: "Mapa em nanquim",
+      label: `${PLACES.length} lugares que se desenham ao explorar`,
+    },
+    {
+      value: "Platina",
+      label: "“A Vigília Completa” para quem vigiar tudo",
+    },
+  ];
+  return (
+    <main className="min-screen-h">
+      <section className="relative overflow-hidden">
+        <InkImg
+          eager
+          src={SCENES.hero.src}
+          small={SCENES.hero.srcSmall}
+          alt={SCENES.hero.alt}
+          sizes="100vw"
+          className="h-44s min-h-[320px] w-full object-cover object-[68%_center] md-h-56s"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050d1a] via-[#050d1a]/30 to-[#091428]/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#050d1a]/75 via-transparent to-transparent" />
+        <div className="absolute inset-x-0 bottom-0">
+          <div className="mx-auto max-w-3xl px-4 pb-5">
+            <p className="font-display text-[11px] font-black tracking-[0.4em] text-[#0ac8b9]">
+              TERROR CÓSMICO EM NANQUIM
+            </p>
+            <h1 className="font-display mt-2 text-[clamp(2.1rem,9vw,4rem)] font-black leading-[1.05] tracking-wide text-[#f0e6d2] drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
+              A MARÉ QUE
+              <br />
+              SUSSURRA
+            </h1>
+            <p className="font-story mt-3 max-w-xl text-lg italic leading-snug text-[#d8cfb8] drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+              “Se a maré sussurrar seu nome, não responda.”
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-3xl px-4 pb-10 pt-5">
+        <div className="flex flex-col gap-3">
+          {continuePlan && (
+            <button
+              type="button"
+              disabled={loading}
+              onClick={onContinue}
+              className="btn-play pulse-glow flex min-h-[68px] flex-col items-center justify-center gap-0.5 px-4 py-3.5"
+            >
+              <span className="font-display flex flex-wrap items-center justify-center gap-x-2.5 text-center text-[16px] font-black tracking-[0.06em] min-[420px]:text-[18px] sm:text-2xl sm:tracking-[0.2em]">
+                <Play className="h-6 w-6 fill-current" aria-hidden />
+                CONTINUAR — CAPÍTULO {CHAPTER_ROMAN[continuePlan.chapter]}
+              </span>
+              <span className="max-w-full truncate text-[13px] font-semibold text-[#d8f4f0]">
+                {loading
+                  ? "Consultando a maré…"
+                  : `${profileName ? `${profileName} • ` : ""}${continuePlan.label}`}
+              </span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onPlay}
+            className={
+              continuePlan
+                ? "btn-gold font-display flex min-h-[56px] items-center justify-center gap-2.5 px-6 py-3 text-base font-black tracking-[0.3em]"
+                : "btn-play pulse-glow font-display flex min-h-[72px] items-center justify-center gap-3 px-8 py-4 text-2xl font-black tracking-[0.35em]"
+            }
+          >
+            {!continuePlan && (
+              <Play className="h-6 w-6 fill-current" aria-hidden />
+            )}
+            JOGAR
+          </button>
+          <button
+            type="button"
+            onClick={onReplayOpening}
+            className="btn-gold font-display flex min-h-[48px] items-center justify-center gap-2.5 px-6 py-2.5 text-[13px] font-black tracking-[0.24em]"
+          >
+            <Play className="h-4 w-4 fill-current" aria-hidden />
+            VER A ABERTURA
+          </button>
+        </div>
+
+        <div className="font-story mt-7 grid gap-4 text-[17px] leading-relaxed text-[#d8cfb8]">
+          <p>
+            Uma carta úmida chama você a{" "}
+            <strong className="text-[#f0e6d2]">Porto Cinzento</strong>, vila
+            de pescadores sob o Farol de Pedra Negra — onde a maré baixa
+            revela o que devia ficar submerso, e a luz do farol gira para o
+            lado errado. Investigue, converse, durma com juízo:{" "}
+            <strong className="text-[#f0e6d2]">
+              cada ação custa tempo
+            </strong>{" "}
+            no relógio e nas marés, a vila lembra de cada favor e de cada
+            mentira, e{" "}
+            <strong className="text-[#f0e6d2]">
+              escolha feita não tem volta
+            </strong>
+            .
+          </p>
+          <p>
+            Ficar acordado demais tem preço: sussurros, figuras na borda da
+            visão, vozes que respondem. Aos cinco dias de vigília, a maré
+            cobra o nome inteiro.
+          </p>
+        </div>
+
+        <div className="mt-7 grid grid-cols-2 gap-3">
+          {highlights.map((item) => (
+            <div
+              key={item.value}
+              className="gold-frame bg-[#0a1428] px-4 py-4 text-center"
+            >
+              <p className="font-display text-lg font-black leading-tight tracking-wide text-[#c8aa6e] sm:text-xl">
+                {item.value}
+              </p>
+              <p className="mt-1.5 text-[13px] leading-snug text-[#a09b8c]">
+                {item.label}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-8 text-center text-sm text-[#a09b8c]">
+          Criado por{" "}
+          <span className="font-display font-black tracking-wider text-[#c8aa6e]">
+            {CREATOR}
+          </span>
+        </p>
+        <p className="mt-1 text-center text-[11px] tracking-[0.2em] text-[#a09b8c]">
+          VERSÃO {GAME_VERSION} — VERSÃO OFICIAL
+        </p>
+        <div className="pb-safe" />
+      </section>
+    </main>
   );
 }
 
@@ -8152,6 +9640,7 @@ function MenuButton({
   badge,
   ariaLabel,
   dot,
+  tile,
 }: {
   icon: typeof Play;
   label: string;
@@ -8162,6 +9651,8 @@ function MenuButton({
   ariaLabel?: string;
   /** v9.8: pontinho dourado de novidade (conteúdo novo não visto). */
   dot?: boolean;
+  /** v10.1: cartão centrado do menu principal (ícone, nome e detalhe). */
+  tile?: boolean;
 }) {
   return (
     <button
@@ -8169,7 +9660,11 @@ function MenuButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}
-      className="btn-gold relative flex min-h-[64px] items-center gap-2.5 px-3 py-3 text-left sm:gap-3 sm:px-4"
+      className={
+        tile
+          ? "btn-gold relative flex min-h-[104px] min-w-0 flex-col items-center justify-center gap-1.5 px-3 py-4 text-center"
+          : "btn-gold relative flex min-h-[64px] min-w-0 items-center gap-2.5 px-3 py-3 text-left sm:gap-3 sm:px-4"
+      }
     >
       {dot && (
         <span
@@ -8177,10 +9672,19 @@ function MenuButton({
           className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-[#e8c877] shadow-[0_0_8px_rgba(232,200,119,0.95)]"
         />
       )}
-      <Icon className="h-5 w-5 shrink-0 text-[#c8aa6e]" aria-hidden />
-      <span className="min-w-0 flex-1">
-        <span className="font-display flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold leading-tight tracking-[0.12em] sm:text-sm">
-          <span className="break-words">{label.toUpperCase()}</span>
+      <Icon className={`${tile ? "h-6 w-6" : "h-5 w-5"} shrink-0 text-[#c8aa6e]`} aria-hidden />
+      <span className={tile ? "min-w-0 max-w-full" : "min-w-0 flex-1"}>
+        <span
+          className={`font-display flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-bold leading-tight tracking-[0.08em] sm:text-sm sm:tracking-[0.12em] ${
+            tile ? "justify-center text-center" : ""
+          }`}
+        >
+          {/* min-w-0 + overflow-wrap:anywhere: sem isso, o item flex
+              tinha largura mínima do conteúdo e uma palavra única
+              longa (CONFIGURAÇÕES) vazava da caixa em meia largura. */}
+          <span className="min-w-0 max-w-full [overflow-wrap:anywhere]">
+            {label.toUpperCase()}
+          </span>
           {badge && (
             <span className="border border-[#0ac8b9]/70 bg-[#0ac8b9]/15 px-1.5 py-0.5 text-[9px] font-black tracking-[0.18em] text-[#0ac8b9]">
               {badge}
@@ -8188,7 +9692,11 @@ function MenuButton({
           )}
         </span>
         {sub && (
-          <span className="mt-0.5 block break-words text-xs leading-snug normal-case tracking-normal text-[#a09b8c]">
+          <span
+            className={`mt-0.5 block break-words text-xs leading-snug normal-case tracking-normal text-[#a09b8c] ${
+              tile ? "text-center" : ""
+            }`}
+          >
             {sub}
           </span>
         )}
@@ -9019,6 +10527,7 @@ function MenuScreen({
   onPlatinum,
   onCredits,
   onProfiles,
+  onPresentation,
 }: {
   profile: ProfileRow | null;
   autosave: SaveRow | null;
@@ -9053,6 +10562,7 @@ function MenuScreen({
   onPlatinum: () => void;
   onCredits: () => void;
   onProfiles: () => void;
+  onPresentation: () => void;
 }) {
   return (
     <main>
@@ -9062,13 +10572,13 @@ function MenuScreen({
           src={SCENES.hero.src}
           small={SCENES.hero.srcSmall}
           alt={SCENES.hero.alt}
-          className="h-62s min-h-[480px] w-full object-cover object-[68%_center] md-h-58s md:min-h-[420px]"
+          className="h-46s min-h-[360px] w-full object-cover object-[68%_center] md-h-54s md:min-h-[420px]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#050d1a] via-[#050d1a]/35 to-[#091428]/30" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#050d1a]/80 via-transparent to-transparent" />
         <div className="absolute inset-x-0 bottom-0">
           <div className="mx-auto max-w-6xl px-4 pb-5">
-            <h1 className="font-display max-w-2xl text-[clamp(2.3rem,9vw,4rem)] font-black leading-[1.05] tracking-wide text-[#f0e6d2] drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
+            <h1 className="font-display max-w-2xl text-[clamp(2rem,8vw,4rem)] font-black leading-[1.05] tracking-wide text-[#f0e6d2] drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)]">
               A MARÉ QUE
               <br />
               SUSSURRA
@@ -9078,8 +10588,8 @@ function MenuScreen({
               escolhas, relógio, sono e uma luz que gira para o lado errado.
             </p>
             {profile && (
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <span className="flex items-center gap-2.5 border border-[#c8aa6e]/60 bg-[#091428]/85 py-1.5 pl-1.5 pr-3.5">
+              <div className="mt-4 flex flex-wrap items-stretch gap-3">
+                <span className="flex w-full items-center gap-2.5 border border-[#c8aa6e]/60 bg-[#091428]/85 py-1.5 pl-1.5 pr-3.5 sm:w-auto">
                   <span className="font-display flex h-9 w-9 items-center justify-center rounded-full border border-[#c8aa6e] bg-[#16263f] text-base font-black text-[#c8aa6e]">
                     {profile.displayName.slice(0, 1).toUpperCase()}
                   </span>
@@ -9099,7 +10609,7 @@ function MenuScreen({
                 <button
                   type="button"
                   onClick={onProfiles}
-                  className="btn-gold font-display px-4 py-2.5 text-xs font-bold tracking-[0.18em]"
+                  className="btn-gold font-display flex-1 px-4 py-2.5 text-xs font-bold tracking-[0.18em] sm:flex-none"
                 >
                   TROCAR JOGADOR
                 </button>
@@ -9108,7 +10618,7 @@ function MenuScreen({
                   onClick={onToggleMute}
                   aria-label={muted ? "Ligar o som do jogo" : "Silenciar o som do jogo"}
                   aria-pressed={!muted}
-                  className="btn-gold font-display flex items-center gap-2 px-4 py-2.5 text-xs font-bold tracking-[0.18em]"
+                  className="btn-gold font-display flex flex-1 items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold tracking-[0.18em] sm:flex-none"
                 >
                   {muted ? (
                     <VolumeX className="h-4 w-4" aria-hidden />
@@ -9125,48 +10635,112 @@ function MenuScreen({
 
       <section className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-6 px-4 pb-10 pt-2 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <button
-              type="button"
-              onClick={onPlay}
-              className="btn-play pulse-glow font-display flex flex-1 items-center justify-center gap-3 px-8 py-4 text-2xl font-black tracking-[0.35em]"
-            >
-              <Play className="h-6 w-6 fill-current" aria-hidden />
-              {autosave || unlockedChapter > 1 ? "NOVO JOGO" : "JOGAR"}
-            </button>
-            <button
-              type="button"
-              disabled={!continuePlan || loading}
-              onClick={onContinue}
-              className="btn-gold flex flex-1 flex-col items-center justify-center px-6 py-3"
-            >
-              <span className="font-display text-base font-black tracking-[0.25em]">
-                CONTINUAR
-                {continuePlan
-                  ? ` — CAPÍTULO ${CHAPTER_ROMAN[continuePlan.chapter]}`
-                  : ""}
-              </span>
-              <span className="mt-0.5 max-w-full truncate text-xs text-[#a09b8c]">
-                {loading
-                  ? "Consultando a maré…"
-                  : continuePlan
-                    ? continuePlan.label
+          {/* Ação primária monumental: continuar quando há progresso,
+              jogar quando ainda não há. A outra fica como secundária. */}
+          {continuePlan ? (
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={onContinue}
+                className="btn-play pulse-glow flex min-h-[72px] flex-col items-center justify-center gap-0.5 px-4 py-3.5"
+              >
+                <span className="font-display flex flex-wrap items-center justify-center gap-x-2.5 text-center text-[16px] font-black tracking-[0.06em] min-[420px]:text-[18px] sm:text-2xl sm:tracking-[0.2em]">
+                  <Play className="h-6 w-6 fill-current" aria-hidden />
+                  CONTINUAR — CAPÍTULO {CHAPTER_ROMAN[continuePlan.chapter]}
+                </span>
+                <span className="max-w-full truncate text-[13px] font-semibold text-[#d8f4f0]">
+                  {loading ? "Consultando a maré…" : continuePlan.label}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={onPlay}
+                className="btn-gold font-display flex min-h-[52px] items-center justify-center px-6 py-3 text-sm font-black tracking-[0.3em]"
+              >
+                {autosave || unlockedChapter > 1 ? "NOVO JOGO" : "JOGAR"}
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <button
+                type="button"
+                onClick={onPlay}
+                className="btn-play pulse-glow font-display flex min-h-[76px] items-center justify-center gap-3 px-8 py-4 text-2xl font-black tracking-[0.35em]"
+              >
+                <Play className="h-6 w-6 fill-current" aria-hidden />
+                {autosave || unlockedChapter > 1 ? "NOVO JOGO" : "JOGAR"}
+              </button>
+              <button
+                type="button"
+                disabled
+                className="btn-gold flex min-h-[52px] flex-col items-center justify-center px-6 py-2.5"
+              >
+                <span className="font-display text-sm font-black tracking-[0.25em]">
+                  CONTINUAR
+                </span>
+                <span className="mt-0.5 max-w-full truncate text-xs text-[#a09b8c]">
+                  {loading
+                    ? "Consultando a maré…"
                     : profile
                       ? `Nenhum progresso salvo para ${profile.displayName} ainda`
                       : "Nenhum progresso salvo ainda"}
-              </span>
-            </button>
+                </span>
+              </button>
+            </div>
+          )}
+
+          <h2 className="font-display mt-7 flex items-center gap-3 text-[11px] font-black tracking-[0.3em] text-[#c8aa6e]">
+            HISTÓRIA
+            <span aria-hidden className="h-px flex-1 bg-[#463714]" />
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
+            <MenuButton tile icon={MapIcon} label="Capítulos" sub="Sete capítulos, em ordem" onClick={onChapters} />
+            <MenuButton
+              tile
+              icon={ScrollText}
+              label="A Carta de Tobias"
+              sub={interludioUnlocked ? "Interlúdio jogável: a última noite dele" : "Interlúdio — conclua o Capítulo I"}
+              onClick={onInterludio}
+            />
+            <MenuButton
+              tile
+              icon={ScrollText}
+              label="Contos da Vila"
+              sub="Histórias curtas dos moradores"
+              dot={talesNewsCount > 0}
+              ariaLabel={
+                talesNewsCount > 0
+                  ? `Contos da Vila — ${talesNewsCount} conto(s) novo(s) desbloqueado(s)`
+                  : "Contos da Vila"
+              }
+              onClick={onContos}
+            />
+            {onNewGamePlus && (
+              <MenuButton
+                tile
+                icon={RotateCcw}
+                label="New Game+"
+                sub="Recomeçar mantendo Codex, álbum e galeria"
+                onClick={onNewGamePlus}
+              />
+            )}
           </div>
 
+          <h2 className="font-display mt-7 flex items-center gap-3 text-[11px] font-black tracking-[0.3em] text-[#c8aa6e]">
+            COLEÇÃO
+            <span aria-hidden className="h-px flex-1 bg-[#463714]" />
+          </h2>
           <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
-            <MenuButton icon={MapIcon} label="Capítulos" sub="Sete capítulos, em ordem" onClick={onChapters} />
             <MenuButton
+              tile
               icon={Images}
-              label="Álbum"
+              label="Álbum e Mapa"
               sub={`${placesCount} de ${PLACES.length} lugares visitados`}
               onClick={onAlbum}
             />
             <MenuButton
+              tile
               icon={BookOpen}
               label="Codex"
               sub={`${codexCount} de ${CODEX.length} registros`}
@@ -9179,36 +10753,14 @@ function MenuScreen({
               onClick={onCodex}
             />
             <MenuButton
-              icon={ScrollText}
-              label="Contos da Vila"
-              sub="Histórias curtas dos moradores"
-              dot={talesNewsCount > 0}
-              ariaLabel={
-                talesNewsCount > 0
-                  ? `Contos da Vila — ${talesNewsCount} conto(s) novo(s) desbloqueado(s)`
-                  : "Contos da Vila"
-              }
-              onClick={onContos}
-            />
-            <MenuButton
-              icon={ScrollText}
-              label="A Carta de Tobias"
-              sub={interludioUnlocked ? "Interlúdio jogável: a última noite dele" : "Interlúdio — conclua o Capítulo I"}
-              onClick={onInterludio}
-            />
-            <MenuButton
-              icon={Users}
-              label="Jogadores"
-              sub={profile ? `Jogando como ${profile.displayName}` : "Perfis e saves"}
-              onClick={onProfiles}
-            />
-            <MenuButton
+              tile
               icon={Trophy}
               label="Finais"
               sub={`Galeria: ${endingsCount} de ${TOTAL_ENDINGS} descobertos`}
               onClick={onFinais}
             />
             <MenuButton
+              tile
               icon={Trophy}
               label="Rumo à platina"
               sub={
@@ -9224,18 +10776,25 @@ function MenuScreen({
               }
               onClick={onPlatinum}
             />
-            <MenuButton icon={Route} label="Crônica da Maré" sub="Rotas, decisões e consequências" onClick={onRotas} />
-            {onNewGamePlus && (
-              <MenuButton
-                icon={RotateCcw}
-                label="New Game+"
-                sub="Recomeçar mantendo Codex, álbum e galeria"
-                onClick={onNewGamePlus}
-              />
-            )}
-            <MenuButton icon={FolderOpen} label="Carregar" sub="Saves deste jogador" onClick={onLoad} />
-            <MenuButton icon={SettingsIcon} label="Config." sub="Texto, som, saves" onClick={onSettings} />
+            <MenuButton tile icon={Route} label="Crônica da Maré" sub="Rotas, decisões e consequências" onClick={onRotas} />
+          </div>
+
+          <h2 className="font-display mt-7 flex items-center gap-3 text-[11px] font-black tracking-[0.3em] text-[#c8aa6e]">
+            JOGO
+            <span aria-hidden className="h-px flex-1 bg-[#463714]" />
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3">
             <MenuButton
+              tile
+              icon={Users}
+              label="Jogadores"
+              sub={profile ? `Jogando como ${profile.displayName}` : "Perfis e saves"}
+              onClick={onProfiles}
+            />
+            <MenuButton tile icon={FolderOpen} label="Carregar" sub="Saves deste jogador" onClick={onLoad} />
+            <MenuButton tile icon={SettingsIcon} label="Configurações" sub="Texto, som, saves" onClick={onSettings} />
+            <MenuButton
+              tile
               icon={History}
               label="Novidades"
               sub="Histórico de atualizações"
@@ -9247,19 +10806,24 @@ function MenuScreen({
               }
               onClick={onNews}
             />
-            <MenuButton icon={Sparkles} label="Créditos" sub={`Criado por ${CREATOR}`} onClick={onCredits} />
+            <MenuButton tile icon={Sparkles} label="Créditos" sub={`Criado por ${CREATOR}`} onClick={onCredits} />
+            <MenuButton tile icon={Eye} label="Apresentação" sub="A porta de entrada de Porto Cinzento" onClick={onPresentation} />
           </div>
 
-          <div className="gold-frame mt-6 bg-[#0a1428] p-5">
-            <h2 className="font-display flex items-center gap-2 text-sm font-black tracking-[0.25em] text-[#c8aa6e]">
+          <details className="menu-howto gold-frame mt-7 bg-[#0a1428] p-5">
+            <summary className="font-display flex min-h-11 items-center gap-2 text-sm font-black tracking-[0.25em] text-[#c8aa6e]">
               <Waves className="h-4 w-4" aria-hidden /> COMO JOGAR
-            </h2>
+              <span aria-hidden className="ml-auto text-base leading-none">+</span>
+            </summary>
             <div className="font-story mt-3 grid gap-3 text-[16px] leading-relaxed text-[#d8cfb8] sm:grid-cols-3">
               <p>
                 <strong className="text-[#f0e6d2]">Cada ação tem seu tempo.</strong>{" "}
                 Conversar sobre o clima leva 5 minutos; ler um texto antigo,
                 20; catalogar registros, uma hora. O botão mostra a duração e
                 o horário em que você termina — e NPCs têm horários próprios.
+                Na cena ficam só a barra de estado (toque para ver o detalhe)
+                e a Pausa: som, diário, histórico, mapa e modo imersivo
+                vivem no menu de Pausa.
               </p>
               <p>
                 <strong className="text-[#f0e6d2]">Durma com juízo.</strong>{" "}
@@ -9278,7 +10842,7 @@ function MenuScreen({
                 mostra como silhueta, além de um álbum de lugares visitados. E escolha feita não tem volta: a Crônica da Maré mostra o caminho percorrido, mas não desfaz decisões — seus saves são a única rede.
               </p>
             </div>
-          </div>
+          </details>
         </div>
 
         <aside className="min-w-0 space-y-4">
@@ -9616,11 +11180,11 @@ function ProfilesScreen({
                 }`}
               >
                 <span className="font-display block text-sm font-black tracking-[0.18em] text-[#f0e6d2]">
-                  {difficultyInfo(mode).label.toUpperCase()}
+                  {DIFFICULTY_INFO[mode].label.toUpperCase()}
                   {newDifficulty === mode ? " ✓" : ""}
                 </span>
                 <span className="font-story mt-1 block text-[14px] leading-snug text-[#a09b8c]">
-                  {difficultyInfo(mode).description}
+                  {DIFFICULTY_INFO[mode].description}
                 </span>
               </button>
             ))}
@@ -10379,11 +11943,14 @@ function AlbumScreen({
   visited,
   profileName,
   clockMinutes,
+  onMap,
 }: {
   visited: Map<string, string | null>;
   profileName: string | null;
   /** Hora da partida atual: à noite, o álbum mostra as placas noturnas. */
   clockMinutes: number;
+  /** v10.1: abre o Mapa de Porto Cinzento sobre o álbum. */
+  onMap: () => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [onlyMissing, setOnlyMissing] = useState(false);
@@ -10400,6 +11967,14 @@ function AlbumScreen({
         desenho de nanquim sobre papel de mapa de tesouro. {visited.size} de{" "}
         {PLACES.length} lugares descobertos — cada jogador tem o seu álbum.
       </p>
+      <button
+        type="button"
+        onClick={onMap}
+        aria-label="Abrir o Mapa de Porto Cinzento"
+        className="btn-play font-display mt-4 flex min-h-11 items-center justify-center gap-2 px-5 py-2.5 text-xs font-black tracking-[0.2em]"
+      >
+        <MapIcon className="h-4 w-4" aria-hidden /> MAPA DE PORTO CINZENTO
+      </button>
 
       {selectedPlace && selectedVisit !== undefined && (
         <article className="gold-frame fade-up mt-6 overflow-hidden bg-[#0a1428] md:grid md:grid-cols-2">
@@ -11597,11 +13172,11 @@ function SettingsScreen({
             }`}
           >
             <span className="font-display block text-sm font-black tracking-[0.18em] text-[#f0e6d2]">
-              {difficultyInfo(mode).label.toUpperCase()}
+              {DIFFICULTY_INFO[mode].label.toUpperCase()}
               {hasProfile && difficulty === mode ? " ✓ ATIVO" : ""}
             </span>
             <span className="font-story mt-1 block text-[14px] leading-snug text-[#a09b8c]">
-              {difficultyInfo(mode).description}
+              {DIFFICULTY_INFO[mode].description}
             </span>
           </button>
         ))}
@@ -11663,14 +13238,9 @@ function SettingsScreen({
             IMERSIVO {settings.immersiveWidth.toUpperCase()}
           </p>
         </div>
-        {segment("Velocidade do modo automático", settings.autoSpeed, [
-          { value: "lenta", label: "Lenta" },
-          { value: "normal", label: "Normal" },
-          { value: "rapida", label: "Rápida" },
-        ], (v) => onChange({ ...settings, autoSpeed: v }))}
         {toggle(
           "Abrir cenas no modo imersivo",
-          "A história ocupa a tela inteira: a ilustração vira o fundo, relógio, sono e clareza viram uma barrinha discreta no topo e o texto lê num painel confortável. Dentro da cena, o botão IMERSIVO entra e o botão SAIR sai — a preferência fica lembrada.",
+          "A história ocupa a tela inteira: a ilustração vira o fundo, relógio, sono e clareza viram uma barrinha discreta no topo e o texto lê num painel confortável. Na cena, entra pelo menu de Pausa; dentro do modo, PAUSA e SAIR ficam no topo, na mesma linha da barrinha e no mesmo lugar da Pausa de antes — nunca sobre o texto ou as escolhas. A preferência fica lembrada.",
           settings.immersiveScenes,
           (v) => onChange({ ...settings, immersiveScenes: v }),
           <Maximize2 className="h-4 w-4" aria-hidden />,
@@ -11688,6 +13258,13 @@ function SettingsScreen({
           settings.confirmDangerousSleep,
           (v) => onChange({ ...settings, confirmDangerousSleep: v }),
           <BedDouble className="h-4 w-4" aria-hidden />,
+        )}
+        {toggle(
+          "Animação de abertura",
+          "Ao abrir o jogo, o farol acende sobre Porto Cinzento com uma trilha suave de mar e sino, por cerca de seis segundos e meio. Toque, clique ou qualquer tecla pula na hora. Desligue para ir direto ao menu — a abertura continua revisível em Jogo > Apresentação > Ver a abertura.",
+          settings.showIntro,
+          (v) => onChange({ ...settings, showIntro: v }),
+          <Play className="h-4 w-4" aria-hidden />,
         )}
         {toggle(
           "Reduzir animações",
@@ -12432,6 +14009,25 @@ interface NewsEntry {
 
 const NEWS_ENTRIES: NewsEntry[] = [
   {
+    version: "10.1",
+    tag: "VERSÃO OFICIAL",
+    title: "Mapa de Porto Cinzento: toque no lugar, a maré leva",
+    bullets: [
+      "Novo Mapa de Porto Cinzento em nanquim sobre papel envelhecido, com rosa dos ventos e escala de cem passos. Abra pela Pausa, pelo Álbum ou pelo botão de viagem rápida nos lugares principais — e toque num lugar desenhado para ver o cartão dele, com a descrição do álbum.",
+      "O mapa se desenha conforme você explora: lugar ainda não descoberto fica sob uma névoa de papel marcada com um cadeado desenhado em nanquim, sem nome — tocar no cadeado só sussurra que a maré ainda não te levou até lá. Ao visitar pela primeira vez, o cadeado se abre e o lugar entra no mapa nomeado. Um selo azul mostra onde você está, o mapa escurece à noite e a maré alta sobe sobre a praia e a cidade submersa no desenho.",
+      "Viajar pelo mapa é a viagem rápida de sempre, agora visual: dos lugares principais do capítulo, toque no destino e confirme em “Ir para lá”, com o mesmo custo de tempo de ir andando e os mesmos horários e travas de antes. Lugares de capítulos anteriores continuam cartografados como memória, mas a maré do capítulo atual não volta no tempo — capítulos, escolhas e desbloqueios seguem exatamente como estavam.",
+      "Mapa em tela cheia: o ícone discreto no canto da placa abre o mapa ocupando a tela toda, para apreciar o desenho de Porto Cinzento por inteiro. Selos, cadeados, o marcador de onde você está, os chips de região, o cartão do lugar e a viagem funcionam igual, só maiores — e tocar no mesmo ícone (ou pressionar Esc) volta ao mapa normal sem perder o lugar selecionado.",
+      "Menu principal mais limpo e confortável no celular: Continuar (ou Jogar) como ação principal em destaque, e o restante agrupado em História, Coleção e Jogo, com cartões centrados e alvos de toque maiores. Nenhuma função foi removida — o “Como jogar” só ficou recolhido, a um toque.",
+      "HUD superior refinado para o celular: relógio menor e uma barra fina de uma linha com cansaço, clareza e o alerta atual sempre visíveis na hora de escolher — a frase longa de estado saiu da tela. Tocar na barra abre o estado completo do investigador (acordado há quanto tempo, vigília, corpo, dívida de sono, sussurros e orientação). Vale também no Modo Imersivo, o texto e as escolhas ganham o espaço, e nenhum valor ou regra do sono mudou.",
+      "Interface em jogo mais limpa: na cena ficam só a barra fina de estado e o botão de Pausa (no Modo Imersivo, Pausa e Sair). Som, diário, histórico, mapa e modo imersivo agora vivem organizados no menu de Pausa — nada se perdeu, só saiu da frente da leitura. O horário do relógio também ficou um pouco menor, cabendo folgado na caixa dele. A leitura segue no seu ritmo: toque para avançar e faça suas escolhas.",
+      "Em tela cheia, os botões não mudam de lugar: no Modo Imersivo, Pausa e Sair ficam na parte superior da tela, na mesma linha da barra de estado e no mesmo canto onde a Pausa fica antes da tela cheia — nada flutua sobre o texto nem sobre as escolhas, e o mapa em tela cheia mantém o ícone de sair no canto superior da placa.",
+      "Nova página de apresentação do jogo: arte em nanquim em destaque, sinopse sem spoiler, os destaques da maré (capítulos, finais, mapa e platina) e o botão Jogar. Ela aparece uma única vez na primeira abertura — quem já tem progresso vê o Continuar direto nela — e depois fica no menu, em Jogo > Apresentação, sem atrapalhar quem volta.",
+      "Abertura do farol como vídeo de abertura de jogo: a placa noturna sai da escuridão com zoom lento, o Farol de Pedra Negra acende, o feixe varre o mar sem bordas visíveis e o título se revela — cerca de seis segundos e meio, uma vez por sessão, com uma trilha suave de mar distante, drone grave e sino espaçado (respeitando o som e os volumes das Configurações; no celular, o navegador pode só liberar o som após o primeiro toque). Toque, clique ou qualquer tecla pula na hora (o selo PULAR fica no canto); quem preferir ir direto ao menu desliga a “Animação de abertura” nas Configurações, e a abertura continua revisível em Jogo > Apresentação > Ver a abertura. Com reduzir-animações ligado, ela nem aparece.",
+      "Correção no menu de Pausa: ao descer até o fim no celular, o texto do botão de Configurações vazava para fora da caixa do botão. Agora Configurações e Reportar problema empilham em largura total no celular (lado a lado só onde há folga) e nenhum rótulo de botão vaza da caixa em nenhuma tela.",
+      "Perfis, saves e desbloqueios preservados.",
+    ],
+  },
+  {
     version: "10.0.5",
     tag: "VERSÃO OFICIAL",
     title: "Correções do playtest: o próximo capítulo é sempre o próximo",
@@ -12450,7 +14046,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
     bullets: [
       "Correção importante, a partir de relato de playtest: no Capítulo III, quem lia o índice e voltava a conversar podia ficar sem caminho para a chave do arquivo subterrâneo — a conversa parecia esgotada e a história não avançava. Agora a chave aparece direto no menu da Inês (travada, com o motivo, até o índice ser lido) e só some depois de entregue. Quem já estava preso no arquivo destrava na próxima conversa com ela, sem perder progresso.",
       "Escolhas travadas agora dizem o que falta e onde resolver — quem guarda a chave, quem tem sal, em que horário cada morador aparece — e a linha “A maré sussurra” nos lugares principais aponta o próximo passo do caminho principal, sem spoiler de final. A decisão da última noite também ganhou saída visível: dá para descer e se preparar melhor.",
-      "Modo automático corrigido: o AUTOMÁTICO não se desliga mais a cada troca de cena nem sai da cena — ele avança o texto, atravessa as cenas e pausa sozinho em escolhas e finais. O PULAR LIDOS segue a mesma regra.",
+      "Correção da época nos modos de leitura automática. (Removidos na 10.1 por decisão do criador, para deixar a interface em jogo limpa: a leitura avança no toque, cena a cena.)",
       "Botões da tela de Capítulos centralizados no celular, e revisão de português em todo o jogo: nomes dos moradores consistentes em todas as telas (Dona Odete, Inês, Lívia…), desfechos de capítulo chamados de desfechos — final, só o da história — e acentos conferidos.",
       "Perfis, saves e desbloqueios preservados.",
     ],
@@ -12497,12 +14093,12 @@ const NEWS_ENTRIES: NewsEntry[] = [
       "Contos da Vila corrigidos no celular: os botões Anterior/Próximo agora cabem na tela e navegam por todas as páginas do conto até o Fechar.",
       "Colecionismo fechado: filtro “só o que falta” no Codex, no álbum e na galeria; progresso dentro das conquistas (contos 4/6, páginas 9/12…); objetivos de platina marcados no New Game+.",
       "Áudio novo: trilha própria para o interlúdio (papel, relógio, sino longe) e para os finais definitivos (sino longo, coro sussurrado, coração do abismo).",
-      "Versão oficial: perfis, saves e progresso preservados — quem já jogava continua de onde parou, com tudo o que as versões de teste trouxeram incluído.",
+      "Perfis, saves e progresso preservados.",
     ],
   },
   {
     version: "9.8",
-    tag: "INCLUÍDO NA 10.0",
+    tag: "VERSÃO OFICIAL",
     title: "Perfil portátil, reporte no jogo e conforto de leitura",
     bullets: [
       "Perfil portátil: na tela de jogadores, exporte o perfil completo (progresso, conquistas, galeria, Codex, álbum, saves e configurações) como arquivo de backup ou código de transferência — e importe em outro aparelho com prévia e confirmação, sem sobrescrever ninguém em silêncio. Trocar de celular não custa mais a platina.",
@@ -12515,7 +14111,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
   },
   {
     version: "9.7",
-    tag: "INCLUÍDO NA 10.0",
+    tag: "VERSÃO OFICIAL",
     title: "Cada lugar com a sua arte, jogo mais leve",
     bullets: [
       "Dezesseis ilustrações novas em nanquim: Rua das Redes, cais sobre o vidro, amanhecer, vila à noite, escada e trilha do farol, praça e vidro rachado, praia exposta, capela submersa, rua dos ecos, interior da pensão, quarto de Tobias, sonhos, o intervalo e a vigília extrema.",
@@ -12525,7 +14121,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
   },
   {
     version: "9.6",
-    tag: "INCLUÍDO NA 10.0",
+    tag: "VERSÃO OFICIAL",
     title: "A platina: A Vigília Completa",
     bullets: [
       "Nova conquista master, a platina “A Vigília Completa”, com ilustração exclusiva em nanquim: o farol de lente em platina sob um céu onde todos os olhos finalmente piscaram.",
@@ -12538,7 +14134,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
   },
   {
     version: "9.5",
-    tag: "INCLUÍDO NA 10.0",
+    tag: "VERSÃO OFICIAL",
     title: "As novidades ganham casa própria",
     bullets: [
       "As notas de atualização saíram da tela inicial e ganharam uma tela própria, aberta pelo botão Novidades do menu — a home fica limpa e centrada no jogo.",
@@ -12548,7 +14144,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
   },
   {
     version: "9.4",
-    tag: "INCLUÍDO NA 10.0",
+    tag: "VERSÃO OFICIAL",
     title: "Vigília refeita, cenas sem repetição e diálogos vivos",
     bullets: [
       "A vigília de três horas muda depois da primeira visão — algo passa a olhar de volta — e, se uma visão acontecer, ela some até você dormir, substituída por “Caminhar e clarear a mente”.",
@@ -12562,7 +14158,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
   },
   {
     version: "9.3",
-    tag: "INCLUÍDO NA 10.0",
+    tag: "VERSÃO OFICIAL",
     title: "Correções do playtest",
     bullets: [
       "Observar e examinar um lugar não pode mais ser repetido infinitamente — nem rende conhecimento de novo.",
@@ -12572,7 +14168,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
   },
   {
     version: "9.2",
-    tag: "INCLUÍDO NA 10.0",
+    tag: "VERSÃO OFICIAL",
     title: "Uma trilha sonora para cada ambiente",
     bullets: [
       "Cada ambiente do jogo ganhou uma trilha própria, gerada na hora: maré e sino distante na vila, lareira e relógio na pensão, goteiras na caverna, quase silêncio onde o mar para.",
@@ -12585,7 +14181,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
     tag: "MODO IMERSIVO",
     title: "Modo Imersivo: a história em tela cheia",
     bullets: [
-      "Nas cenas, o botão IMERSIVO abre a leitura em tela cheia: a ilustração vira o fundo, relógio, sono e clareza viram uma barrinha discreta e o texto lê num painel confortável.",
+      "O Modo Imersivo abre a leitura em tela cheia: a ilustração vira o fundo, relógio, sono e clareza viram uma barrinha discreta e o texto lê num painel confortável. (Desde a 10.1, entra e sai pelo menu de Pausa.)",
       "A preferência fica lembrada e pode ser ligada direto nas Configurações.",
     ],
   },
@@ -12604,7 +14200,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
     tag: "VERSÃO OFICIAL",
     title: "A versão oficial",
     bullets: [
-      "Qualidade de vida de visual novel: histórico de diálogos, pular texto já lido, modo automático, fonte ajustável, saves nomeados, resumo “anteriormente…” e diário de objetivos.",
+      "Qualidade de vida de visual novel: histórico de diálogos, fonte ajustável, saves nomeados, resumo “anteriormente…” e diário de objetivos.",
       "Três dificuldades — História, Maré e Abismo — e opções de acessibilidade persistentes.",
       "Som ambiente controlável, que reage à privação de sono, e retratos em nanquim dos moradores.",
       "Galeria de finais sem spoiler, mapa de rotas, epílogos dos moradores e New Game+ mantendo Codex, álbum e conquistas.",
@@ -12859,10 +14455,7 @@ function GameScreen({
   game,
   settings,
   difficulty,
-  readNodes,
   onReadNode,
-  muted,
-  onToggleMute,
   onToggleImmersive,
   shake,
   endingsCount,
@@ -12871,13 +14464,12 @@ function GameScreen({
   onChoose,
   onFalseChoice,
   onPause,
-  onInventory,
-  onBacklog,
   onRestart,
   onLoad,
   onContinueChapter,
   onMenu,
   onCodex,
+  onMap,
   onAlbum,
   onFinais,
   onNewGamePlus,
@@ -12886,10 +14478,7 @@ function GameScreen({
   game: GameState;
   settings: Settings;
   difficulty: Difficulty;
-  readNodes: Set<string>;
   onReadNode: (nodeId: string) => void;
-  muted: boolean;
-  onToggleMute: () => void;
   onToggleImmersive: (next: boolean) => void;
   shake: boolean;
   endingsCount: number;
@@ -12898,8 +14487,6 @@ function GameScreen({
   onChoose: (choice: Choice) => void;
   onFalseChoice: () => void;
   onPause: () => void;
-  onInventory: () => void;
-  onBacklog: () => void;
   onRestart: () => void;
   onLoad: () => void;
   onContinueChapter: (
@@ -12908,13 +14495,15 @@ function GameScreen({
   ) => void;
   onMenu: () => void;
   onCodex: () => void;
+  onMap: () => void;
   onAlbum: () => void;
   onFinais: () => void;
   onNewGamePlus: () => void;
 }) {
-  const [autoMode, setAutoMode] = useState(false);
   const lastTapAt = useRef(0);
-  const [skipMode, setSkipMode] = useState(false);
+  // v10.1 refinamento: painel clicável com o estado completo do
+  // investigador (a barra superior virou uma linha fina no celular).
+  const [statusOpen, setStatusOpen] = useState(false);
   const node = NODES[game.nodeId];
   const resolved = useMemo(
     () =>
@@ -12959,61 +14548,12 @@ function GameScreen({
 
   const typingDone = shown >= fullText.length;
   const nodeChoices = node ? visibleChoices(node.choices, game) : [];
-  // Guardas dos timers de AUTO/PULAR: cena e pausa atuais, sem remontar.
-  const nodeIdRef = useRef(game.nodeId);
-  nodeIdRef.current = game.nodeId;
-  const pausedRef = useRef(paused);
-  pausedRef.current = paused;
-
-  // Marca a cena como lida neste perfil quando o texto termina de aparecer.
+  // Marca a cena como lida/visitada neste perfil quando o texto termina
+  // de aparecer (alimenta a Crônica da Maré e o progresso do perfil).
   useEffect(() => {
     if (node && typingDone) onReadNode(node.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [node?.id, typingDone]);
-
-  // Modo automático: avança sozinho e pausa em escolhas e finais.
-  useEffect(() => {
-    if (paused || !autoMode || !node || !typingDone || !node.next) return;
-    if (node.ending || nodeChoices.length > 0) return;
-    const base =
-      settings.autoSpeed === "lenta"
-        ? 2600
-        : settings.autoSpeed === "rapida"
-          ? 900
-          : 1700;
-    const perChar =
-      settings.autoSpeed === "lenta" ? 18 : settings.autoSpeed === "rapida" ? 6 : 11;
-    const fromNodeId = node.id;
-    const timer = window.setTimeout(() => {
-      // v10.0.4: o AUTO só avança a cena em que foi armado — se a cena
-      // mudou, um modal abriu ou o modo foi desligado, o disparo morre.
-      if (nodeIdRef.current !== fromNodeId || pausedRef.current) return;
-      onAdvance(node.next as string);
-    }, base + fullText.length * perChar);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, autoMode, node?.id, typingDone, settings.autoSpeed]);
-
-  // Pular apenas texto já lido por este perfil: para em escolhas, cenas
-  // não lidas e finais. Nunca pula conteúdo novo.
-  useEffect(() => {
-    if (paused || !skipMode || !node) return;
-    if (node.ending || nodeChoices.length > 0 || !node.next || !readNodes.has(node.id)) {
-      setSkipMode(false);
-      return;
-    }
-    if (!typingDone) {
-      setShown(fullText.length);
-      return;
-    }
-    const fromNodeId = node.id;
-    const timer = window.setTimeout(() => {
-      if (nodeIdRef.current !== fromNodeId || pausedRef.current) return;
-      onAdvance(node.next as string);
-    }, 160);
-    return () => window.clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, skipMode, node?.id, typingDone]);
 
   // --- v9.1: Modo Imersivo -------------------------------------------------
   // Layout próprio de leitura em tela cheia: funciona mesmo onde a
@@ -13021,10 +14561,6 @@ function GameScreen({
   // pedida junto; sair do fullscreen do navegador sai do modo também.
   // A preferência vive nas configurações do aparelho (settings), então a
   // próxima cena abre do jeito que o jogador deixou.
-  const [travelOpen, setTravelOpen] = useState(false);
-  useEffect(() => {
-    setTravelOpen(false);
-  }, [game.nodeId]);
   const [immersive, setImmersive] = useState(settings.immersiveScenes);
   const immersiveRef = useRef(immersive);
   immersiveRef.current = immersive;
@@ -13046,9 +14582,7 @@ function GameScreen({
     };
   }, [immersive, wakeHud]);
 
-  const enterImmersive = useCallback(() => {
-    setImmersive(true);
-    onToggleImmersive(true);
+  const requestFullscreen = useCallback(() => {
     try {
       const el = document.documentElement as HTMLElement & {
         webkitRequestFullscreen?: () => Promise<void> | void;
@@ -13064,7 +14598,28 @@ function GameScreen({
     } catch {
       // Fullscreen indisponível: o layout imersivo próprio basta.
     }
-  }, [onToggleImmersive]);
+  }, []);
+
+  // v10.1 interface limpa: entrar/sair do imersivo é pelo menu de Pausa
+  // (ou Configurações), que grava a preferência em settings. A cena
+  // reage à mudança sem remontar — cena, texto e escolhas intactos.
+  useEffect(() => {
+    if (settings.immersiveScenes === immersiveRef.current) return;
+    immersiveRef.current = settings.immersiveScenes;
+    setImmersive(settings.immersiveScenes);
+    if (settings.immersiveScenes) {
+      requestFullscreen();
+    } else {
+      try {
+        if (document.fullscreenElement) {
+          const done = document.exitFullscreen();
+          if (done && typeof done.catch === "function") done.catch(() => {});
+        }
+      } catch {
+        // Nada a sair: o layout já voltou ao normal.
+      }
+    }
+  }, [settings.immersiveScenes, requestFullscreen]);
 
   const exitImmersive = useCallback(() => {
     immersiveRef.current = false;
@@ -13081,12 +14636,22 @@ function GameScreen({
   }, [onToggleImmersive]);
 
   // Sair do fullscreen do navegador (Esc do navegador, gesto do sistema)
-  // sai do modo imersivo junto.
+  // sai do modo imersivo junto — mas só o fullscreen do PRÓPRIO imersivo
+  // (documentElement) manda nele: o mapa em tela cheia pede fullscreen
+  // no contêiner dele, e sair de lá não derruba o imersivo.
+  const immersiveFullscreenRef = useRef(false);
   useEffect(() => {
     const onFullscreenChange = () => {
-      if (!document.fullscreenElement && immersiveRef.current) {
-        setImmersive(false);
-        onToggleImmersive(false);
+      if (document.fullscreenElement === document.documentElement) {
+        immersiveFullscreenRef.current = true;
+        return;
+      }
+      if (!document.fullscreenElement && immersiveFullscreenRef.current) {
+        immersiveFullscreenRef.current = false;
+        if (immersiveRef.current) {
+          setImmersive(false);
+          onToggleImmersive(false);
+        }
       }
     };
     document.addEventListener("fullscreenchange", onFullscreenChange);
@@ -13100,13 +14665,23 @@ function GameScreen({
   useEffect(() => {
     if (!immersive) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || paused) return;
+      if (event.key !== "Escape" || paused || statusOpen) return;
       if (document.fullscreenElement) return;
       exitImmersive();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [immersive, paused, exitImmersive]);
+  }, [immersive, paused, statusOpen, exitImmersive]);
+
+  // Esc fecha o painel de estado sem avançar a cena nem sair do imersivo.
+  useEffect(() => {
+    if (!statusOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setStatusOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [statusOpen]);
 
   if (!node) {
     return (
@@ -13317,38 +14892,328 @@ function GameScreen({
     </>
   );
 
-  const statusLine = !node.ending ? (
-    <p
-      role="status"
-      className={`px-3 pb-1.5 text-center text-[11px] font-semibold leading-snug tracking-[0.14em] ${immersive ? "bg-[#050d1a]/70 py-1" : ""} ${
-        sleepStage(sleepState(game).awakeMinutes).index >= 4
-          ? "text-[#e08a7a]"
-          : level >= 2
-            ? "text-[#c8aa6e]"
-            : "text-[#a09b8c]"
-      }`}
+  // --- v10.1 refinamento: HUD superior compacto e clicável ---------------
+  // A linha longa de estado ("ACORDADO HÁ 9H15 • VIGÍLIA NORMAL • CORPO:
+  // CANSADO (CANSAÇO 31 • DÍVIDA 14 • CLAREZA 38) • SUSSURROS LEVES —
+  // PROCURE DORMIR") ocupava um pedaço relevante da tela do celular. Agora
+  // o topo é UMA linha fina: relógio menor (mini analógico + digital +
+  // dia/marés), chips de cansaço e clareza e o chip de alerta atual —
+  // o essencial na hora de escolher. Tocar na barra abre o painel com o
+  // detalhe completo (acordado há, vigília, corpo, dívida, sussurros e
+  // orientação). Mesmos valores, estágios, limiares e textos: só a
+  // apresentação muda. Vale no modo normal e no Imersivo.
+  const sleep = sleepState(game);
+  const vigil = sleepStage(sleep.awakeMinutes);
+  const body = bodyStage(game, difficulty);
+  const awakeTail =
+    sleep.awakeMinutes >= 120 * 60
+      ? "Cinco dias acordado."
+      : sleep.awakeMinutes >= 108 * 60
+        ? "Faltam menos de 12h para as 120h — durma."
+        : sleep.awakeMinutes >= 96 * 60
+          ? "Aos 120h, o final de loucura."
+          : level === 1
+            ? "Sussurros leves — procure dormir."
+            : level === 2
+              ? "Figuras na borda da visão."
+              : level >= 3
+                ? "A voz está respondendo."
+                : null;
+  interface HudAlert {
+    short: string;
+    full: string;
+    severity: number;
+    icon: "eye" | "bed" | "warn";
+  }
+  // Alerta atual: o mais urgente primeiro. Crítico nunca fica escondido
+  // no painel — vira chip visível na barra, com ícone e texto (nunca só
+  // cor) e a orientação curta quando urgente.
+  const hudAlert: HudAlert | null =
+    sleep.awakeMinutes >= 120 * 60
+      ? { short: "5 DIAS ACORDADO", full: "Cinco dias acordado.", severity: 4, icon: "warn" }
+      : sleep.awakeMinutes >= 108 * 60
+        ? { short: "DURMA — 120H PERTO", full: "Faltam menos de 12h para as 120h — durma.", severity: 4, icon: "bed" }
+        : sleep.awakeMinutes >= 96 * 60
+          ? { short: "AOS 120H, LOUCURA", full: "Aos 120h, o final de loucura.", severity: 3, icon: "warn" }
+          : body.severity >= 3
+            ? {
+                short: body.label === "colapso" ? "COLAPSO — DURMA" : "QUEBRADO — DURMA",
+                full: body.warning ?? "O corpo não aguenta mais — durma.",
+                severity: body.severity,
+                icon: "bed",
+              }
+            : level >= 3
+              ? { short: "A VOZ RESPONDE", full: "A voz está respondendo.", severity: 3, icon: "eye" }
+              : body.severity === 2
+                ? {
+                    short: "EXAUSTO +50%",
+                    full: body.warning ?? "Exausto — ações longas custam +50% de tempo.",
+                    severity: 2,
+                    icon: "bed",
+                  }
+                : level === 2
+                  ? { short: "FIGURAS NA VISÃO", full: "Figuras na borda da visão.", severity: 2, icon: "eye" }
+                  : level === 1
+                    ? { short: "SUSSURROS", full: "Sussurros leves — procure dormir.", severity: 1, icon: "eye" }
+                    : body.severity === 1
+                      ? { short: "CORPO CANSADO", full: "Corpo cansado.", severity: 1, icon: "bed" }
+                      : null;
+  const guidanceLines = [
+    ...(body.warning ? [body.warning] : []),
+    ...(awakeTail ? [awakeTail] : []),
+  ];
+  if (guidanceLines.length === 0 && hudAlert) guidanceLines.push(hudAlert.full);
+  const statusSummary =
+    `Dia ${game.day}, ${formatClock(game.clockMinutes)} (${periodLabel(game.clockMinutes)}), ` +
+    `${tideLabel(game.clockMinutes)}. Acordado há ${formatAwake(sleep.awakeMinutes)}, ` +
+    `${vigil.label}. Corpo ${body.label}: cansaço ${game.fatigue}, dívida de sono ` +
+    `${game.sleepDebt}, clareza ${game.lucidity}. ${HALLUCINATION_LABELS[level] ?? ""}.` +
+    (guidanceLines.length ? ` ${guidanceLines.join(" ")}` : "");
+  const alertChipClass =
+    hudAlert && hudAlert.severity >= 3
+      ? "border-[#7a2a1e] bg-[#1a0d14]/95 text-[#e8a894]"
+      : hudAlert && hudAlert.severity === 2
+        ? "border-[#785a28] bg-[#241a08]/95 text-[#e8c877]"
+        : "border-[#463714] bg-[#0e1a2e]/95 text-[#d8c690]";
+  const tideShort = tideLabel(game.clockMinutes).replace("maré ", "");
+
+  const statusBar = (variant: "normal" | "immersive") => {
+    const chipBg = variant === "immersive" ? "bg-[#050d1a]/85" : "bg-[#0e1a2e]";
+    return (
+      <div
+        data-hud-bar
+        role="group"
+        aria-label="Relógio e estado do investigador"
+        className="flex h-11 min-w-0 flex-1 items-stretch gap-1"
+      >
+        <button
+          type="button"
+          onClick={() => setStatusOpen((v) => !v)}
+          aria-expanded={statusOpen}
+          aria-controls="hud-estado-detalhe"
+          aria-label={`Estado do investigador: ${statusSummary} Toque para ${statusOpen ? "fechar" : "ver"} o detalhe completo.`}
+          className={`flex min-h-11 flex-1 items-center gap-1.5 border border-[#c8aa6e]/60 px-1.5 text-left hover:border-[#c8aa6e] ${chipBg} ${variant === "immersive" ? "min-w-[62px] min-[420px]:min-w-[86px]" : "min-w-[86px]"}`}
+        >
+          {/* No imersivo em tela estreita, PAUSA+SAIR dividem a linha do
+              topo: o mini analógico sai para o alerta nunca truncar. */}
+          <span
+            className={
+              variant === "immersive"
+                ? "hidden shrink-0 min-[420px]:block"
+                : "shrink-0"
+            }
+          >
+            <AnalogClock clockMinutes={game.clockMinutes} size={24} />
+          </span>
+          <span className="shrink-0 leading-none">
+            <span className="font-display block whitespace-nowrap text-[13px] font-black leading-tight tabular-nums text-[#f0e6d2] sm:text-[14px]">
+              {formatClock(game.clockMinutes)}
+            </span>
+            <span className="mt-0.5 block text-[8px] font-bold tracking-[0.16em] text-[#0ac8b9]">
+              DIA {game.day}
+            </span>
+          </span>
+          <span
+            className={`min-w-0 items-center gap-1 truncate text-[10px] font-semibold text-[#a09b8c] ${
+              hudAlert ? "hidden min-[560px]:flex" : "flex"
+            }`}
+            aria-hidden
+          >
+            <Waves
+              className={`h-3.5 w-3.5 shrink-0 ${hudAlert ? "hidden min-[560px]:block" : ""}`}
+            />
+            <span className="truncate">{tideShort}</span>
+          </span>
+          <span className="font-display hidden min-w-0 flex-1 truncate text-[11px] font-bold tracking-[0.14em] text-[#c8aa6e] min-[720px]:block">
+            {node.location.toUpperCase()}
+          </span>
+          <ChevronDown
+            className={`ml-auto h-4 w-4 shrink-0 text-[#c8aa6e] transition-transform ${statusOpen ? "rotate-180" : ""} ${hudAlert ? "hidden min-[480px]:block" : ""}`}
+            aria-hidden
+          />
+        </button>
+        <button
+          type="button"
+          onClick={() => setStatusOpen((v) => !v)}
+          aria-expanded={statusOpen}
+          aria-controls="hud-estado-detalhe"
+          aria-label={`Cansaço ${game.fatigue} de 100. ${HALLUCINATION_LABELS[level] ?? ""}. Abrir o estado completo do investigador.`}
+          className={`relative flex min-h-11 shrink-0 items-center gap-0.5 overflow-hidden border border-[#463714] px-1 hover:border-[#c8aa6e] ${chipBg}`}
+        >
+          <BedDouble className="h-3.5 w-3.5 shrink-0" style={{ color: fatigueColor }} aria-hidden />
+          <span className="font-display text-[13px] font-black tabular-nums" style={{ color: fatigueColor }}>
+            {game.fatigue}
+          </span>
+          <span className="hidden text-[9px] font-bold tracking-[0.14em] text-[#a09b8c] min-[640px]:inline">
+            CANSAÇO
+          </span>
+          <span aria-hidden className="absolute bottom-0 left-0 h-[3px]" style={{ width: `${game.fatigue}%`, background: fatigueColor }} />
+        </button>
+        <button
+          type="button"
+          onClick={() => setStatusOpen((v) => !v)}
+          aria-expanded={statusOpen}
+          aria-controls="hud-estado-detalhe"
+          aria-label={`Clareza ${game.lucidity} de 100. Abrir o estado completo do investigador.`}
+          className={`relative flex min-h-11 shrink-0 items-center gap-0.5 overflow-hidden border border-[#463714] px-1 hover:border-[#c8aa6e] ${chipBg}`}
+        >
+          <Brain className="h-3.5 w-3.5 shrink-0" style={{ color: lucidityColor }} aria-hidden />
+          <span className="font-display text-[13px] font-black tabular-nums" style={{ color: lucidityColor }}>
+            {game.lucidity}
+          </span>
+          <span className="hidden text-[9px] font-bold tracking-[0.14em] text-[#a09b8c] min-[640px]:inline">
+            CLAREZA
+          </span>
+          <span aria-hidden className="absolute bottom-0 left-0 h-[3px]" style={{ width: `${game.lucidity}%`, background: lucidityColor }} />
+        </button>
+        {hudAlert && (
+          <button
+            type="button"
+            onClick={() => setStatusOpen((v) => !v)}
+            aria-expanded={statusOpen}
+            aria-controls="hud-estado-detalhe"
+            aria-label={`Alerta: ${hudAlert.full} Abrir o estado completo do investigador.`}
+            className={`flex min-h-11 min-w-0 shrink items-center gap-1 overflow-hidden border px-1 hover:border-[#c8aa6e] ${alertChipClass}`}
+          >
+            {hudAlert.icon === "eye" ? (
+              <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            ) : hudAlert.icon === "bed" ? (
+              <BedDouble className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            ) : (
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            )}
+            <span className="truncate whitespace-nowrap text-[9px] font-black tracking-normal">
+              {hudAlert.short}
+            </span>
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const statusPanel = statusOpen ? (
+    <div
+      className="fixed inset-0 z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Estado do investigador"
     >
-      ACORDADO HÁ {formatAwake(sleepState(game).awakeMinutes).toUpperCase()}{" "}
-      • {sleepStage(sleepState(game).awakeMinutes).label.toUpperCase()} •
-      CORPO: {bodyStage(game, difficulty).label.toUpperCase()} (CANSAÇO{" "}
-      {game.fatigue} • DÍVIDA {game.sleepDebt} • CLAREZA {game.lucidity})
-      {bodyStage(game, difficulty).warning
-        ? ` • ${bodyStage(game, difficulty).warning}`
-        : ""}
-      {sleepState(game).awakeMinutes >= 120 * 60
-        ? " • CINCO DIAS ACORDADO"
-        : sleepState(game).awakeMinutes >= 108 * 60
-          ? " • FALTAM MENOS DE 12H PARA AS 120H — DURMA"
-          : sleepState(game).awakeMinutes >= 96 * 60
-            ? " • AOS 120H, O FINAL DE LOUCURA"
-            : level === 1
-              ? " • SUSSURROS LEVES — PROCURE DORMIR"
-              : level === 2
-                ? " • FIGURAS NA BORDA DA VISÃO"
-                : level >= 3
-                  ? " • A VOZ ESTÁ RESPONDENDO"
-                  : ""}
-    </p>
+      <button
+        type="button"
+        aria-label="Fechar estado do investigador"
+        onClick={() => setStatusOpen(false)}
+        className="absolute inset-0 h-full w-full bg-black/65"
+      />
+      <div className="pointer-events-none relative mx-auto max-w-xl px-3 pt-safe">
+        <div
+          id="hud-estado-detalhe"
+          className="gold-frame fade-up pointer-events-auto mt-14 max-h-calc-100s overflow-y-auto bg-[#0a1428]/98 p-4 sm:p-5"
+        >
+          <div className="flex items-center gap-3">
+            <h2 className="font-display min-w-0 flex-1 text-sm font-black tracking-[0.22em] text-[#c8aa6e]">
+              ESTADO DO INVESTIGADOR
+            </h2>
+            <button
+              type="button"
+              onClick={() => setStatusOpen(false)}
+              aria-label="Fechar estado do investigador"
+              className="flex h-11 w-11 shrink-0 items-center justify-center border border-[#463714] text-[#c8aa6e] hover:border-[#c8aa6e]"
+            >
+              <X className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
+          <p className="font-display mt-1 truncate text-[11px] font-bold tracking-[0.16em] text-[#a09b8c]">
+            {node.location.toUpperCase()} • DIA {game.day},{" "}
+            {formatClock(game.clockMinutes)} (
+            {periodLabel(game.clockMinutes).toUpperCase()})
+          </p>
+          {guidanceLines.length > 0 && (
+            <div
+              role="status"
+              className={`mt-3 flex items-start gap-2.5 border px-3.5 py-2.5 ${alertChipClass}`}
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+              <p className="font-story text-[15px] font-semibold leading-snug">
+                {guidanceLines.join(" ")}
+              </p>
+            </div>
+          )}
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {[
+              {
+                label: "RELÓGIO",
+                value: formatClock(game.clockMinutes),
+                sub: `Dia ${game.day} • ${periodLabel(game.clockMinutes)}`,
+              },
+              {
+                label: "MARÉ",
+                value: tideLabel(game.clockMinutes),
+                sub: `muda às ${nextTideChange(game.clockMinutes)}`,
+              },
+              { label: "LUA", value: moonLabel(game.day), sub: "sobre Porto Cinzento" },
+              {
+                label: "ACORDADO HÁ",
+                value: formatAwake(sleep.awakeMinutes),
+                sub: vigil.label,
+              },
+              {
+                label: "CORPO",
+                value: body.label,
+                sub: `dívida de sono ${game.sleepDebt}`,
+              },
+              {
+                label: "CANSAÇO",
+                value: String(game.fatigue),
+                sub: "de 100",
+                bar: game.fatigue,
+                color: fatigueColor,
+              },
+              {
+                label: "CLAREZA",
+                value: String(game.lucidity),
+                sub: "de 100",
+                bar: game.lucidity,
+                color: lucidityColor,
+              },
+              {
+                label: "SUSSURROS",
+                value: HALLUCINATION_LABELS[level] ?? "—",
+                sub: level === 0 ? "mente descansada" : "a maré responde",
+              },
+              {
+                label: "CONHECIMENTO",
+                value: String(game.knowledge),
+                sub: `${game.clues.length} pistas • ${game.items.length} itens`,
+              },
+            ].map((cell, index) => (
+              <div
+                key={cell.label}
+                className={`border border-[#463714] bg-[#0e1a2e] px-3 py-2.5 ${index === 8 ? "col-span-2 sm:col-span-1" : ""}`}
+              >
+                <p className="text-[9px] font-bold tracking-[0.18em] text-[#a09b8c]">
+                  {cell.label}
+                </p>
+                <p className="font-display mt-1 break-words text-[17px] font-black leading-tight text-[#f0e6d2]">
+                  {cell.value}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-snug text-[#a09b8c]">
+                  {cell.sub}
+                </p>
+                {cell.bar !== undefined && (
+                  <span aria-hidden className="mt-1.5 block h-1 border border-[#463714] bg-[#050d1a]">
+                    <span className="block h-full" style={{ width: `${cell.bar}%`, background: cell.color }} />
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-center text-[11px] tracking-[0.14em] text-[#a09b8c]">
+            SOM, DIÁRIO, HISTÓRICO, MAPA E IMERSIVO VIVEM NO MENU DE PAUSA
+            <span className="mt-1 block">TOQUE FORA OU PRESSIONE ESC PARA FECHAR</span>
+          </p>
+        </div>
+      </div>
+    </div>
   ) : null;
 
   const destinations = travelDestinations(game);
@@ -13369,79 +15234,15 @@ function GameScreen({
         </p>
       )}
       {destinations.length > 0 && (
-        <div className="grid gap-2">
-          <button
-            type="button"
-            aria-expanded={travelOpen}
-            aria-label={
-              travelOpen
-                ? "Fechar a viagem rápida"
-                : "Viagem rápida para lugares já visitados deste capítulo"
-            }
-            onClick={() => setTravelOpen((v) => !v)}
-            className="btn-gold font-display flex min-h-[44px] items-center justify-center gap-2 px-4 py-2.5 text-xs font-black tracking-[0.22em]"
-          >
-            <MapIcon className="h-4 w-4" aria-hidden />
-            VIAGEM RÁPIDA {travelOpen ? "▴" : "▾"}
-          </button>
-          {travelOpen && (
-            <div className="gold-frame grid gap-2 bg-[#0a1428]/97 p-3">
-              <p className="font-story text-[14px] italic leading-snug text-[#a09b8c]">
-                Lugares deste capítulo que você já conhece. O relógio anda o
-                mesmo que andando — a maré não dá carona.
-              </p>
-              {destinations.map((dest) => {
-                const destEffective = effectiveChoiceMinutes(
-                  { label: `Viajar para ${dest.location}`, minutes: dest.minutes, next: dest.nodeId },
-                  game,
-                  difficulty,
-                );
-                return (
-                <button
-                  key={dest.nodeId}
-                  type="button"
-                  disabled={!!dest.lock}
-                  aria-label={
-                    dest.lock
-                      ? `Viajar para ${dest.location} (${dest.lock})`
-                      : `Viajar para ${dest.location}`
-                  }
-                  onClick={() => {
-                    if (!tapGuard(`viagem:${dest.nodeId}`)) return;
-                    setTravelOpen(false);
-                    onChoose({
-                      label: `Viajar para ${dest.location}`,
-                      minutes: dest.minutes,
-                      hint: "Viagem rápida entre lugares já visitados.",
-                      next: dest.nodeId,
-                    });
-                  }}
-                  className="btn-choice fade-up min-h-[52px] px-4 py-3 text-left sm:px-5"
-                >
-                  <span className="font-story flex items-center gap-2.5 text-[18px] font-semibold leading-snug sm:text-[19px]">
-                    {dest.lock ? (
-                      <Lock className="h-4 w-4 shrink-0 text-[#a09b8c]" aria-hidden />
-                    ) : (
-                      <MapIcon className="h-4 w-4 shrink-0 text-[#0ac8b9]" aria-hidden />
-                    )}
-                    <span className="min-w-0 flex-1">{dest.location}</span>
-                    <span className="font-display shrink-0 border border-[#463714] bg-[#091428]/80 px-1.5 py-0.5 text-[10px] font-bold tabular-nums tracking-wide text-[#0ac8b9]">
-                      +{formatDuration(destEffective.minutes)} →{" "}
-                      {formatClock((game.clockMinutes + destEffective.minutes) % 1440)}
-                      {destEffective.note ? ` (${destEffective.note})` : ""}
-                    </span>
-                  </span>
-                  {dest.lock && (
-                    <span className="mt-0.5 block pl-7 text-[13px] italic text-[#a09b8c]">
-                      {dest.lock}
-                    </span>
-                  )}
-                </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          aria-label="Abrir o mapa para viajar a lugares já visitados deste capítulo"
+          onClick={onMap}
+          className="btn-gold font-display flex min-h-[44px] items-center justify-center gap-2 px-4 py-2.5 text-xs font-black tracking-[0.22em]"
+        >
+          <MapIcon className="h-4 w-4" aria-hidden />
+          MAPA — VIAGEM RÁPIDA
+        </button>
       )}
       {choices.map((choice) => {
         const lock = choiceLock(choice, game, difficulty);
@@ -13543,59 +15344,6 @@ function GameScreen({
         </button>
       )}
     </div>
-  );
-
-  const autoButton = (
-    <button
-      type="button"
-      aria-pressed={autoMode}
-      aria-label={autoMode ? "Desligar modo automático" : "Ligar modo automático (pausa em escolhas e finais)"}
-      onClick={() => {
-        setAutoMode((v) => !v);
-        setSkipMode(false);
-      }}
-      className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border px-2 text-[11px] font-bold tracking-[0.14em] ${
-        autoMode
-          ? "border-[#0ac8b9] bg-[#005a82] text-[#f0e6d2]"
-          : "border-[#463714] bg-[#0e1a2e] text-[#c8aa6e] hover:border-[#c8aa6e]"
-      }`}
-    >
-      {autoMode ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-      <span className="hidden min-[560px]:inline">AUTOMÁTICO{autoMode ? " ✓" : ""}</span>
-    </button>
-  );
-
-  const skipButton = (
-    <button
-      type="button"
-      aria-pressed={skipMode}
-      aria-label="Pular apenas texto já lido por este perfil (para em escolhas, cenas novas e finais)"
-      onClick={() => {
-        setSkipMode((v) => !v);
-        setAutoMode(false);
-      }}
-      className={`flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border px-2 text-[11px] font-bold tracking-[0.14em] ${
-        skipMode
-          ? "border-[#0ac8b9] bg-[#005a82] text-[#f0e6d2]"
-          : "border-[#463714] bg-[#0e1a2e] text-[#c8aa6e] hover:border-[#c8aa6e]"
-      }`}
-    >
-      <FastForward className="h-4 w-4" aria-hidden />
-      <span className="hidden min-[560px]:inline">PULAR LIDOS{skipMode ? " ✓" : ""}</span>
-    </button>
-  );
-
-  const soundButton = (
-    <button
-      type="button"
-      aria-pressed={!muted}
-      aria-label={muted ? "Ligar o som do jogo" : "Silenciar o som do jogo"}
-      onClick={onToggleMute}
-      className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border border-[#463714] bg-[#0e1a2e] px-2 text-[11px] font-bold tracking-[0.14em] text-[#c8aa6e] hover:border-[#c8aa6e]"
-    >
-      {muted ? <VolumeX className="h-4 w-4" aria-hidden /> : <Volume2 className="h-4 w-4" aria-hidden />}
-      <span className="hidden min-[560px]:inline">{muted ? "SOM OFF" : "SOM ON"}</span>
-    </button>
   );
 
   // Painel de final e caixa de diálogo são os mesmos nos dois layouts
@@ -13949,8 +15697,6 @@ function GameScreen({
   // (os avisos do sono ficam sempre visíveis); o texto lê num painel
   // confortável de ~68 caracteres por linha, com as escolhas logo acima.
   if (immersive) {
-    const compactBtn =
-      "flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border px-1 text-[9px] font-bold tracking-[0.12em]";
     return (
       <main
         className={`relative flex screen-h flex-col overflow-hidden bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}
@@ -13964,68 +15710,43 @@ function GameScreen({
           {sceneArt}
         </div>
 
-        {/* Barrinha compacta de indicadores */}
+        {/* Barra compacta clicável + PAUSA e SAIR na MESMA linha do topo,
+            no mesmo lugar onde a Pausa fica antes da tela cheia (canto
+            superior direito, ao lado da barra de estado) — nunca sobre o
+            texto nem sobre as escolhas. A barra esmaece ociosa (alerta
+            de gravidade 2+ nunca); os botões ficam sempre visíveis. */}
         <div className="relative z-30 pt-safe">
-          <div
-            className={`px-3 transition-opacity duration-500 ${hudAwake ? "opacity-100" : "opacity-30"}`}
-          >
-            <div className="mx-auto flex max-w-3xl items-stretch gap-1.5 pt-2">
-              <div
-                className="flex shrink-0 items-center gap-2 border border-[#c8aa6e]/60 bg-[#050d1a]/85 px-2 py-1"
-                aria-label={`Relógio do jogo: dia ${game.day}, ${formatClock(game.clockMinutes)}, ${periodLabel(game.clockMinutes)}`}
-              >
-                <AnalogClock clockMinutes={game.clockMinutes} size={26} />
-                <span className="leading-none">
-                  <span className="font-display block text-[17px] font-black tabular-nums text-[#f0e6d2]">
-                    {formatClock(game.clockMinutes)}
-                  </span>
-                  <span className="mt-0.5 block text-[8px] font-bold tracking-[0.18em] text-[#0ac8b9]">
-                    DIA {game.day} • {periodLabel(game.clockMinutes).toUpperCase()}
-                  </span>
-                </span>
-              </div>
-              <p className="font-display hidden min-w-0 flex-1 items-center truncate self-center text-[11px] font-bold tracking-[0.14em] text-[#c8aa6e] min-[520px]:flex">
-                {node.location.toUpperCase()}
-              </p>
-              <span className="min-w-0 flex-1 min-[520px]:hidden" />
-              <div
-                className="flex shrink-0 items-center gap-1.5 border border-[#463714]/80 bg-[#050d1a]/85 px-2 py-1"
-                aria-label={`Cansaço ${game.fatigue} de 100. ${HALLUCINATION_LABELS[level]}`}
-              >
-                <BedDouble className="h-4 w-4 shrink-0" style={{ color: fatigueColor }} aria-hidden />
-                <span className="font-display text-sm font-black tabular-nums" style={{ color: fatigueColor }}>
-                  {game.fatigue}
-                </span>
-                <span className="hidden h-1 w-9 border border-[#463714] bg-[#050d1a] min-[420px]:block" aria-hidden>
-                  <span className="block h-full" style={{ width: `${game.fatigue}%`, background: fatigueColor }} />
-                </span>
-              </div>
-              <div
-                className="flex shrink-0 items-center gap-1.5 border border-[#463714]/80 bg-[#050d1a]/85 px-2 py-1"
-                aria-label={`Clareza ${game.lucidity} de 100`}
-              >
-                <Brain className="h-4 w-4 shrink-0" style={{ color: lucidityColor }} aria-hidden />
-                <span className="font-display text-sm font-black tabular-nums" style={{ color: lucidityColor }}>
-                  {game.lucidity}
-                </span>
-                <span className="hidden h-1 w-9 border border-[#463714] bg-[#050d1a] min-[420px]:block" aria-hidden>
-                  <span className="block h-full" style={{ width: `${game.lucidity}%`, background: lucidityColor }} />
-                </span>
-              </div>
-              <div
-                className="flex shrink-0 items-center gap-1.5 border border-[#463714]/80 bg-[#050d1a]/85 px-2 py-1"
-                aria-label={`Conhecimento ${game.knowledge}`}
-              >
-                <BookOpen className="h-4 w-4 shrink-0 text-[#c8aa6e]" aria-hidden />
-                <span className="font-display text-sm font-black tabular-nums text-[#f0e6d2]">
-                  {game.knowledge}
-                </span>
-              </div>
+          <div className="mx-auto flex max-w-6xl items-stretch gap-1.5 px-2.5 pt-2 sm:px-4">
+            <div
+              className={`flex min-w-0 flex-1 transition-opacity duration-500 ${
+                hudAwake || statusOpen || (hudAlert && hudAlert.severity >= 2)
+                  ? "opacity-100"
+                  : "opacity-30"
+              }`}
+            >
+              {statusBar("immersive")}
             </div>
+            <button
+              type="button"
+              onClick={onPause}
+              aria-label="Pausar e abrir o menu do jogo"
+              className="flex min-h-11 w-11 shrink-0 items-center justify-center gap-1.5 border border-[#463714] bg-[#050d1a]/85 px-2 text-[11px] font-bold tracking-[0.14em] text-[#c8aa6e] hover:border-[#c8aa6e] sm:w-auto sm:px-3.5"
+            >
+              <Pause className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="hidden sm:inline">PAUSA</span>
+            </button>
+            <button
+              type="button"
+              onClick={exitImmersive}
+              aria-label="Sair do modo imersivo"
+              className="flex min-h-11 w-11 shrink-0 items-center justify-center gap-1.5 border border-[#c8aa6e]/70 bg-[#16263f]/90 px-2 text-[11px] font-bold tracking-[0.14em] text-[#f0e6d2] hover:border-[#c8aa6e] sm:w-auto sm:px-3.5"
+            >
+              <Minimize2 className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="hidden sm:inline">SAIR</span>
+            </button>
           </div>
-          {/* Avisos importantes nunca esmaecem */}
-          {statusLine}
         </div>
+        {statusPanel}
 
         {/* Escolhas e painel de final sobre a arte */}
         <div className="relative z-20 min-h-0 flex-1">
@@ -14041,92 +15762,8 @@ function GameScreen({
           )}
         </div>
 
-        {/* Barra de controles discreta, sempre acessível */}
-        <div className={`relative z-30 mx-auto w-full ${immersiveWidthClass(settings)} px-3`}>
-          <div className="flex gap-1 pb-2" role="group" aria-label="Controles de leitura">
-            <button
-              type="button"
-              aria-pressed={autoMode}
-              aria-label={autoMode ? "Desligar modo automático" : "Ligar modo automático (pausa em escolhas e finais)"}
-              onClick={() => {
-                setAutoMode((v) => !v);
-                setSkipMode(false);
-              }}
-              className={`${compactBtn} ${
-                autoMode
-                  ? "border-[#0ac8b9] bg-[#005a82]/90 text-[#f0e6d2]"
-                  : "border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]"
-              }`}
-            >
-              {autoMode ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-              AUTO{autoMode ? " ✓" : ""}
-            </button>
-            <button
-              type="button"
-              aria-pressed={skipMode}
-              aria-label="Pular apenas texto já lido por este perfil (para em escolhas, cenas novas e finais)"
-              onClick={() => {
-                setSkipMode((v) => !v);
-                setAutoMode(false);
-              }}
-              className={`${compactBtn} ${
-                skipMode
-                  ? "border-[#0ac8b9] bg-[#005a82]/90 text-[#f0e6d2]"
-                  : "border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]"
-              }`}
-            >
-              <FastForward className="h-4 w-4" aria-hidden />
-              PULAR{skipMode ? " ✓" : ""}
-            </button>
-            <button
-              type="button"
-              aria-pressed={!muted}
-              aria-label={muted ? "Ligar o som do jogo" : "Silenciar o som do jogo"}
-              onClick={onToggleMute}
-              className={`${compactBtn} border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]`}
-            >
-              {muted ? <VolumeX className="h-4 w-4" aria-hidden /> : <Volume2 className="h-4 w-4" aria-hidden />}
-              SOM
-            </button>
-            <button
-              type="button"
-              onClick={onInventory}
-              aria-label={`Diário, rituais, inventário e pistas: ${game.clues.length} pistas, ${game.items.length} itens`}
-              className={`${compactBtn} border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]`}
-            >
-              <ScrollText className="h-4 w-4" aria-hidden />
-              DIÁRIO
-            </button>
-            <button
-              type="button"
-              onClick={onBacklog}
-              aria-label="Histórico da história"
-              className={`${compactBtn} border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]`}
-            >
-              <History className="h-4 w-4" aria-hidden />
-              HIST.
-            </button>
-            <button
-              type="button"
-              onClick={onPause}
-              aria-label="Pausar e abrir o menu do jogo"
-              className={`${compactBtn} border-[#463714] bg-[#050d1a]/85 text-[#c8aa6e] hover:border-[#c8aa6e]`}
-            >
-              <Pause className="h-4 w-4" aria-hidden />
-              PAUSA
-            </button>
-            <button
-              type="button"
-              onClick={exitImmersive}
-              aria-label="Sair do modo imersivo"
-              className={`${compactBtn} border-[#c8aa6e]/70 bg-[#16263f]/90 text-[#f0e6d2] hover:border-[#c8aa6e]`}
-            >
-              <Minimize2 className="h-4 w-4" aria-hidden />
-              SAIR
-            </button>
-          </div>
-        </div>
-
+        {/* Sem controles embaixo: PAUSA e SAIR vivem na linha do topo,
+            junto da barra de estado — texto e escolhas ficam livres. */}
         {dialogueBox}
       </main>
     );
@@ -14137,148 +15774,26 @@ function GameScreen({
       className={`flex screen-h flex-col bg-[#050d1a] ${shake ? "sanity-shake" : ""}`}
       onClick={handleSceneTap}
     >
-      {/* HUD */}
+      {/* HUD compacto: uma linha fina de estado (tocável) + controles.
+          O espaço ganho vai para a cena, o texto e as escolhas. */}
       <div className="z-30 border-b border-[#463714] bg-[#091428]/97 pt-safe">
-        <div className="mx-auto max-w-6xl px-3 py-2 sm:px-4">
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="font-display break-words text-xs font-bold leading-tight tracking-[0.14em] text-[#c8aa6e] sm:text-sm">
-                {node.location.toUpperCase()}
-              </p>
-              <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] leading-tight text-[#a09b8c]">
-                <span className="inline-flex items-center gap-1">
-                  <Waves className="h-3.5 w-3.5" aria-hidden />
-                  {tideLabel(game.clockMinutes)} (muda às{" "}
-                  {nextTideChange(game.clockMinutes)})
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Moon className="h-3.5 w-3.5" aria-hidden />
-                  {moonLabel(game.day)}
-                </span>
-              </p>
-            </div>
-
-            {/* Relógio do jogo: analógico + digital, grande e legível */}
-            <div
-              className="flex shrink-0 items-center gap-2 border border-[#c8aa6e]/70 bg-[#0e1a2e] px-2.5 py-1"
-              aria-label={`Relógio do jogo: dia ${game.day}, ${formatClock(game.clockMinutes)}, ${periodLabel(game.clockMinutes)}`}
-            >
-              <AnalogClock clockMinutes={game.clockMinutes} size={36} />
-              <div className="leading-none">
-                <p className="font-display text-[22px] font-black tabular-nums text-[#f0e6d2]">
-                  {formatClock(game.clockMinutes)}
-                </p>
-                <p className="mt-1 text-[9px] font-bold tracking-[0.2em] text-[#0ac8b9]">
-                  DIA {game.day} • {periodLabel(game.clockMinutes).toUpperCase()}
-                </p>
-              </div>
-            </div>
-
-          </div>
-
-          <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto_auto_auto] gap-1.5 sm:gap-2">
-            <div
-              aria-label={`Cansaço ${game.fatigue} de 100. ${HALLUCINATION_LABELS[level]}`}
-              className="flex h-11 flex-col justify-center border border-[#463714] bg-[#0e1a2e] px-2.5"
-            >
-              <div className="flex items-center gap-1.5">
-                <BedDouble className="h-4 w-4 shrink-0" style={{ color: fatigueColor }} aria-hidden />
-                <span className="font-display text-sm font-black tabular-nums" style={{ color: fatigueColor }}>
-                  {game.fatigue}
-                </span>
-                <span className="hidden text-[9px] font-bold tracking-[0.14em] text-[#a09b8c] min-[560px]:inline">
-                  CANSAÇO
-                </span>
-              </div>
-              <div className="mt-1 h-1.5 w-full border border-[#463714] bg-[#050d1a]">
-                <div
-                  className="h-full transition-all duration-500"
-                  style={{ width: `${game.fatigue}%`, background: fatigueColor }}
-                />
-              </div>
-            </div>
-
-            <div
-              aria-label={`Clareza ${game.lucidity} de 100`}
-              className="flex h-11 flex-col justify-center border border-[#463714] bg-[#0e1a2e] px-2.5"
-            >
-              <div className="flex items-center gap-1.5">
-                <Brain className="h-4 w-4 shrink-0" style={{ color: lucidityColor }} aria-hidden />
-                <span className="font-display text-sm font-black tabular-nums" style={{ color: lucidityColor }}>
-                  {game.lucidity}
-                </span>
-                <span className="hidden text-[9px] font-bold tracking-[0.14em] text-[#a09b8c] min-[560px]:inline">
-                  CLAREZA
-                </span>
-              </div>
-              <div className="mt-1 h-1.5 w-full border border-[#463714] bg-[#050d1a]">
-                <div
-                  className="h-full transition-all duration-500"
-                  style={{ width: `${game.lucidity}%`, background: lucidityColor }}
-                />
-              </div>
-            </div>
-
-            <div
-              aria-label={`Conhecimento ${game.knowledge}`}
-              className="flex h-11 items-center gap-1.5 border border-[#463714] bg-[#0e1a2e] px-2.5"
-            >
-              <BookOpen className="h-4 w-4 shrink-0 text-[#c8aa6e]" aria-hidden />
-              <span className="font-display text-sm font-black tabular-nums text-[#f0e6d2]">
-                {game.knowledge}
-              </span>
-              <span className="hidden text-[9px] font-bold tracking-[0.18em] text-[#a09b8c] min-[560px]:inline">
-                CONHECIMENTO
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={onInventory}
-              aria-label={`Diário, rituais, inventário e pistas: ${game.clues.length} pistas, ${game.items.length} itens`}
-              className="flex h-11 items-center gap-1.5 border border-[#463714] bg-[#0e1a2e] px-2.5 text-left hover:border-[#c8aa6e]"
-            >
-              <ScrollText className="h-4 w-4 shrink-0 text-[#c8aa6e]" aria-hidden />
-              <span className="font-display text-sm font-black tabular-nums">{game.clues.length}</span>
-              <span className="hidden text-[9px] font-bold tracking-[0.18em] text-[#a09b8c] min-[560px]:inline">
-                DIÁRIO
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onBacklog}
-              aria-label="Histórico da história"
-              className="flex h-11 w-11 items-center justify-center border border-[#463714] bg-[#0e1a2e] text-[#c8aa6e] hover:border-[#c8aa6e]"
-            >
-              <History className="h-5 w-5" aria-hidden />
-            </button>
-            <button
-              type="button"
-              onClick={onPause}
-              aria-label="Pausar e abrir o menu do jogo"
-              className="flex h-11 w-11 items-center justify-center border border-[#463714] bg-[#0e1a2e] text-[#c8aa6e] hover:border-[#c8aa6e]"
-            >
-              <Pause className="h-5 w-5" aria-hidden />
-            </button>
-          </div>
-        </div>
-        {statusLine}
-        <div className="mx-auto flex max-w-6xl gap-2 px-3 pb-2 sm:px-4" role="group" aria-label="Controles de leitura">
-          {autoButton}
-          {skipButton}
-          {soundButton}
+        <div className="mx-auto flex max-w-6xl items-stretch gap-1.5 px-3 py-2 sm:px-4">
+          {statusBar("normal")}
+          {/* v10.1 interface limpa: na cena ficam a barra de estado e a
+              Pausa — som, diário, histórico, mapa e imersivo vivem no
+              menu de Pausa. */}
           <button
             type="button"
-            onClick={enterImmersive}
-            aria-label="Entrar no modo imersivo (tela cheia)"
-            className="flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 border border-[#c8aa6e]/70 bg-[#16263f] px-2 text-[11px] font-bold tracking-[0.14em] text-[#f0e6d2] hover:border-[#c8aa6e]"
+            onClick={onPause}
+            aria-label="Pausar e abrir o menu do jogo"
+            className="flex min-h-11 w-11 shrink-0 items-center justify-center gap-1.5 border border-[#463714] bg-[#0e1a2e] px-2 text-[11px] font-bold tracking-[0.14em] text-[#c8aa6e] hover:border-[#c8aa6e] sm:w-auto sm:px-3.5"
           >
-            <Maximize2 className="h-4 w-4" aria-hidden />
-            <span className="hidden min-[560px]:inline">IMERSIVO</span>
+            <Pause className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="hidden sm:inline">PAUSA</span>
           </button>
         </div>
       </div>
+      {statusPanel}
 
       {/* Scene */}
       <div className={`relative min-h-0 flex-1 overflow-hidden ${settings.effects ? "vignette" : ""}`}>
