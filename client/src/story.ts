@@ -9089,3 +9089,126 @@ export function isExplicitChapterReturnActive(
   const current = currentChapterFromState(state);
   return marked === current && current < floor;
 }
+
+// ---------------------------------------------------------------------------
+// v10.2 — NG+ sequencial. O piso do perfil (desbloqueios da partida
+// anterior: galeria, Codex, álbum, platina e capítulos já abertos) NÃO é
+// o avanço da partida NG+ atual: mesmo no NG+, só joga o próximo capítulo
+// quem finalizou o anterior NESTA partida (I→II→III→IV→V→VI→VII, sem
+// pular). Bug relatado: terminar o Capítulo I no NG+ jogava o jogador no
+// Capítulo VI, porque a tela de final/Continuar usava o piso (6) como
+// "próximo capítulo". A fronteira sequencial abaixo é derivada só das
+// flags de desfecho desta partida (capN_<final>, gravadas ao atravessar
+// cada ponte) — nunca dos finais registrados no perfil.
+// ---------------------------------------------------------------------------
+
+/** Esta partida é um New Game+ em andamento (flag de memória do ciclo). */
+export function isNgPlusRun(flags: string[] | undefined): boolean {
+  return (flags ?? []).includes("ng_plus");
+}
+
+/**
+ * Maior capítulo que esta partida NG+ já alcançou em sequência: 1 + os
+ * capítulos concluídos consecutivamente a partir do I nesta partida
+ * (flag capN_<final> de cada ponte atravessada). Terminar o I e ainda
+ * estar na tela de final devolve 1; já no Capítulo II devolve 2. Fora
+ * de NG+ devolve 1 (não usar — os chamadores checam isNgPlusRun).
+ */
+export function ngPlusSequentialFrontier(
+  state: ChapterProgressState,
+): ChapterNumber {
+  const flags = state.flags ?? [];
+  let frontier = 1;
+  for (let chapter = 1; chapter < 7; chapter++) {
+    const done = flags.some((flag) => {
+      const match = new RegExp(`^cap${chapter}_(.+)$`).exec(flag);
+      return (
+        match !== null &&
+        CHAPTER_ENDING_IDS[chapter as ChapterNumber].includes(match[1] ?? "")
+      );
+    });
+    if (!done) break;
+    frontier = chapter + 1;
+  }
+  return clampChapter(frontier);
+}
+
+/**
+ * Capítulo para onde a partida NG+ avança a partir deste estado, ou null
+ * fora de NG+/sem final de capítulo. Final do capítulo N alcançado em
+ * sequência avança para N+1 — nunca para o piso do perfil. Final à
+ * frente da fronteira (save preso pelo bug antigo, ex.: final do VI
+ * tendo concluído só o I nesta partida) devolve a fronteira: é para lá
+ * que a partida se recupera, sem apagar desbloqueio nenhum.
+ */
+export function ngPlusNextChapter(
+  state: ChapterProgressState,
+): ChapterNumber | null {
+  if (!isNgPlusRun(state.flags)) return null;
+  const endingId = NODES[state.nodeId]?.ending?.id;
+  const chapter = endingChapterForProgress(endingId);
+  if (!chapter || chapter >= 7) return null;
+  if (endingId === "loucura" && currentChapterFromState(state) > 1) {
+    return null;
+  }
+  const frontier = ngPlusSequentialFrontier(state);
+  if (chapter > frontier) return frontier;
+  return clampChapter(chapter + 1);
+}
+
+/**
+ * Recuperação de save NG+ preso à frente da sequência pelo bug antigo:
+ * a partida está num capítulo maior que a fronteira sequencial (ex.:
+ * concluiu só o I nesta partida e caiu no VI). Devolve o capítulo
+ * correto da partida (a fronteira) ou null quando está tudo em ordem —
+ * inclusive NG+ legítimo no VI/VII, que concluiu I–V nesta partida.
+ * Finais definitivos/secretos/loucura à frente da fronteira também
+ * recuperam: nenhum deles conclui capítulo fora da sequência.
+ */
+export function ngPlusRecoveryChapter(
+  state: ChapterProgressState,
+): ChapterNumber | null {
+  if (!isNgPlusRun(state.flags)) return null;
+  const frontier = ngPlusSequentialFrontier(state);
+  const current = currentChapterFromState(state);
+  const endingId = NODES[state.nodeId]?.ending?.id;
+  const ending = endingChapterForProgress(endingId);
+  if (ending && ending > frontier) return frontier;
+  if (current > frontier) return frontier;
+  return null;
+}
+
+/**
+ * Flags de sequência a carregar ao (re)começar um capítulo dentro da
+ * partida NG+ atual (reiniciar o capítulo da fronteira, por exemplo):
+ * os desfechos capN_<final> dos capítulos anteriores desta partida —
+ * incluindo o final em que a partida está parada, cuja flag só seria
+ * gravada ao atravessar a ponte. Sem isso, reiniciar o Capítulo II no
+ * NG+ perderia a prova de que o I foi concluído neste ciclo.
+ */
+export function ngPlusCarryFlags(
+  source: ChapterProgressState,
+  chapter: ChapterNumber,
+): string[] {
+  if (!isNgPlusRun(source.flags) || chapter < 2) return [];
+  const carried = (source.flags ?? []).filter((flag) => {
+    const outcome = /^cap([1-7])_(.+)$/.exec(flag);
+    return (
+      outcome !== null &&
+      Number(outcome[1]) < chapter &&
+      CHAPTER_ENDING_IDS[Number(outcome[1]) as ChapterNumber].includes(
+        outcome[2] ?? "",
+      )
+    );
+  });
+  const endingId = NODES[source.nodeId]?.ending?.id;
+  const endingChapter = endingChapterForProgress(endingId);
+  if (
+    endingId &&
+    endingChapter === chapter - 1 &&
+    !carried.some((flag) => flag.startsWith(`cap${endingChapter}_`))
+  ) {
+    carried.push(`cap${endingChapter}_${endingId}`);
+  }
+  return [...new Set(carried)];
+}

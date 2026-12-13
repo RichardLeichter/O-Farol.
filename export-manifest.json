@@ -2078,11 +2078,11 @@
    "type": "tsx"
   },
   {
-   "bytes": 660607,
+   "bytes": 680892,
    "parts": 4,
    "path": "client/src/App.tsx",
    "scope": "client",
-   "sha256": "410da8f71ed94ce469a044201dc60a1a38d5e0d1a2d2818f7b1f7b0f18a890f1",
+   "sha256": "bebff85341a291b0b4d0aab985104306b247b78bf8a89955a5f3ed5296a930c0",
    "type": "tsx"
   },
   {
@@ -2094,11 +2094,11 @@
    "type": "ts"
   },
   {
-   "bytes": 564881,
+   "bytes": 569962,
    "parts": 3,
    "path": "client/src/story.ts",
    "scope": "client",
-   "sha256": "5d7f4c41e37c09fb29c43e5d01075f55ebc1e33a9e1dcffa42524c86ed9208c7",
+   "sha256": "49de7828bdea6d14f62e60ca44a3c5a15cde2af0f63705dc4b0b9da6a1b19020",
    "type": "ts"
   },
   {
@@ -2166,13 +2166,13 @@
   "@fontsource/crimson-pro/600.css"
  ],
  "game": "A Maré que Sussurra",
- "gameVersion": "10.0.4",
+ "gameVersion": "10.2",
  "note": "Manifesto fiel do cliente: 'files' são os arquivos de texto/configuração servidos por exportClientFile (partes de até 200000 bytes UTF-8, 1-based); 'assets' são os arquivos binários de client/src/assets servidos por exportAssetPart (partes de até 262144 bytes binários em base64, 1-based). sha256 é o hash do arquivo completo; remontar as partes em ordem reproduz cada arquivo byte a byte. As fontes Cinzel e Crimson Pro vêm dos pacotes npm @fontsource listados em dependencies e importados no topo de client/src/App.tsx (ver fontImports). Os sons não têm arquivos: são sintetizados por WebAudio no próprio App.tsx (hook useSoundscape).",
  "textPartMaxBytes": 200000,
  "totals": {
   "assets": 221,
   "textFiles": 18,
-  "totalBytes": 29660888,
+  "totalBytes": 29686254,
   "webpImages": 160
  }
 }
