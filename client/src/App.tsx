@@ -123,6 +123,11 @@ currentChapterFromState,
 explicitReturnChapter,
 hasExplicitChapterReturn,
 isExplicitChapterReturnActive,
+isNgPlusRun,
+ngPlusCarryFlags,
+ngPlusNextChapter,
+ngPlusRecoveryChapter,
+ngPlusSequentialFrontier,
 unlockedFloorFromState,
 EXPLICIT_RETURN_FLAG_PREFIX,
 INTERLUDE_TOBIAS,
@@ -321,7 +326,7 @@ const FIELDS = actionFields<Actions>();
 
 const CREATOR = "r_leichter";
 const CREATOR_GITHUB_URL = "https://github.com/RichardLeichter";
-const GAME_VERSION = "10.1.5";
+const GAME_VERSION = "10.2";
 
 /** v10.1.4: o nome do criador é link para o GitHub dele em toda
  *  ocorrência visível do crédito — abre em nova aba, sem sair do jogo
@@ -348,6 +353,77 @@ function CreatorLink({ className = "" }: { className?: string }) {
  *  "2 pistas") — nada de "1 pistas" nem "pista(s)" nos menus. */
 function countLabel(n: number, singular: string, plural: string): string {
   return `${n} ${n === 1 ? singular : plural}`;
+}
+
+/** v10.2: nome de arquivo amigável para baixar uma placa em nanquim. */
+function artFileName(label: string): string {
+  const slug = label
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `a-mare-que-sussurra-${slug || "arte"}.webp`;
+}
+
+/**
+ * v10.2: baixa a arte em boa resolução (a placa 1280w) sem sair do jogo.
+ * Busca os bytes da própria placa e dispara o download pelo navegador;
+ * se a busca/download for bloqueado (webview restrito), abre a imagem em
+ * nova aba para o jogador salvar por lá — nunca perde o estado do jogo.
+ */
+async function downloadArt(src: string, fileName: string): Promise<void> {
+  try {
+    const response = await fetch(src);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } catch {
+    window.open(src, "_blank", "noopener,noreferrer");
+  }
+}
+
+/**
+ * v10.2: ícone discreto de download no padrão dourado do jogo (mesma
+ * caixa chanfrada do ícone de tela cheia do mapa, alvo de 44px). Só
+ * aparece em arte já desbloqueada — imagem bloqueada não tem download.
+ */
+function DownloadArtButton({
+  src,
+  fileName,
+  label,
+  className = "",
+}: {
+  src: string;
+  fileName: string;
+  label: string;
+  className?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      aria-label={label}
+      title="Baixar esta imagem"
+      onClick={(event) => {
+        event.stopPropagation();
+        if (busy) return;
+        setBusy(true);
+        void downloadArt(src, fileName).finally(() => setBusy(false));
+      }}
+      className={`map-fullscreen-btn flex h-11 w-11 shrink-0 items-center justify-center disabled:opacity-60 ${className}`}
+    >
+      <Download className="h-[18px] w-[18px]" aria-hidden />
+    </button>
+  );
 }
 
 const SCENES: Record<SceneKey, { src: string; srcSmall: string; alt: string }> = {
@@ -878,8 +954,11 @@ function buildContinuePlan(
       unlockedFloorFromState(currentGame) >=
         unlockedFloorFromState(stateFromRow(autosave)) ||
       // Replay confirmado em andamento manda no Continuar mesmo antes de
-      // o autosave gravar por cima do ponto antigo.
-      isExplicitChapterReturnActive(currentGame, floor))
+      // o autosave gravar por cima do ponto antigo. v10.2: partida NG+
+      // em andamento também manda — ela avança em sequência, abaixo do
+      // piso do perfil, e nunca é trocada pelo autosave antigo.
+      isExplicitChapterReturnActive(currentGame, floor) ||
+      isNgPlusRun(currentGame.flags))
       ? currentGame
       : null;
   const sourceState = live ?? (autosave ? stateFromRow(autosave) : null);
@@ -919,6 +998,51 @@ function buildContinuePlan(
     const endChapter = endingChapter(endingId);
     const collapseOutsideChapter =
       endingId === "loucura" && current > 1;
+    // v10.2: partida NG+ avança em sequência dentro do ciclo — o piso
+    // do perfil (desbloqueios da partida anterior) nunca é o "próximo
+    // capítulo" dela. Terminar o I no NG+ leva ao II, nunca ao VI.
+    // Save preso à frente da sequência pelo bug antigo se recupera
+    // para a fronteira da partida, sem apagar desbloqueio nenhum.
+    if (isNgPlusRun(sourceState.flags)) {
+      const recovery = ngPlusRecoveryChapter(sourceState);
+      if (recovery !== null) {
+        return {
+          kind: "recover",
+          chapter: recovery,
+          row: autosave,
+          source: sourceState,
+          recovered: true,
+          ngPlusLabel: ngPlusLabelFor(sourceState),
+          label: `Capítulo ${CHAPTER_ROMAN[recovery]} • sua partida NG+ segue em sequência, capítulo a capítulo`,
+        };
+      }
+      const next = ngPlusNextChapter(sourceState);
+      if (next !== null && endChapter) {
+        return {
+          kind: "ending",
+          chapter: next,
+          row: autosave,
+          source: sourceState,
+          recovered: false,
+          ngPlusLabel: ngPlusLabelFor(sourceState),
+          label: `Capítulo ${CHAPTER_ROMAN[next]} • a partir do seu final do Capítulo ${CHAPTER_ROMAN[endChapter]} nesta partida NG+`,
+        };
+      }
+      // No meio de um capítulo da sequência (mesmo sem a marca de
+      // retorno, em save legado): o Continuar retoma onde a partida
+      // NG+ está — nunca salta para o piso do perfil.
+      if (current < floor || current <= ngPlusSequentialFrontier(sourceState)) {
+        return {
+          kind: live ? "resume" : "load",
+          chapter: current,
+          row: live ? null : autosave,
+          source: live,
+          recovered: false,
+          ngPlusLabel: ngPlusLabelFor(sourceState),
+          label: `Capítulo ${CHAPTER_ROMAN[current]} • ${sourceState.locationLabel} • Dia ${sourceState.day}, ${formatClock(sourceState.clockMinutes)}`,
+        };
+      }
+    }
     // v10.0.5: final de capítulo manda ANTES da marca de retorno. A
     // marca (replay/NG+ antigo) nunca pode fazer o Continuar oferecer o
     // capítulo do final — ou um anterior — depois de concluir um
@@ -2902,6 +3026,14 @@ function MapOverlay({
               </button>
             );
           })}
+          {/* v10.2: baixar a arte do mapa, ao lado do ícone de tela
+              cheia, no mesmo padrão dourado e alvo de 44px. */}
+          <DownloadArtButton
+            src={mapaPortoCinzento}
+            fileName={artFileName("mapa de Porto Cinzento")}
+            label="Baixar a imagem do Mapa de Porto Cinzento"
+            className="absolute right-[58px] top-2 z-[5]"
+          />
           {/* Tela cheia: ícone pequeno no canto da placa, alvo de 44px. */}
           <button
             type="button"
@@ -4162,16 +4294,21 @@ function gameStateFromSave(row: SaveRow, fallbackName: string): GameState {
 
 /** Resumo sem spoiler para retomar um save depois de dias. */
 function recapLines(row: SaveRow, plan?: ContinuePlan | null): string[] {
-  const chapter = plan?.recovered
-    ? plan.chapter
-    : currentChapterFromState(stateFromRow(row));
+  // v10.2: no plano de final/recuperação, o capítulo do texto é o ALVO
+  // do Continuar (o próximo), não o capítulo do final onde o save parou.
+  const chapter =
+    plan && (plan.recovered || plan.kind === "ending")
+      ? plan.chapter
+      : currentChapterFromState(stateFromRow(row));
   const chapterInfo = CHAPTERS[chapter - 1];
   const lines: string[] = [
-    plan?.recovered
-      ? `Seu progresso registrado já estava no ${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""}. O save automático estava defasado, então o Continuar te leva direto para esse capítulo — o progresso de capítulos nunca volta atrás.`
-      : plan?.kind === "ending"
-        ? `Você concluiu o capítulo anterior e o ${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""} já está desbloqueado neste perfil. Continuar atravessa a ponte para ele, com seu estado atual.`
-        : `Você parou no ${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""}, em ${row.locationLabel}, no Dia ${row.day} às ${formatClock(row.clockMinutes)} (${periodLabel(row.clockMinutes)}, ${tideLabel(row.clockMinutes)}).`,
+    plan?.recovered && plan.ngPlusLabel
+      ? `Sua partida ${plan.ngPlusLabel} segue em sequência, capítulo a capítulo: o Continuar recoloca você no ${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""}, o próximo da sequência, com itens, pistas, reputação e desbloqueios preservados.`
+      : plan?.recovered
+        ? `Seu progresso registrado já estava no ${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""}. O save automático estava defasado, então o Continuar te leva direto para esse capítulo — o progresso de capítulos nunca volta atrás.`
+        : plan?.kind === "ending"
+          ? `Você concluiu o capítulo anterior e o ${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""} é o próximo${plan.ngPlusLabel ? ` nesta partida ${plan.ngPlusLabel}` : ", já desbloqueado neste perfil"}. Continuar atravessa a ponte para ele, com seu estado atual.`
+          : `Você parou no ${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""}, em ${row.locationLabel}, no Dia ${row.day} às ${formatClock(row.clockMinutes)} (${periodLabel(row.clockMinutes)}, ${tideLabel(row.clockMinutes)}).`,
   ];
   const memories = Object.entries(MEMORIES)
     .filter(([flag]) => row.flags.includes(flag))
@@ -4200,7 +4337,12 @@ function recapLines(row: SaveRow, plan?: ContinuePlan | null): string[] {
   }
   const pseudo: GameState = {
     playerName: row.playerName,
-    nodeId: row.nodeId,
+    // v10.2: na recuperação NG+, o objetivo é o do capítulo recolocado
+    // na sequência — não o do capítulo à frente onde o save estava preso.
+    nodeId:
+      plan?.recovered && plan.ngPlusLabel
+        ? CHAPTER_START_NODES[chapter]
+        : row.nodeId,
     lucidity: row.lucidity,
     knowledge: row.knowledge,
     fatigue: row.fatigue,
@@ -5810,6 +5952,68 @@ export function App() {
     toastTimer.current = window.setTimeout(() => setToast(null), 3800);
   }, []);
 
+  // v10.2: tela cheia já na tela principal (ícone ao lado das
+  // Configurações no menu). Fullscreen API sobre a raiz do jogo,
+  // best-effort como o Imersivo/mapa; onde a API não existe ou é
+  // recusada (webview), o jogo expande ocupando toda a viewport e o
+  // mesmo ícone sai. Estado da partida e da tela ficam preservados;
+  // em cena, Pausa/Sair continuam no topo, sem cobrir as escolhas.
+  const [gameFullscreen, setGameFullscreen] = useState(false);
+  const nativeFullscreenRef = useRef(false);
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (document.fullscreenElement) {
+        nativeFullscreenRef.current = true;
+        setGameFullscreen(true);
+      } else if (nativeFullscreenRef.current) {
+        // Esc/gesto do sistema encerrou a tela cheia nativa.
+        nativeFullscreenRef.current = false;
+        setGameFullscreen(false);
+      }
+    };
+    document.addEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
+  }, []);
+  const toggleGameFullscreen = useCallback(() => {
+    if (gameFullscreen) {
+      setGameFullscreen(false);
+      nativeFullscreenRef.current = false;
+      if (document.fullscreenElement) {
+        const done = document.exitFullscreen();
+        if (done && typeof done.catch === "function") {
+          void done.catch(() => undefined);
+        }
+      }
+      return;
+    }
+    setGameFullscreen(true);
+    try {
+      const el = document.documentElement as HTMLElement & {
+        webkitRequestFullscreen?: () => Promise<void> | void;
+      };
+      const request = el.requestFullscreen ?? el.webkitRequestFullscreen;
+      if (!request) {
+        showToast(
+          "Este aparelho não liberou a tela cheia nativa — o jogo expandiu para ocupar a tela toda. Toque no ícone de novo para sair.",
+        );
+        return;
+      }
+      const done = request.call(el);
+      if (done && typeof done.catch === "function") {
+        void done.catch(() => {
+          showToast(
+            "O navegador não liberou a tela cheia nativa — o jogo expandiu para ocupar a tela toda. Toque no ícone de novo para sair.",
+          );
+        });
+      }
+    } catch {
+      showToast(
+        "O navegador não liberou a tela cheia nativa — o jogo expandiu para ocupar a tela toda. Toque no ícone de novo para sair.",
+      );
+    }
+  }, [gameFullscreen, showToast]);
+
   const invalidate = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: ["game-state"] });
   }, [queryClient]);
@@ -6490,20 +6694,51 @@ export function App() {
     ) {
       initial = { ...initial, flags: [...initial.flags, "paginas_todas"] };
     }
-    if (opts?.ngPlus || (activeProfile.ngPlus > 0 && chapter === 1)) {
+    // v10.2: (re)começar um capítulo dentro da sequência da partida
+    // NG+ atual (capítulo da fronteira ou anterior a ela) mantém o
+    // ciclo e carrega os desfechos já concluídos nesta partida — a
+    // progressão continua sequencial. Capítulo à frente da fronteira
+    // é replay explícito: não ganha ng_plus nem vira avanço da partida.
+    const ngPlusSource =
+      game && gameProfileId === activeProfile.id
+        ? game
+        : autosave
+          ? stateFromRow(autosave)
+          : null;
+    const inNgPlusSequence =
+      continuePlan?.ngPlusLabel != null &&
+      ngPlusSource !== null &&
+      isNgPlusRun(ngPlusSource.flags) &&
+      chapter <= continuePlan.chapter;
+    if (
+      opts?.ngPlus ||
+      (activeProfile.ngPlus > 0 && chapter === 1) ||
+      inNgPlusSequence
+    ) {
       initial = {
         ...initial,
-        flags: [...new Set([...initial.flags, "ng_plus"])],
+        flags: [
+          ...new Set([
+            ...initial.flags,
+            "ng_plus",
+            ...(inNgPlusSequence && ngPlusSource
+              ? ngPlusCarryFlags(ngPlusSource, chapter)
+              : []),
+          ]),
+        ],
       };
     }
     // v10.0.3: começar abaixo do capítulo já alcançado é replay/retorno
     // explícito confirmado no modal — a marca faz o Continuar respeitar
     // a escolha sem rebaixar o piso desbloqueado. No piso ou acima, a
-    // marca sai (o jogador alcançou de novo onde estava).
+    // marca sai (o jogador alcançou de novo onde estava). v10.2: replay
+    // à frente da fronteira NG+ também é marcado como retorno explícito.
     const explicitReturn =
       opts?.explicitReturn ||
       chapter < unlockedChapter ||
-      (continuePlan !== null && chapter < continuePlan.chapter);
+      (continuePlan !== null && chapter < continuePlan.chapter) ||
+      (continuePlan?.ngPlusLabel != null &&
+        chapter > continuePlan.chapter);
     initial = {
       ...initial,
       flags: [
@@ -6557,19 +6792,33 @@ export function App() {
     if (!from || !activeProfile || requestedChapter < 2) return;
     const sourceEndingId = NODES[from.nodeId]?.ending?.id;
     const sourceEndingChapter = endingChapter(sourceEndingId);
-    // v10.0.5: o botão de próximo capítulo usa o piso como autoridade —
-    // nunca leva a capítulo menor que o já desbloqueado (a recorrência:
-    // finalizar um capítulo e cair num anterior). Só o arco de replay
-    // explicitamente escolhido na tela de final pode seguir abaixo.
+    // v10.2: partida NG+ avança em sequência dentro do ciclo — o piso
+    // do perfil nunca empurra o próximo capítulo dela (bug: terminar o
+    // I no NG+ jogava no VI). O alvo NG+ é o capítulo seguinte ao que
+    // acabou de terminar nesta partida; save preso à frente da
+    // sequência se recupera para a fronteira. Desbloqueios do perfil
+    // (galeria, Codex, álbum, platina) ficam intactos.
+    const ngPlusTarget = isNgPlusRun(from.flags)
+      ? (ngPlusRecoveryChapter(from) ?? ngPlusNextChapter(from))
+      : null;
+    // v10.0.5: fora do NG+, o botão de próximo capítulo usa o piso como
+    // autoridade — nunca leva a capítulo menor que o já desbloqueado (a
+    // recorrência: finalizar um capítulo e cair num anterior). Só o
+    // arco de replay explicitamente escolhido pode seguir abaixo.
     const chapter = (
-      opts?.replayArc
-        ? requestedChapter
-        : Math.max(
-            requestedChapter,
-            unlockedChapter,
-            sourceEndingChapter ? Math.min(7, sourceEndingChapter + 1) : 1,
-          )
+      ngPlusTarget !== null
+        ? ngPlusTarget
+        : opts?.replayArc
+          ? requestedChapter
+          : Math.max(
+              requestedChapter,
+              unlockedChapter,
+              sourceEndingChapter ? Math.min(7, sourceEndingChapter + 1) : 1,
+            )
     ) as ChapterNumber;
+    if (chapter < 2) return;
+    const recoveringNgPlus =
+      ngPlusTarget !== null && ngPlusRecoveryChapter(from) !== null;
     const fromEnding = sourceEndingChapter === chapter - 1;
     if (!fromEnding && chapter > unlockedChapter) {
       showToast(
@@ -6577,13 +6826,18 @@ export function App() {
       );
       return;
     }
-    // Na recuperação, a flag do desfecho anterior vem dos finais
-    // registrados no perfil (a ponte lembra o final certo).
+    // Na recuperação, a flag do desfecho anterior vem primeiro das
+    // flags desta partida (capN_<final> da ponte já atravessada) e só
+    // depois dos finais registrados no perfil — a ponte lembra o final
+    // certo desta partida, não um final antigo do mesmo capítulo.
     const endingId = fromEnding
       ? sourceEndingId
-      : CHAPTER_ENDING_IDS[(chapter - 1) as ChapterNumber].find((id) =>
+      : (CHAPTER_ENDING_IDS[(chapter - 1) as ChapterNumber].find((id) =>
+          from.flags.includes(`cap${chapter - 1}_${id}`),
+        ) ??
+        CHAPTER_ENDING_IDS[(chapter - 1) as ChapterNumber].find((id) =>
           endingsSeen.includes(id),
-        );
+        ));
     const startNodeId = CHAPTER_START_NODES[chapter];
     const startNode = NODES[startNodeId];
     if (!startNode) return;
@@ -6612,6 +6866,36 @@ export function App() {
     const bridgeNode = NODES[bridgeNodeId];
     const arrivedBroken = from.fatigue >= 85 || from.sleepDebt >= 70;
     const awakeBefore = sleepState(from).awakeMinutes;
+    // v10.2 recuperação NG+: as marcas do capítulo para onde o bug
+    // jogou a partida (capN_started/desfecho/chegou_quebrado de
+    // capítulos à frente da fronteira) saem, e o histórico desta
+    // partida é cortado antes do salto — itens, pistas, reputação,
+    // corpo e desbloqueios do perfil atravessam sem perda.
+    const isAheadMarker = (flag: string): boolean => {
+      if (!recoveringNgPlus) return false;
+      const started = /^cap([2-7])_started$/.exec(flag);
+      if (started) return Number(started[1]) >= chapter;
+      const outcome = /^cap([1-7])_(.+)$/.exec(flag);
+      if (
+        outcome &&
+        CHAPTER_ENDING_IDS[Number(outcome[1]) as ChapterNumber].includes(
+          outcome[2] ?? "",
+        )
+      ) {
+        return Number(outcome[1]) >= chapter;
+      }
+      const broken = /^chegou_quebrado_cap([1-7])$/.exec(flag);
+      if (broken) return Number(broken[1]) >= chapter;
+      return false;
+    };
+    const historyBeforeJump = recoveringNgPlus
+      ? (() => {
+          const cut = from.history.findIndex(
+            (nodeId) => chapterOfNodeId(nodeId) > chapter - 1,
+          );
+          return cut === -1 ? from.history : from.history.slice(0, cut);
+        })()
+      : from.history;
     let next: GameState = {
       ...from,
       nodeId: bridgeNode ? bridgeNodeId : startNodeId,
@@ -6635,6 +6919,7 @@ export function App() {
               !flag.startsWith("loucura_") &&
               !flag.startsWith("graca10:") &&
               !flag.startsWith("chegou_quebrado_") &&
+              !isAheadMarker(flag) &&
               // A marca de retorno é sempre reescrita abaixo: expira ao
               // alcançar o piso, ou acompanha o arco de replay/NG+.
               !flag.startsWith(EXPLICIT_RETURN_FLAG_PREFIX),
@@ -6654,7 +6939,7 @@ export function App() {
         ]),
       ],
       history: [
-        ...from.history,
+        ...historyBeforeJump,
         bridgeNode ? bridgeNodeId : startNodeId,
       ].slice(-2000),
       returnNodeId: null,
@@ -6682,7 +6967,7 @@ export function App() {
     );
     const chapterInfo = CHAPTERS.find((c) => c.id === `cap${chapter}`);
     showToast(
-      `${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""} • Dia ${next.day}, ${formatClock(next.clockMinutes)} (${periodLabel(next.clockMinutes)}). Progresso, reputação e corpo atravessaram a ponte: cansaço ${next.fatigue}, dívida ${next.sleepDebt}, clareza ${next.lucidity}.${next.flags.includes(`chegou_quebrado_cap${chapter}`) ? " Você chegou quebrado — a vila percebeu." : ""}`,
+      `${chapterInfo?.numeral ?? `Capítulo ${CHAPTER_ROMAN[chapter]}`}${chapterInfo ? ` — ${chapterInfo.title}` : ""} • Dia ${next.day}, ${formatClock(next.clockMinutes)} (${periodLabel(next.clockMinutes)}).${recoveringNgPlus ? " Sua partida NG+ foi recolocada na sequência, capítulo a capítulo — desbloqueios, itens e pistas preservados." : ""} Progresso, reputação e corpo atravessaram a ponte: cansaço ${next.fatigue}, dívida ${next.sleepDebt}, clareza ${next.lucidity}.${next.flags.includes(`chegou_quebrado_cap${chapter}`) ? " Você chegou quebrado — a vila percebeu." : ""}`,
     );
   };
 
@@ -6837,6 +7122,15 @@ export function App() {
         ]),
       ],
     };
+    // v10.2: save NG+ preso à frente da sequência pelo bug antigo (ex.:
+    // concluiu só o I neste ciclo e caiu no VI) se recupera ao abrir
+    // para o capítulo correto da partida — itens, pistas, reputação e
+    // desbloqueios atravessam, nada se perde.
+    const ngPlusRecovery = ngPlusRecoveryChapter(loaded);
+    if (ngPlusRecovery !== null) {
+      startChapterFromEnding(ngPlusRecovery, loaded);
+      return;
+    }
     setGame(loaded);
     setGameProfileId(activeProfile.id);
     setOverlay(null);
@@ -8075,6 +8369,12 @@ export function App() {
         settings.reduceMotion ? "reduce-motion" : ""
       } ${settings.highContrast ? "high-contrast" : ""} ${
         settings.readableFont ? "readable-font" : ""
+      } ${
+        // v10.2 fallback da tela cheia do menu: sem Fullscreen API, a
+        // raiz ocupa toda a viewport com rolagem própria contida.
+        gameFullscreen
+          ? "fixed inset-0 z-[70] overflow-y-auto overscroll-contain"
+          : ""
       }`}
     >
       {effectiveScreen !== "game" &&
@@ -8159,6 +8459,8 @@ export function App() {
             setOverlay("load");
           }}
           onSettings={() => goSettings("menu")}
+          gameFullscreen={gameFullscreen}
+          onToggleGameFullscreen={toggleGameFullscreen}
           onNews={openNews}
           newsUnseen={newsUnseen}
           platinum={platinum}
@@ -8185,6 +8487,7 @@ export function App() {
           platinumInput={platinumInput}
           continueChapter={continuePlan?.chapter ?? null}
           continueLabel={continuePlan?.label ?? null}
+          ngPlusLabel={continuePlan?.ngPlusLabel ?? null}
         />
       )}
 
@@ -8462,9 +8765,13 @@ export function App() {
           {(autosave || continuePlan) && (
             <p className="mt-3 flex items-start gap-2 text-sm text-[#e0b4a8]">
               <Shield className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              {continuePlan && pendingChapter < continuePlan.chapter
-                ? `Isto é um replay do Capítulo ${CHAPTER_ROMAN[pendingChapter]}: confirmar substitui o ponto do Continuar (hoje no Capítulo ${CHAPTER_ROMAN[continuePlan.chapter]} — ${continuePlan.label}) pelo recomeço deste capítulo. Capítulos desbloqueados (até o ${CHAPTER_ROMAN[unlockedChapter]}), finais, Codex, álbum, conquistas, saves manuais e os outros jogadores são preservados.`
-                : `Começar substitui o ponto do Continuar de ${activeProfile.displayName}${continuePlan ? ` (Capítulo ${CHAPTER_ROMAN[continuePlan.chapter]} — ${continuePlan.label})` : autosave ? ` (${autosave.locationLabel})` : ""} pelo início do Capítulo ${CHAPTER_ROMAN[pendingChapter]}. Capítulos desbloqueados, finais, Codex, álbum, conquistas, saves manuais e os outros jogadores são preservados.`}
+              {continuePlan &&
+              continuePlan.ngPlusLabel !== null &&
+              pendingChapter > continuePlan.chapter
+                ? `Isto é um replay do Capítulo ${CHAPTER_ROMAN[pendingChapter]}, à frente da sequência da sua partida ${continuePlan.ngPlusLabel} (hoje no Capítulo ${CHAPTER_ROMAN[continuePlan.chapter]} — ${continuePlan.label}): confirmar substitui o ponto do Continuar pelo recomeço deste capítulo, sem avançar a partida NG+, que só joga o próximo capítulo ao finalizar o anterior. Capítulos desbloqueados (até o ${CHAPTER_ROMAN[unlockedChapter]}), finais, Codex, álbum, conquistas, saves manuais e os outros jogadores são preservados.`
+                : continuePlan && pendingChapter < continuePlan.chapter
+                  ? `Isto é um replay do Capítulo ${CHAPTER_ROMAN[pendingChapter]}: confirmar substitui o ponto do Continuar (hoje no Capítulo ${CHAPTER_ROMAN[continuePlan.chapter]} — ${continuePlan.label}) pelo recomeço deste capítulo. Capítulos desbloqueados (até o ${CHAPTER_ROMAN[unlockedChapter]}), finais, Codex, álbum, conquistas, saves manuais e os outros jogadores são preservados.`
+                  : `Começar substitui o ponto do Continuar de ${activeProfile.displayName}${continuePlan ? ` (Capítulo ${CHAPTER_ROMAN[continuePlan.chapter]} — ${continuePlan.label})` : autosave ? ` (${autosave.locationLabel})` : ""} pelo início do Capítulo ${CHAPTER_ROMAN[pendingChapter]}. Capítulos desbloqueados, finais, Codex, álbum, conquistas, saves manuais e os outros jogadores são preservados.`}
             </p>
           )}
           <div className="mt-6 flex gap-3">
@@ -8473,7 +8780,10 @@ export function App() {
               onClick={() => startNewGame(nameDraft, pendingChapter)}
               className="btn-play font-display flex-1 px-6 py-3.5 text-base font-black tracking-[0.25em]"
             >
-              {continuePlan && pendingChapter < continuePlan.chapter
+              {continuePlan &&
+              (pendingChapter < continuePlan.chapter ||
+                (continuePlan.ngPlusLabel !== null &&
+                  pendingChapter > continuePlan.chapter))
                 ? "CONFIRMAR REPLAY"
                 : "COMEÇAR"}
             </button>
@@ -9367,7 +9677,7 @@ function OpeningSequence({
         <span
           aria-hidden
           className="opening-plate relative block aspect-[1280/853] overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
-          style={{ width: "min(97vw, 940px, 112vh)" }}
+          style={{ width: "min(97vw, 940px, 112dvh)" }}
         >
           <InkImg
             eager
@@ -10618,6 +10928,8 @@ function MenuScreen({
   onNewGamePlus,
   onLoad,
   onSettings,
+  gameFullscreen,
+  onToggleGameFullscreen,
   onNews,
   newsUnseen,
   platinum,
@@ -10653,6 +10965,9 @@ function MenuScreen({
   onNewGamePlus: (() => void) | null;
   onLoad: () => void;
   onSettings: () => void;
+  /** v10.2: tela cheia do jogo já na tela principal. */
+  gameFullscreen: boolean;
+  onToggleGameFullscreen: () => void;
   onNews: () => void;
   newsUnseen: boolean;
   platinum: ReturnType<typeof platinumCounts>;
@@ -10893,6 +11208,16 @@ function MenuScreen({
             />
             <MenuButton tile icon={FolderOpen} label="Carregar" sub="Saves deste jogador" onClick={onLoad} />
             <MenuButton tile icon={SettingsIcon} label="Configurações" sub="Texto, som, saves" onClick={onSettings} />
+            {/* v10.2: tela cheia já na tela principal, ao lado das
+                Configurações e no mesmo padrão dos outros tiles. */}
+            <MenuButton
+              tile
+              icon={gameFullscreen ? Minimize2 : Maximize2}
+              label={gameFullscreen ? "Sair da tela cheia" : "Tela cheia"}
+              sub={gameFullscreen ? "Voltar ao tamanho normal" : "O jogo ocupando a tela toda"}
+              ariaLabel={gameFullscreen ? "Sair da tela cheia do jogo" : "Entrar em tela cheia do jogo"}
+              onClick={onToggleGameFullscreen}
+            />
             <MenuButton
               tile
               icon={History}
@@ -11280,11 +11605,11 @@ function ProfilesScreen({
                 }`}
               >
                 <span className="font-display block text-sm font-black tracking-[0.18em] text-[#f0e6d2]">
-                  {DIFFICULTY_INFO[mode].label.toUpperCase()}
+                  {difficultyInfo(mode).label.toUpperCase()}
                   {newDifficulty === mode ? " ✓" : ""}
                 </span>
                 <span className="font-story mt-1 block text-[14px] leading-snug text-[#a09b8c]">
-                  {DIFFICULTY_INFO[mode].description}
+                  {difficultyInfo(mode).description}
                 </span>
               </button>
             ))}
@@ -11843,6 +12168,7 @@ function ChaptersScreen({
   onNewGamePlus,
   continueChapter,
   continueLabel,
+  ngPlusLabel,
   platinumInput,
 }: {
   endingsCount: number;
@@ -11854,6 +12180,9 @@ function ChaptersScreen({
   onNewGamePlus: (() => void) | null;
   continueChapter: ChapterNumber | null;
   continueLabel: string | null;
+  /** v10.2: partida NG+ em andamento — capítulos à frente da sequência
+   *  dela só entram como replay explícito, nunca como avanço. */
+  ngPlusLabel: string | null;
   platinumInput: Parameters<typeof platinumCounts>[0];
 }) {
   return (
@@ -11868,6 +12197,15 @@ function ChaptersScreen({
         capítulo, 6 finais definitivos e 2 secretos). Cada capítulo
         continua a partir de qualquer final do anterior, mantendo itens,
         pistas, reputação — e tudo que a vila lembra de você.
+        {ngPlusLabel !== null && continueChapter !== null && (
+          <>
+            {" "}
+            Na sua partida {ngPlusLabel}, a história avança em sequência:
+            o próximo capítulo é o {CHAPTER_ROMAN[continueChapter]}, e os
+            capítulos à frente dele — já desbloqueados no perfil — só
+            entram aqui como replay explícito, sem pular a sequência.
+          </>
+        )}
       </p>
       {onNewGamePlus && (
         <div className="gold-frame mt-6 flex flex-col gap-3 bg-[#0a1428] p-5 sm:flex-row sm:items-center">
@@ -12008,11 +12346,17 @@ function ChaptersScreen({
                     </>
                   ) : chapterNumber < unlockedChapter ||
                     (continueChapter !== null &&
-                      chapterNumber < continueChapter) ? (
+                      chapterNumber < continueChapter) ||
+                    // v10.2: à frente da sequência da partida NG+ atual,
+                    // o capítulo desbloqueado no perfil é só replay
+                    // explícito — o avanço do NG+ é capítulo a capítulo.
+                    (ngPlusLabel !== null &&
+                      continueChapter !== null &&
+                      chapterNumber > continueChapter) ? (
                     <button
                       type="button"
                       onClick={() => onPlayChapter(chapterNumber)}
-                      aria-label={`Rejogar ${chapter.numeral}: ${chapter.title} (replay confirmado, sem perder desbloqueios)`}
+                      aria-label={`Rejogar ${chapter.numeral}: ${chapter.title} (replay confirmado, sem perder desbloqueios${ngPlusLabel !== null && continueChapter !== null && chapterNumber > continueChapter ? `; não avança a sua partida ${ngPlusLabel}, que segue em sequência` : ""})`}
                       className="btn-gold font-display flex min-h-12 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 px-4 py-2 text-center text-sm font-bold tracking-[0.14em] sm:tracking-[0.22em]"
                     >
                       <RotateCcw className="h-4 w-4" aria-hidden />
@@ -12066,6 +12410,9 @@ function AlbumScreen({
         {profileName ? `${profileName} já visitou` : "você já visitou"}, em
         desenho de nanquim sobre papel de mapa de tesouro. {visited.size} de{" "}
         {PLACES.length} lugares descobertos — cada jogador tem o seu álbum.
+        Lugar já visitado tem um ícone de download no canto do desenho para
+        guardar a arte; lugar ainda não visitado não mostra nada, sem
+        spoiler.
       </p>
       <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
         <button
@@ -12088,13 +12435,21 @@ function AlbumScreen({
 
       {selectedPlace && selectedVisit !== undefined && (
         <article className="gold-frame fade-up mt-6 overflow-hidden bg-[#0a1428] md:grid md:grid-cols-2">
-          <InkImg
-            src={sceneArtFor(selectedPlace.scene, clockMinutes).src}
-            small={sceneArtFor(selectedPlace.scene, clockMinutes).srcSmall}
-            alt={sceneArtFor(selectedPlace.scene, clockMinutes).alt}
-            sizes="(max-width: 768px) 100vw, 50vw"
-            className="h-56 w-full object-cover md:h-full md:min-h-[320px]"
-          />
+          <div className="relative">
+            <InkImg
+              src={sceneArtFor(selectedPlace.scene, clockMinutes).src}
+              small={sceneArtFor(selectedPlace.scene, clockMinutes).srcSmall}
+              alt={sceneArtFor(selectedPlace.scene, clockMinutes).alt}
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="h-56 w-full object-cover md:h-full md:min-h-[320px]"
+            />
+            <DownloadArtButton
+              src={sceneArtFor(selectedPlace.scene, clockMinutes).src}
+              fileName={artFileName(selectedPlace.name)}
+              label={`Baixar a imagem de ${selectedPlace.name}`}
+              className="absolute right-2 top-2 z-[5]"
+            />
+          </div>
           <div className="p-5 sm:p-6">
             <p className="text-[10px] font-semibold tracking-[0.3em] text-[#0ac8b9]">
               {selectedPlace.chapter.toUpperCase()}
@@ -12146,6 +12501,16 @@ function AlbumScreen({
                   <span className="absolute inset-0 flex items-center justify-center">
                     <Lock className="h-10 w-10 text-[#f0e6d2]/80" aria-hidden />
                   </span>
+                )}
+                {/* v10.2: só lugar já visitado baixa a arte — bloqueado
+                    não tem ícone, para não entregar spoiler. */}
+                {isVisited && (
+                  <DownloadArtButton
+                    src={sceneArtFor(place.scene, clockMinutes).src}
+                    fileName={artFileName(place.name)}
+                    label={`Baixar a imagem de ${place.name}`}
+                    className="absolute right-2 top-2 z-[5]"
+                  />
                 )}
               </div>
               <div className="flex flex-1 flex-col p-5">
@@ -12894,13 +13259,23 @@ function EndingsGalleryScreen({
                       className="gold-frame overflow-hidden bg-[#0a1428]"
                     >
                       {wing.wing !== "desfecho" && (
-                        <InkImg
-                          src={SCENES[entry.scene].src}
-                          small={SCENES[entry.scene].srcSmall}
-                          alt={SCENES[entry.scene].alt}
-                          sizes="(max-width: 640px) 100vw, 400px"
-                          className="h-36 w-full object-cover"
-                        />
+                        <div className="relative">
+                          <InkImg
+                            src={SCENES[entry.scene].src}
+                            small={SCENES[entry.scene].srcSmall}
+                            alt={SCENES[entry.scene].alt}
+                            sizes="(max-width: 640px) 100vw, 400px"
+                            className="h-36 w-full object-cover"
+                          />
+                          {/* v10.2: final descoberto baixa a placa;
+                              não descoberto continua silhueta, sem ícone. */}
+                          <DownloadArtButton
+                            src={SCENES[entry.scene].src}
+                            fileName={artFileName(`final ${entry.title}`)}
+                            label={`Baixar a imagem do final ${entry.title}`}
+                            className="absolute right-2 top-2 z-[5]"
+                          />
+                        </div>
                       )}
                       <div className="p-5">
                         <p className="flex items-center gap-2 text-[10px] font-semibold tracking-[0.25em] text-[#0ac8b9]">
@@ -12917,12 +13292,21 @@ function EndingsGalleryScreen({
                         <p className="font-story mt-1.5 text-[16px] italic leading-relaxed text-[#d8cfb8]">
                           {entry.subtitle}
                         </p>
-                        <p className="mt-3 text-xs tracking-wider text-[#a09b8c]">
-                          {profileName ? `${profileName} • ` : ""}
-                          {discoveredAt
-                            ? `descoberto em ${new Date(discoveredAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })}`
-                            : "descoberto neste perfil"}
-                        </p>
+                        <div className="mt-3 flex items-center gap-3">
+                          <p className="min-w-0 flex-1 text-xs tracking-wider text-[#a09b8c]">
+                            {profileName ? `${profileName} • ` : ""}
+                            {discoveredAt
+                              ? `descoberto em ${new Date(discoveredAt).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" })}`
+                              : "descoberto neste perfil"}
+                          </p>
+                          {wing.wing === "desfecho" && (
+                            <DownloadArtButton
+                              src={SCENES[entry.scene].src}
+                              fileName={artFileName(`final ${entry.title}`)}
+                              label={`Baixar a imagem do final ${entry.title}`}
+                            />
+                          )}
+                        </div>
                       </div>
                     </article>
                   );
@@ -13280,11 +13664,11 @@ function SettingsScreen({
             }`}
           >
             <span className="font-display block text-sm font-black tracking-[0.18em] text-[#f0e6d2]">
-              {DIFFICULTY_INFO[mode].label.toUpperCase()}
+              {difficultyInfo(mode).label.toUpperCase()}
               {hasProfile && difficulty === mode ? " ✓ ATIVO" : ""}
             </span>
             <span className="font-story mt-1 block text-[14px] leading-snug text-[#a09b8c]">
-              {DIFFICULTY_INFO[mode].description}
+              {difficultyInfo(mode).description}
             </span>
           </button>
         ))}
@@ -14116,6 +14500,18 @@ interface NewsEntry {
 
 const NEWS_ENTRIES: NewsEntry[] = [
   {
+    version: "10.2",
+    tag: "VERSÃO OFICIAL",
+    title: "NG+ em sequência, arte para baixar e tela cheia no menu",
+    bullets: [
+      "Correção de progressão no New Game+, a partir de relato de playtest: terminar o Capítulo I no NG+ jogava o jogador direto no Capítulo VI, porque o jogo usava os capítulos já desbloqueados no perfil como “próximo capítulo”. Agora, mesmo no NG+, a história avança em sequência dentro do ciclo — só joga o próximo capítulo quem finalizou o anterior nesta partida (I→II→III→IV→V→VI→VII, sem pular). Galeria, Codex, álbum, conquistas, platina e capítulos desbloqueados do perfil continuam intactos; capítulo à frente da sequência do NG+ só entra pela tela de Capítulos como replay explícito e marcado, sem virar o caminho principal.",
+      "Quem já ficou preso à frente da sequência por esse bug se recupera sozinho ao abrir o jogo: o Continuar recoloca a partida NG+ no capítulo correto do ciclo, com itens, pistas, reputação e desbloqueios preservados — nada se perde.",
+      "Baixar as artes em nanquim: no Álbum de Lugares e na Galeria de Finais, imagem já desbloqueada ganhou um pequeno ícone de download no canto do desenho para guardar a placa em boa resolução, sem sair do jogo. Imagem ainda bloqueada não tem ícone, para não entregar spoiler. O Mapa de Porto Cinzento também ganhou o ícone, ao lado do de tela cheia da placa. Se o navegador ou webview bloquear o download direto, a imagem abre em nova aba para salvar por lá.",
+      "Tela cheia já na tela principal: ao lado de Configurações, no menu, o novo botão Tela cheia coloca o jogo ocupando a tela toda (e vira Sair da tela cheia), mantendo o mesmo padrão visual dos outros botões e sem perder o estado. Onde o navegador não libera a tela cheia nativa, o jogo expande para a tela toda do mesmo jeito; em cena, Pausa e Sair continuam no topo, sem atrapalhar as escolhas.",
+      "Perfis, saves e desbloqueios preservados.",
+    ],
+  },
+  {
     version: "10.1.5",
     tag: "VERSÃO OFICIAL",
     title: "Crédito da abertura alinhado",
@@ -14129,7 +14525,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
     title: "O nome do criador agora leva ao GitHub",
     bullets: [
       "Onde o crédito “r_leichter” aparece — rodapé, página de apresentação, abertura do farol, boas-vindas, Pausa e Créditos — tocar no nome abre o perfil do criador no GitHub em nova aba, sem sair do jogo nem perder o seu estado. Na abertura, tocar no nome abre o perfil e não pula a animação; tocar em qualquer outro lugar continua pulando.",
-      "Nenhuma regra, história, capítulo ou save mudou; perfis e desbloqueios preservados.",
+      "Nenhuma regra, história, capítulo ou save mudou; perfis e desbloqueios preservados. Versão interna de teste, ainda não sincronizada com o site público.",
     ],
   },
   {
@@ -14192,7 +14588,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
       "Replay e New Game+ continuam existindo como escolha explícita: na tela de final de um replay, o botão principal volta ao seu progresso e um botão separado, claramente marcado, segue o arco do replay.",
       "Texto corrigido na sala da lente: a escolha agora é “Apagar a chama e correr”. Os desfechos do Capítulo I também ganharam o nome certo — desfecho do capítulo, não número solto.",
       "Botões centralizados em todas as telas no celular, com ícone e rótulo na mesma linha — inclusive o de próximo capítulo e o Continuar da tela de Capítulos.",
-      "Perfis, saves e desbloqueios preservados.",
+      "Perfis, saves e desbloqueios preservados. Versão interna de teste.",
     ],
   },
   {
@@ -14204,7 +14600,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
       "Escolhas travadas agora dizem o que falta e onde resolver — quem guarda a chave, quem tem sal, em que horário cada morador aparece — e a linha “A maré sussurra” nos lugares principais aponta o próximo passo do caminho principal, sem spoiler de final. A decisão da última noite também ganhou saída visível: dá para descer e se preparar melhor.",
       "Correção da época nos modos de leitura automática. (Removidos na 10.1 por decisão do criador, para deixar a interface em jogo limpa: a leitura avança no toque, cena a cena.)",
       "Botões da tela de Capítulos centralizados no celular, e revisão de português em todo o jogo: nomes dos moradores consistentes em todas as telas (Dona Odete, Inês, Lívia…), desfechos de capítulo chamados de desfechos — final, só o da história — e acentos conferidos.",
-      "Perfis, saves e desbloqueios preservados.",
+      "Perfis, saves e desbloqueios preservados. Versão interna de teste.",
     ],
   },
   {
@@ -14249,7 +14645,7 @@ const NEWS_ENTRIES: NewsEntry[] = [
       "Contos da Vila corrigidos no celular: os botões Anterior/Próximo agora cabem na tela e navegam por todas as páginas do conto até o Fechar.",
       "Colecionismo fechado: filtro “só o que falta” no Codex, no álbum e na galeria; progresso dentro das conquistas (contos 4/6, páginas 9/12…); objetivos de platina marcados no New Game+.",
       "Áudio novo: trilha própria para o interlúdio (papel, relógio, sino longe) e para os finais definitivos (sino longo, coro sussurrado, coração do abismo).",
-      "Perfis, saves e progresso preservados.",
+      "Versão interna de teste: perfis, saves e progresso preservados. A sincronização pública espera a validação no aparelho real — o site pula da versão atual direto para a 10.0 quando aprovada.",
     ],
   },
   {
@@ -15575,16 +15971,23 @@ function GameScreen({
           );
         }
         const nextChapter = (chapter + 1) as ChapterNumber;
-        // v10.0.5: o botão principal usa o piso como autoridade — nunca
+        // v10.2: no NG+, o botão principal segue a sequência da partida
+        // — próximo capítulo é o seguinte ao que acabou de terminar
+        // neste ciclo, nunca o piso do perfil (bug: I no NG+ → VI).
+        // Fora do NG+ vale a v10.0.5: o piso é a autoridade e nunca
         // oferece capítulo menor que o já desbloqueado neste perfil.
-        const targetChapter = Math.max(
-          nextChapter,
-          unlockedChapter,
+        const ngPlusTarget = isNgPlusRun(game.flags)
+          ? (ngPlusRecoveryChapter(game) ?? ngPlusNextChapter(game))
+          : null;
+        const targetChapter = (
+          ngPlusTarget ??
+          Math.max(nextChapter, unlockedChapter)
         ) as ChapterNumber;
         const targetInfo = CHAPTERS.find(
           (c) => c.id === `cap${targetChapter}`,
         );
         const replayArcChapter =
+          ngPlusTarget === null &&
           nextChapter < targetChapter &&
           hasExplicitChapterReturn(game.flags)
             ? nextChapter
@@ -15592,9 +15995,13 @@ function GameScreen({
         return (
           <>
             <p className="font-display mt-3 border border-[#0ac8b9]/60 bg-[#0e1a2e] px-3 py-2 text-xs font-bold tracking-[0.22em] text-[#0ac8b9]">
-              {targetChapter > nextChapter
-                ? `SEU PROGRESSO JÁ ESTAVA NO CAPÍTULO ${CHAPTER_ROMAN[targetChapter]}`
-                : `CAPÍTULO ${CHAPTER_ROMAN[targetChapter]} DESBLOQUEADO NESTE PERFIL`}
+              {ngPlusTarget !== null
+                ? ngPlusRecoveryChapter(game) !== null
+                  ? `SUA PARTIDA NG+ SEGUE EM SEQUÊNCIA — CAPÍTULO ${CHAPTER_ROMAN[targetChapter]} É O PRÓXIMO`
+                  : `PRÓXIMO NESTA PARTIDA NG+: CAPÍTULO ${CHAPTER_ROMAN[targetChapter]}`
+                : targetChapter > nextChapter
+                  ? `SEU PROGRESSO JÁ ESTAVA NO CAPÍTULO ${CHAPTER_ROMAN[targetChapter]}`
+                  : `CAPÍTULO ${CHAPTER_ROMAN[targetChapter]} DESBLOQUEADO NESTE PERFIL`}
             </p>
             <div className="mt-4 grid gap-2.5">
               <button
